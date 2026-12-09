@@ -30,20 +30,18 @@ Statement, Balance Sheet, Changes in Equity, Derived Cash Flow, Reported Cash Fl
 The Cover carries bull / base / bear switches that drive the whole model, the value at two market premiums, and
 the rating. A checker report (`model.checks.md`) comes with it and lists every check passed, warned or failed.
 
-## Try it
-
-Full step-by-step instructions, with every click, are in **[INSTALL.md](INSTALL.md)**. The short version for claude.ai:
+## Try it (3 steps)
 
 1. Download [`equity-research.zip`](equity-research.zip) from this repository. Do not unzip it.
-2. Settings > Capabilities: turn on **Code execution and file creation**.
-3. Customize > Skills > **Add** > **Upload skill**: upload the zip and turn the skill on.
-4. New chat, pick an **Opus** model, and send: `Build a valuation model for KO.`
+2. Upload it at [claude.ai/customize/skills](https://claude.ai/customize/skills/yours) (**Add** > **Upload skill**) and turn it on.
+3. Start a new chat, pick an **Opus** model, and send: `Build a valuation model for KO.`
 
-KO, ADBE, COST, DAL and CAT run fully offline from bundled data packs. Any other ticker needs seven data sites
-added to the network allowlist first; the list and the clicks are in [INSTALL.md](INSTALL.md#2-allow-the-data-sites-needed-for-any-ticker-other-than-ko-adbe-cost-dal-cat).
+KO, ADBE, COST, DAL and CAT work straight away, with no other setup. In about 10 to 15 minutes you get an Excel
+workbook and a checker report.
 
-Expect 10 to 15 minutes for KO and 15 to 35 minutes for a live ticker. You get an Excel workbook and a checker
-report.
+**For any other ticker**, do this once: at Settings > Capabilities, turn on **Use the internet while making
+files** and set **Allowed websites** to **Any website**. The skill tells you if this is missing. A narrower list
+of sites and every other detail are in [INSTALL.md](INSTALL.md). A live ticker takes 15 to 35 minutes.
 
 ## How it works
 

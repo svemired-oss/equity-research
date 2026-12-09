@@ -1,66 +1,55 @@
-# Install and run, step by step
+# Install and run
 
-These steps are for claude.ai in a browser or the Claude desktop app. The whole setup takes about five minutes.
-Claude Code steps are at the end.
+## Quick start (3 steps, about 2 minutes)
 
-## What you need
-
-- A Claude account. A full model takes about 100 steps, so a paid plan (Pro or above) is the practical choice.
-- The file `equity-research.zip` from the top of this repository. Open it on GitHub and select **Download raw
-  file**. Do not unzip it.
-
-## 1. Turn on code execution
-
-1. Open [Settings > Capabilities](https://claude.ai/settings/capabilities).
-2. Turn on **Code execution and file creation**. In the newer settings layout it is named **Create and edit files**.
-
-On Team and Enterprise plans an Owner controls this under Organization settings > Capabilities.
-
-## 2. Allow the data sites (needed for any ticker other than KO, ADBE, COST, DAL, CAT)
-
-The five tickers above run from data packs inside the skill and need no network. For every other ticker the
-skill downloads filings and prices, so the code sandbox must be allowed to reach these sites.
-
-1. Stay on [Settings > Capabilities](https://claude.ai/settings/capabilities).
-2. Turn on **Allow network egress**.
-3. Choose the option that lets you add specific domains (package managers plus additional domains).
-4. Add each of these as its own entry, exactly as written:
-
-| Domain | Used for |
-|---|---|
-| `www.sec.gov` | SEC filings and statement pages |
-| `data.sec.gov` | SEC XBRL company facts |
-| `fred.stlouisfed.org` | 10-year Treasury yield and the S&P 500 index |
-| `api.nasdaq.com` | daily share prices |
-| `query1.finance.yahoo.com` | daily share prices, fallback |
-| `pages.stern.nyu.edu` | today's implied market premium (Damodaran) |
-| `upload.wikimedia.org` | company logo for the Cover (optional) |
-
-Add `www.sec.gov` and `data.sec.gov` separately. A single entry of `sec.gov` did not work in testing.
-
-If you cannot change network settings, the skill still works: when the download fails, Claude asks you to upload
-the company's 10-K `.htm` files instead.
-
-## 3. Upload the skill
-
-1. Open [your skills](https://claude.ai/customize/skills/yours). In the desktop app: **Customize** in the
-   sidebar, then **Skills** (or **Plugins** if the sidebar shows that instead).
-2. Select **Add**, then **Upload skill** (or **Upload plugin** if that is what the menu shows).
-3. Drop in `equity-research.zip`. If an **Upload** button appears, select it.
-4. Find **equity-research** in the list and turn it on.
-
-## 4. Run it
-
-1. Start a new chat.
-2. In the model menu pick an **Opus** model. New chats often default to a smaller model; all testing was done on
-   Opus (Claude Opus 4.8).
-3. Send this message, with your own ticker:
+1. **Download** `equity-research.zip` from the top of this repository (open it on GitHub, select **Download raw
+   file**). Do not unzip it.
+2. **Upload it** at [claude.ai/customize/skills](https://claude.ai/customize/skills/yours): select **Add**, then
+   **Upload skill**, drop in the zip, and turn **equity-research** on.
+3. **Ask.** Start a new chat, pick an **Opus** model in the model menu, and send:
 
 ```
 Build a valuation model for KO.
 ```
 
-For a first try use KO. It runs offline and finishes in about 10 to 15 minutes.
+That is all. KO, ADBE, COST, DAL and CAT work straight away because their data ships inside the skill. KO takes
+about 10 to 15 minutes.
+
+If Claude says it cannot use the skill, open [Settings > Capabilities](https://claude.ai/settings/capabilities)
+and turn on **Create and edit files** (older layouts call it **Code execution and file creation**). Skills need
+it on.
+
+## Any other ticker (one setting, once)
+
+For other companies the skill downloads filings and prices, so Claude needs internet access while it works.
+
+1. Open [Settings > Capabilities](https://claude.ai/settings/capabilities).
+2. Turn on **Use the internet while making files**.
+3. Under it, set **Allowed websites** to **Any website**.
+
+That is the whole setup. Older layouts call the switch **Allow network egress** and the choice **All domains**.
+With **Any website**, code Claude runs can reach any site, so use the narrow list below if you would rather limit it.
+
+**Prefer to keep it narrow?** Instead of **Any website**, choose the option that lets you list websites and add
+these, one entry each:
+
+```
+www.sec.gov
+data.sec.gov
+fred.stlouisfed.org
+api.nasdaq.com
+query1.finance.yahoo.com
+pages.stern.nyu.edu
+upload.wikimedia.org
+```
+
+The first two are SEC filings (add both; `sec.gov` alone did not work in testing). The next three are the
+Treasury yield and share prices. The last two are the market premium and the company logo, and are optional.
+
+**Or skip the setting.** Just ask for any ticker. If Claude cannot reach SEC, the skill tells you in one
+sentence which setting to change, and offers to carry on if you upload the company's 10-K files instead.
+
+On Team and Enterprise plans an Owner sets this under Organization settings > Capabilities.
 
 ## What to expect
 
@@ -79,7 +68,7 @@ For a first try use KO. It runs offline and finishes in about 10 to 15 minutes.
 | What you see | What to do |
 |---|---|
 | Claude answers in text and never runs the skill | Check the skill is turned on, then start a new chat and type `/` and pick **equity-research** |
-| "SEC blocked", HTTP 403, or Claude asks for 10-K files | A domain in step 2 is missing or misspelled. Fix it and start a new chat, or upload the 10-K `.htm` files |
+| "SEC blocked", HTTP 403, or Claude asks for 10-K files | **Use the internet while making files** is off, or **Allowed websites** is missing a data site (see "Any other ticker"). Fix it and start a new chat, or upload the 10-K `.htm` files |
 | The chat stops part-way (limit reached, timeout) | When you can send again, write: `Continue the model from where it stopped.` The scripts resume from saved files |
 | The report says UNVERIFIED | The sandbox had no LibreOffice, so Excel formulas were not recalculated there. Open the workbook in Excel to recalculate |
 | A bank, insurer or REIT | Not supported. The skill says so and stops |
