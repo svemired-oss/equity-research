@@ -1,0 +1,3057 @@
+company:
+  name: General Dynamics Corporation
+  ticker: GD
+  exchange: NYSE
+  sector: Industrials
+  industry: Aerospace and defense
+  fiscal_year_end: 12-31
+  units: USD millions
+  valuation_date: today
+  history_years:
+  - 2021
+  - 2022
+  - 2023
+  - 2024
+  - 2025
+  forecast_years:
+  - 2026E
+  - 2027E
+  - 2028E
+  - 2029E
+  - 2030E
+  - 2031E
+brand:
+  primary: "#003366"
+  secondary: "#A8996E"
+  logo: brand/logo.png
+  source: "logo and colours from Sravan's GD V4 model"
+sources:
+- id: S1
+  title: GD Form 10-K FY2025, Note B (revenue by major products and services) and Note R (segments)
+  date: '2026-01-30'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053326000006/gd-20251231.htm
+- id: S2
+  title: GD Form 10-K FY2023, Note B (revenue by major products and services, 2021-2023)
+  date: '2024-02-08'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053324000007/gd-20231231.htm
+- id: S3
+  title: GD Form 10-Q Q3 2026, revenue by products and services, nine months
+  date: '2026-10-30'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053326000038/gd-20261004.htm
+- id: S4
+  title: GD Q4 2025 earnings release, Exhibit G (Gulfstream deliveries 2024-2025)
+  date: '2026-01-28'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053326000003/gd-20251231exhibit991.htm
+- id: S5
+  title: GD Q4 2023 earnings release, Exhibit G (Gulfstream deliveries 2022-2023)
+  date: '2024-01-24'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053324000004/gd-20231231exhibit991.htm
+- id: S6
+  title: GD Q4 2021 earnings release, Exhibit G (Gulfstream deliveries 2020-2021)
+  date: '2022-01-26'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053322000004/gd-20211231exhibit991.htm
+- id: S7
+  title: 'GD Q3 2026 earnings release: nine-month deliveries (119), backlog by segment ($220.3B)'
+  date: '2026-10-30'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053326000036/gd-20261004exhibit991.htm
+- id: S8
+  title: GD Q3 2026 earnings call (2026 revenue guide $56.5-56.8B; Marine ~+$2B; Combat high single digits; Technologies mid single digits; 200
+    Gulfstream deliveries in 2030; G280 ends mid-2027; G300 certification late 2027)
+  date: '2026-10-30'
+  url: https://www.fool.com/earnings/call-transcripts/2026/10/30/general-dynamics-gd-q3-2026-earnings-call-transcript/
+- id: S9
+  title: GD Q4 2025 earnings call as reported by Finviz (2026 Aerospace guide $13.6B on ~160 deliveries); secondary source
+  date: '2026-01-28'
+  url: https://finviz.com/news/290228/defense-giant-general-dynamics-absorbs-41-million-tariff-blow-backlog-hits-118-billion
+- id: S10
+  title: 'GD Form 10-K FY2023: statements of earnings, cash flows and segment operating earnings for 2021-2023'
+  date: '2024-02-08'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053324000007/gd-20231231.htm
+- id: S11
+  title: 'GD Form 10-K FY2021: balance sheet at Dec 31, 2021'
+  date: '2022-02-09'
+  url: https://www.sec.gov/Archives/edgar/data/40533/000004053322000007/gd-20211231.htm
+- id: S12
+  title: 'FRED DGS10: 10-year Treasury constant maturity, 5.07% on 2026-12-02'
+  date: '2026-12-02'
+  url: https://fred.stlouisfed.org/series/DGS10
+- id: S13
+  title: 'FactSet Earnings Insight, Nov 20, 2026: S&P 500 forward 12-month P/E 17.1; CY2027 EPS growth 16.4%'
+  date: '2026-11-20'
+  url: https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_112026A.pdf
+- id: S14
+  title: Nasdaq historical prices (GD close $374.17 on 2026-12-03; peers) and FRED SP500 index; monthly returns Dec 2021-Nov 2026 computed for
+    this model
+  date: '2026-12-03'
+  url: https://www.nasdaq.com/market-activity/stocks/gd/historical
+- id: S15
+  title: 'Yahoo Finance analysis page: GD 2026 EPS consensus $17.37, 2027 $19.00 (20 analysts); secondary source'
+  date: 2026-12
+  url: https://finance.yahoo.com/quote/GD/analysis/
+- id: S16
+  title: 'Peer debt, shares and tax rates: SEC XBRL company facts for LMT, NOC, RTX, HII, TXT (latest 10-Q); Textron debt $3.11B from a Zacks
+    Q3 2026 write-up (not tagged in XBRL)'
+  date: 2026-10
+  url: https://data.sec.gov/api/xbrl/companyfacts/
+- id: S17
+  title: Damodaran, historical returns on stocks, bonds and bills; 6.5% historical equity risk premium per the Mayer Fund method
+  date: '2026'
+  url: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html
+- id: S18
+  title: 'Yahoo Finance quote page: GD declared a $1.59 quarterly dividend (ex-date Jul 2, 2026); secondary source'
+  date: 2026-07
+  url: https://finance.yahoo.com/quote/GD/
+- id: S19
+  title: 'SEC XBRL company facts for GD (CIK 40533): reported FY2021-2025 totals used as tie-out anchors (revenue, operating earnings, pretax
+    and net earnings, total assets, current assets and liabilities, equity, weighted shares, diluted EPS); no restatements across the five 10-Ks'
+  date: '2026-12-04'
+  pages: us-gaap facts
+  url: https://data.sec.gov/api/xbrl/companyfacts/CIK0000040533.json
+stop_1_approved: true
+stop_2_approved: true
+revenue:
+  title: Revenue model
+  depth: The 11 product and service lines GD reports in Note B, under its 4 segments; Gulfstream aircraft revenue as deliveries x revenue per
+    delivery, because GD reports deliveries every quarter and guides to them
+  lines:
+  - name: Aerospace
+    header: true
+  - name: Gulfstream deliveries (units)
+    history:
+    - 119
+    - 120
+    - 111
+    - 136
+    - 158
+    history_source: S4, S5, S6
+    format: num
+    forecast: '{param}'
+    param:
+      label: Deliveries
+      format: num
+      switch: Gulfstream deliveries
+      base:
+      - 160
+      - 170
+      - 182
+      - 192
+      - 200
+      - 205
+      bull:
+      - 163
+      - 178
+      - 192
+      - 203
+      - 210
+      - 216
+      bear:
+      - 158
+      - 164
+      - 172
+      - 180
+      - 188
+      - 192
+      reason: '2026: 119 delivered in 9 months + ~41 in Q4 = 160, the January guide (S9). 2027-30: ramp to management''s stated 200 in 2030 (S8);
+        2027 G280 ends mid-year but mix improves (S8). Bull: 200 a year early; bear: ramp slips ~1 year. 2031: 205 as growth slows to about 2.5%
+        once the ramp to 200 is done (bull 216, bear 192)'
+      source: S7, S8, S9
+      switch_basis: core_segment
+  - name: Revenue per delivery ($M)
+    format: num1
+    history_formula: '{Aircraft manufacturing} / {Gulfstream deliveries (units)}'
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      base:
+      - 0.0198
+      - 0.025
+      - 0.02
+      - 0.02
+      - 0.02
+      - 0.02
+      reason: '2026: $60.8M, the 9-month 2026 average (7,230 / 119). 2027 +2.5%: last G280 mid-cabin deliveries leave a larger-cabin mix (S8).
+        2028-30 +2%: list-price increases, partly offset by the smaller G300 entering after its late-2027 certification (S8). 2031 +2%, as in
+        2028-30'
+      source: S3, S7, S8
+  - name: Aircraft manufacturing
+    history:
+    - 5864
+    - 5876
+    - 5710
+    - 7811
+    - 9413
+    history_source: S1, S2
+    forecast: '{Gulfstream deliveries (units)} * {Revenue per delivery ($M)}'
+  - name: Aircraft services
+    history:
+    - 2271
+    - 2691
+    - 2911
+    - 3438
+    - 3697
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{Aircraft services} / {Aircraft services@prev} - 1'
+      base:
+      - 0.11
+      - 0.09
+      - 0.08
+      - 0.08
+      - 0.07
+      - 0.07
+      reason: '2026 +11%: 9-month +13.8% (S3), trimmed for 2026''s longer first three quarters. 2027-30 +9% fading to +7%: the in-service fleet
+        grows with ~160-200 deliveries a year; 2021-25 CAGR was 12.9% including the post-2021 recovery. 2031 +7%, as in 2030'
+      source: S3
+  - name: Aerospace total
+    sum:
+    - Aircraft manufacturing
+    - Aircraft services
+    bold: true
+  - name: Marine Systems
+    header: true
+    blank_before: true
+  - name: Nuclear-powered submarines
+    history:
+    - 7117
+    - 7310
+    - 8631
+    - 10392
+    - 12608
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{Nuclear-powered submarines} / {Nuclear-powered submarines@prev} - 1'
+      base:
+      - 0.1198
+      - 0.1
+      - 0.08
+      - 0.07
+      - 0.06
+      - 0.05
+      reason: '2026 +12%: segment grows close to $2B per the Q3 call (S8); Q4 set so Marine lands at $18.7B. 2027-30 +10% fading to +6%: Columbia
+        and Virginia awards ($29.5B and $42.1B in Q3) and $146.9B Marine backlog (S7) support growth, but management expects ''maybe not quite
+        at this pace'' (S8). 2031 +5% as Columbia reaches serial production. One Marine revenue switch moves submarines (+/-2 points from 2027:
+        the Columbia and Virginia build rate is the swing factor) and surface ships (+/-0.5 point)'
+      source: S3, S7, S8
+      switch: Marine revenue
+      bull:
+      - 0.1248
+      - 0.12
+      - 0.1
+      - 0.09
+      - 0.08
+      - 0.07
+      bear:
+      - 0.1148
+      - 0.08
+      - 0.06
+      - 0.05
+      - 0.04
+      - 0.03
+      switch_basis: core_segment
+  - name: Surface ships
+    history:
+    - 2328
+    - 2561
+    - 2698
+    - 2819
+    - 2932
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{Surface ships} / {Surface ships@prev} - 1'
+      base:
+      - 0.1468
+      - 0.07
+      - 0.05
+      - 0.04
+      - 0.04
+      - 0.04
+      reason: '2026 +14.7%: 9-month +22.2% (S3) with Q4 at the guided Marine total. 2027-30 +7% fading to +4%: DDG 51 and T-AO construction volume
+        (S8); 2021-25 CAGR 5.9%. 2031 +4%, as in 2029-30'
+      source: S3, S8
+      switch: Marine revenue
+      switch_basis: core_segment
+      bull:
+      - 0.1488
+      - 0.075
+      - 0.055
+      - 0.045
+      - 0.045
+      - 0.045
+      bear:
+      - 0.1448
+      - 0.065
+      - 0.045
+      - 0.035
+      - 0.035
+      - 0.035
+  - name: Repair and other services
+    history:
+    - 1081
+    - 1169
+    - 1132
+    - 1132
+    - 1183
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{Repair and other services} / {Repair and other services@prev} - 1'
+      base:
+      - 0.0306
+      - 0.03
+      - 0.03
+      - 0.03
+      - 0.03
+      - 0.03
+      reason: '2026 +3%: 9-month +5.0% (S3). 2027-30 +3%: in line with the 2021-25 CAGR of 2.3% plus pricing. 2031 +3%'
+      source: S3
+  - name: Marine Systems total
+    sum:
+    - Nuclear-powered submarines
+    - Surface ships
+    - Repair and other services
+    bold: true
+  - name: Combat Systems
+    header: true
+    blank_before: true
+  - name: Military vehicles
+    history:
+    - 4699
+    - 4581
+    - 5036
+    - 5101
+    - 4970
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{Military vehicles} / {Military vehicles@prev} - 1'
+      base:
+      - -0.0064
+      - 0.05
+      - 0.04
+      - 0.04
+      - 0.04
+      - 0.04
+      reason: '2026 -0.6%: 9-month -6.1% (S3) as legacy production programs wind down (S8), with a stronger Q4 to reach the segment''s high-single-digit
+        guide. 2027-30 +5% then +4%: international vehicle demand; European Land Systems revenue up 28% in Q3 (S8). 2031 +4%. Combat revenue switch:
+        +/-0.5 point a year on each Combat line (rule 0.10 default; 2026 +/-0.2 point, the year is nearly complete)'
+      source: S3, S8
+      switch: Combat revenue
+      switch_basis: core_segment
+      bull:
+      - -0.0044
+      - 0.055
+      - 0.045
+      - 0.045
+      - 0.045
+      - 0.045
+      bear:
+      - -0.0084
+      - 0.045
+      - 0.035
+      - 0.035
+      - 0.035
+      - 0.035
+  - name: Weapon systems and munitions
+    history:
+    - 2006
+    - 2024
+    - 2442
+    - 2932
+    - 3104
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{Weapon systems and munitions} / {Weapon systems and munitions@prev} - 1'
+      base:
+      - 0.1273
+      - 0.11
+      - 0.09
+      - 0.07
+      - 0.06
+      - 0.05
+      reason: '2026 +12.7%: 9-month +11.4% (S3). 2027-30 +11% fading to +6%: munitions growth at Ordnance and Tactical Systems (S8); 2021-25 CAGR
+        11.5%. 2031 +5%. Combat revenue switch: +/-0.5 point a year on each Combat line (rule 0.10 default; 2026 +/-0.2 point, the year is nearly
+        complete)'
+      source: S3, S8
+      switch: Combat revenue
+      switch_basis: core_segment
+      bull:
+      - 0.1293
+      - 0.115
+      - 0.095
+      - 0.075
+      - 0.065
+      - 0.055
+      bear:
+      - 0.1253
+      - 0.105
+      - 0.085
+      - 0.065
+      - 0.055
+      - 0.045
+  - name: Engineering and other services
+    history:
+    - 646
+    - 703
+    - 790
+    - 964
+    - 1172
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{Engineering and other services} / {Engineering and other services@prev} - 1'
+      base:
+      - 0.2421
+      - 0.12
+      - 0.09
+      - 0.07
+      - 0.06
+      - 0.05
+      reason: '2026 +24%: 9-month +28.0% (S3). 2027-30 +12% fading to +6%: 2021-25 CAGR 16.1%, slowing from a larger base. 2031 +5%. Combat revenue
+        switch: +/-0.5 point a year on each Combat line (rule 0.10 default; 2026 +/-0.2 point, the year is nearly complete)'
+      source: S3
+      switch: Combat revenue
+      switch_basis: core_segment
+      bull:
+      - 0.2441
+      - 0.125
+      - 0.095
+      - 0.075
+      - 0.065
+      - 0.055
+      bear:
+      - 0.2401
+      - 0.115
+      - 0.085
+      - 0.065
+      - 0.055
+      - 0.045
+  - name: Combat Systems total
+    sum:
+    - Military vehicles
+    - Weapon systems and munitions
+    - Engineering and other services
+    bold: true
+  - name: Technologies
+    header: true
+    blank_before: true
+  - name: Information technology (IT) services
+    history:
+    - 8069
+    - 8195
+    - 8459
+    - 8761
+    - 9057
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{Information technology (IT) services} / {Information technology (IT) services@prev} - 1'
+      base:
+      - 0.0417
+      - 0.045
+      - 0.04
+      - 0.04
+      - 0.04
+      - 0.04
+      reason: '2026 +4.2%: 9-month +3.9% (S3); Q4 ''a little down'' from Q3 (S8). 2027-30 +4.5% then +4%: management expects mid-single-digit
+        segment growth sustained over time (S8); 2021-25 CAGR 2.9%. 2031 +4%. Technologies revenue switch: +/-0.5 point a year on both lines (rule
+        0.10 default; 2026 +/-0.2 point)'
+      source: S3, S8
+      switch: Technologies revenue
+      switch_basis: core_segment
+      bull:
+      - 0.0437
+      - 0.05
+      - 0.045
+      - 0.045
+      - 0.045
+      - 0.045
+      bear:
+      - 0.0397
+      - 0.04
+      - 0.035
+      - 0.035
+      - 0.035
+      - 0.035
+  - name: C5ISR solutions
+    history:
+    - 4388
+    - 4297
+    - 4463
+    - 4366
+    - 4414
+    history_source: S1, S2
+    forecast: '{prev} * (1 + {param})'
+    param:
+      label: Growth
+      history: '{C5ISR solutions} / {C5ISR solutions@prev} - 1'
+      base:
+      - 0.0976
+      - 0.07
+      - 0.06
+      - 0.05
+      - 0.05
+      - 0.04
+      reason: '2026 +9.8%: 9-month +11.3% (S3). 2027-30 +7% fading to +5%: mission systems strength (S8); flat 2021-25, so growth fades. 2031
+        +4%. Technologies revenue switch: +/-0.5 point a year on both lines (rule 0.10 default; 2026 +/-0.2 point)'
+      source: S3, S8
+      switch: Technologies revenue
+      switch_basis: core_segment
+      bull:
+      - 0.0996
+      - 0.075
+      - 0.065
+      - 0.055
+      - 0.055
+      - 0.045
+      bear:
+      - 0.0956
+      - 0.065
+      - 0.055
+      - 0.045
+      - 0.045
+      - 0.035
+  - name: Technologies total
+    sum:
+    - Information technology (IT) services
+    - C5ISR solutions
+    bold: true
+  - name: Total revenue
+    sum:
+    - Aerospace total
+    - Marine Systems total
+    - Combat Systems total
+    - Technologies total
+    bold: true
+    blank_before: true
+    role: total_revenue
+    reported:
+    - 38469
+    - 39407
+    - 42272
+    - 47716
+    - 52550
+    reported_source: S19
+  - name: Operating earnings by segment
+    header: true
+    blank_before: true
+  - name: Aerospace operating earnings
+    history:
+    - 1031
+    - 1130
+    - 1182
+    - 1464
+    - 1746
+    history_source: S1, S10
+    forecast: '{Aerospace total} * {param}'
+    param:
+      label: Operating margin
+      history: '{Aerospace operating earnings} / {Aerospace total}'
+      base:
+      - 0.146
+      - 0.15
+      - 0.155
+      - 0.158
+      - 0.16
+      - 0.16
+      reason: '2026 14.6%: 9-month 14.7% (S3), January guide ~14% (S9). 2027-30 rising to 16%: volume leverage as deliveries climb toward 200
+        and the G280 ends (S8). Bull/bear +/-1 point from 2027 (Gulfstream mix and pricing; 2026 nearly complete, so +/-0.2). 2031 16%, held'
+      source: S3, S8, S9
+      switch: Aerospace margin
+      bull:
+      - 0.148
+      - 0.16
+      - 0.165
+      - 0.168
+      - 0.17
+      - 0.17
+      bear:
+      - 0.144
+      - 0.14
+      - 0.145
+      - 0.148
+      - 0.15
+      - 0.15
+      switch_basis: core_segment
+  - name: Marine Systems operating earnings
+    history:
+    - 874
+    - 897
+    - 874
+    - 935
+    - 1177
+    history_source: S1, S10
+    forecast: '{Marine Systems total} * {param}'
+    param:
+      label: Operating margin
+      history: '{Marine Systems operating earnings} / {Marine Systems total}'
+      base:
+      - 0.075
+      - 0.077
+      - 0.079
+      - 0.08
+      - 0.08
+      - 0.08
+      reason: '2026 7.5%: 9-month 7.5% (S3); management calls mid-7% the baseline with room to improve (S8). 2027-30 up to 8.0% on productivity
+        gains at Electric Boat (S8). 2031 8.0%, held. Marine margin switch: +/-0.5 point from 2027 (2026 +/-0.1 point)'
+      source: S3, S8
+      switch: Marine margin
+      switch_basis: core_segment
+      bull:
+      - 0.076
+      - 0.082
+      - 0.084
+      - 0.085
+      - 0.085
+      - 0.085
+      bear:
+      - 0.074
+      - 0.072
+      - 0.074
+      - 0.075
+      - 0.075
+      - 0.075
+  - name: Combat Systems operating earnings
+    history:
+    - 1067
+    - 1075
+    - 1147
+    - 1276
+    - 1331
+    history_source: S1, S10
+    forecast: '{Combat Systems total} * {param}'
+    param:
+      label: Operating margin
+      history: '{Combat Systems operating earnings} / {Combat Systems total}'
+      base:
+      - 0.139
+      - 0.139
+      - 0.14
+      - 0.14
+      - 0.14
+      - 0.14
+      reason: '13.9-14.0%: 9-month 13.8% (S3) after a Q3 dip from the shift off legacy programs (S8); 2021-25 range 13.9-14.7%. 2031 14.0%, held.
+        Combat margin switch: +/-0.5 point from 2027 (2026 +/-0.1 point)'
+      source: S3, S8
+      switch: Combat margin
+      switch_basis: core_segment
+      bull:
+      - 0.14
+      - 0.144
+      - 0.145
+      - 0.145
+      - 0.145
+      - 0.145
+      bear:
+      - 0.138
+      - 0.134
+      - 0.135
+      - 0.135
+      - 0.135
+      - 0.135
+  - name: Technologies operating earnings
+    history:
+    - 1275
+    - 1227
+    - 1202
+    - 1260
+    - 1277
+    history_source: S1, S10
+    forecast: '{Technologies total} * {param}'
+    param:
+      label: Operating margin
+      history: '{Technologies operating earnings} / {Technologies total}'
+      base:
+      - 0.094
+      - 0.094
+      - 0.095
+      - 0.095
+      - 0.095
+      - 0.095
+      reason: '9.4-9.5%: 9-month 9.4% (S3); 2023-25 range 9.3-9.6%. 2031 9.5%, held. Technologies margin switch: +/-0.5 point from 2027 (2026
+        +/-0.1 point)'
+      source: S3
+      switch: Technologies margin
+      switch_basis: core_segment
+      bull:
+      - 0.095
+      - 0.099
+      - 0.1
+      - 0.1
+      - 0.1
+      - 0.1
+      bear:
+      - 0.093
+      - 0.089
+      - 0.09
+      - 0.09
+      - 0.09
+      - 0.09
+  - name: Corporate
+    history:
+    - -84
+    - -118
+    - -160
+    - -139
+    - -175
+    history_source: S1, S10
+    forecast: '{param}'
+    param:
+      label: Amount
+      format: num
+      base:
+      - -185
+      - -190
+      - -195
+      - -200
+      - -205
+      - -210
+      reason: '2026 -$185M: 9-month -$140M (S3); then about $5M more a year. 2031 -$210M'
+      source: S3
+  - name: Operating earnings
+    sum:
+    - Aerospace operating earnings
+    - Marine Systems operating earnings
+    - Combat Systems operating earnings
+    - Technologies operating earnings
+    - Corporate
+    bold: true
+    reported:
+    - 4163
+    - 4211
+    - 4245
+    - 4796
+    - 5356
+    reported_source: S19
+  - name: Backlog by segment (year-end)
+    header: true
+    blank_before: true
+  - name: Aerospace backlog
+    history:
+    - 16293
+    - 19516
+    - 20454
+    - 19693
+    - 21828
+    history_source: S6, S5, S4
+    history_only: true
+  - name: Marine Systems backlog
+    history:
+    - 44855
+    - 45699
+    - 45896
+    - 39818
+    - 52340
+    history_source: S6, S5, S4
+    history_only: true
+  - name: Combat Systems backlog
+    history:
+    - 13093
+    - 13251
+    - 14537
+    - 16980
+    - 27218
+    history_source: S6, S5, S4
+    history_only: true
+  - name: Technologies backlog
+    history:
+    - 13353
+    - 12671
+    - 12740
+    - 14106
+    - 16660
+    history_source: S6, S5, S4
+    history_only: true
+  - name: Total backlog
+    bold: true
+    history_only: true
+    sum:
+    - Aerospace backlog
+    - Marine Systems backlog
+    - Combat Systems backlog
+    - Technologies backlog
+    reported:
+    - 87594
+    - 91137
+    - 93627
+    - 90597
+    - 118046
+    reported_source: S6, S5, S4
+    reason: 'Q3 2026: $220.3B after $93.8B of defense orders in the quarter; Marine $146.9B (S7)'
+  - name: Backlog coverage
+    label: Backlog coverage (years of next-year segment revenue)
+    header: true
+  - name: Aerospace backlog coverage
+    label: '  Aerospace'
+    history_only: true
+    format: num2
+    history_formula: '{Aerospace backlog} / {Aerospace total@next}'
+  - name: Marine Systems backlog coverage
+    label: '  Marine Systems'
+    history_only: true
+    format: num2
+    history_formula: '{Marine Systems backlog} / {Marine Systems total@next}'
+  - name: Combat Systems backlog coverage
+    label: '  Combat Systems'
+    history_only: true
+    format: num2
+    history_formula: '{Combat Systems backlog} / {Combat Systems total@next}'
+  - name: Technologies backlog coverage
+    label: '  Technologies'
+    history_only: true
+    format: num2
+    history_formula: '{Technologies backlog} / {Technologies total@next}'
+  - name: Total backlog coverage
+    label: '  Total'
+    history_only: true
+    format: num2
+    bold: true
+    history_formula: '{Total backlog} / {Total revenue@next}'
+    reason: 'Year-end backlog over the next year''s revenue: Marine coverage of about 3 years supports the submarine growth path; Aerospace coverage
+      near 1.6 years supports the delivery ramp'
+income_statement:
+  title: Consolidated statement of earnings
+  net_income_line: Net earnings
+  lines:
+  - name: Revenue header
+    label: 'Revenue:'
+    header: true
+  - name: Products
+    history:
+    - 22428
+    - 23022
+    - 24595
+    - 28635
+    - 33021
+    history_source: S1, S10
+    forecast: '{Rev:Aircraft manufacturing} + {Rev:Nuclear-powered submarines} + {Rev:Surface ships} + {Rev:Military vehicles} + {Rev:Weapon systems
+      and munitions}'
+    reason: 'Product lines of the revenue build (GD V4 mapping): aircraft manufacturing, submarines, surface ships, military vehicles, weapons.
+      2025: mapped $33,027M vs reported $33,021M'
+  - name: Services
+    history:
+    - 16041
+    - 16385
+    - 17677
+    - 19081
+    - 19529
+    history_source: S1, S10
+    forecast: '{Rev:Aircraft services} + {Rev:Repair and other services} + {Rev:Engineering and other services} + {Rev:Information technology
+      (IT) services} + {Rev:C5ISR solutions}'
+    reason: 'Service lines of the revenue build: aircraft services, repair, engineering, IT services, C5ISR'
+  - name: Revenue
+    label: Total revenue
+    sum:
+    - Products
+    - Services
+    bold: true
+    role: revenue
+    reported:
+    - 38469
+    - 39407
+    - 42272
+    - 47716
+    - 52550
+    reported_source: S19
+  - name: Costs header
+    label: 'Operating costs and expenses:'
+    header: true
+    blank_before: true
+  - name: Products cost of sales
+    history:
+    - -18524
+    - -18981
+    - -20591
+    - -24332
+    - -27965
+    history_source: S1, S10
+    forecast: -{Products} * {param}
+    param:
+      label: Cost of sales / product revenue
+      history: -{Products cost of sales} / {Products}
+      base:
+      - 0.847
+      - 0.844
+      - 0.839
+      - 0.837
+      - 0.836
+      - 0.836
+      reason: 84.7% in 2026 (the 2025 level, S1), easing to 83.6% by 2030 as Gulfstream, mostly product revenue, moves to a 16% margin; set so
+        the implied service cost ratio stays near its 2021-25 average of 84.5%. 2021-25 range 82.4-85.0%
+      source: S1, S10
+  - name: Services cost of sales
+    history:
+    - -13537
+    - -13804
+    - -15009
+    - -16020
+    - -16634
+    history_source: S1, S10
+    forecast: '{Operating costs and expenses} - {Products cost of sales} - {General and administrative}'
+    reason: 'Balancing line: total costs come from the segment margins on the Revenue Model, so the three cost lines add to the total by construction.
+      The implied service cost ratio is shown below'
+  - name: General and administrative
+    label: General and administrative (G&A)
+    history:
+    - -2245
+    - -2411
+    - -2427
+    - -2568
+    - -2595
+    history_source: S1, S10
+    forecast: -{Revenue} * {param}
+    param:
+      label: G&A / revenue
+      history: -{General and administrative} / {Revenue}
+      base:
+      - 0.049
+      - 0.049
+      - 0.049
+      - 0.049
+      - 0.049
+      - 0.049
+      reason: '4.9%: the 2025 level (S1), down from 5.8% in 2021 as revenue outgrew overhead; held'
+      source: S1, S10
+  - name: Operating costs and expenses
+    label: Total operating costs and expenses
+    bold: true
+    sum:
+    - Products cost of sales
+    - Services cost of sales
+    - General and administrative
+    forecast: '{Rev:Operating earnings} - {Revenue}'
+    reported:
+    - -34306
+    - -35196
+    - -38027
+    - -42920
+    - -47194
+    reported_source: S19
+    reason: Revenue less segment operating earnings (segment margins on the Revenue Model)
+  - name: Service cost ratio (implied)
+    label: '  Services cost of sales / service revenue (implied)'
+    formula: -{Services cost of sales} / {Services}
+    format: pct
+  - name: Operating earnings
+    formula: '{Revenue} + {Operating costs and expenses}'
+    bold: true
+    role: operating_income
+    reported:
+    - 4163
+    - 4211
+    - 4245
+    - 4796
+    - 5356
+    reported_source: S19
+    blank_before: true
+  - name: Other, net
+    history:
+    - 134
+    - 189
+    - 82
+    - 68
+    - 61
+    history_source: S1, S10
+    forecast: '{param}'
+    param:
+      label: Amount
+      format: num
+      base:
+      - 25
+      - 30
+      - 30
+      - 30
+      - 30
+      - 30
+      reason: 9-month 2026 $18M (S3); 2021-25 trend down from $189M to $61M. 2031 $30M
+      source: S3
+  - name: Interest, net
+    history:
+    - -424
+    - -364
+    - -343
+    - -324
+    - -314
+    history_source: S1, S10
+    forecast: -{Sch:Interest expense} + {Sch:Interest income}
+  - name: Earnings before income tax
+    formula: '{Operating earnings} + {Other, net} + {Interest, net}'
+    role: pretax_income
+    reported:
+    - 3873
+    - 4036
+    - 3984
+    - 4540
+    - 5103
+    reported_source: S19
+  - name: Provision for income tax, net
+    history:
+    - -616
+    - -646
+    - -669
+    - -758
+    - -893
+    history_source: S1, S10
+    forecast: -{Earnings before income tax} * {param}
+    role: tax
+    param:
+      label: Effective tax rate
+      history: -{Provision for income tax, net} / {Earnings before income tax}
+      base:
+      - 0.175
+      - 0.175
+      - 0.175
+      - 0.175
+      - 0.175
+      - 0.175
+      reason: '17.5%: 9-month 2026 17.6% (S3); 2025 17.5%. 2031 17.5%'
+      source: S1, S3
+  - name: Net earnings
+    formula: '{Earnings before income tax} + {Provision for income tax, net}'
+    bold: true
+    reported:
+    - 3257
+    - 3390
+    - 3315
+    - 3782
+    - 4210
+    reported_source: S19
+  - name: Basic shares
+    label: Weighted average shares, basic (millions)
+    role: shares_basic
+    blank_before: true
+    format: num1
+    history:
+    - 280.427
+    - 275.311
+    - 273.143
+    - 273.858
+    - 269.08
+    history_source: S1, S10
+    reported:
+    - 280.427
+    - 275.311
+    - 273.143
+    - 273.858
+    - 269.08
+    reported_source: S19
+    forecast: ({Eq:Share count@prev} + {Eq:Share count}) / 2
+    reason: Average of opening and closing share count on Changes in Equity (buybacks and stock compensation)
+  - name: Diluted shares
+    label: Weighted average shares, diluted (millions)
+    role: shares_diluted
+    format: num1
+    history:
+    - 282.017
+    - 278.169
+    - 275.725
+    - 277.485
+    - 272.425
+    history_source: S1, S10
+    reported:
+    - 282.017
+    - 278.169
+    - 275.725
+    - 277.485
+    - 272.425
+    reported_source: S19
+    forecast: '{Basic shares} + {param}'
+    param:
+      label: Dilutive effect (millions of shares)
+      format: num1
+      history: '{Diluted shares} - {Basic shares}'
+      base:
+      - 3.6
+      - 3.6
+      - 3.6
+      - 3.6
+      - 3.6
+      - 3.6
+      reason: '3.6M: nine-month 2026 dilution (273.8M diluted less 270.2M basic, S7); 2025 was 3.3M (S1), rising as options move further into
+        the money. 2031 3.6M'
+      source: S7, S1
+  - name: Diluted EPS
+    label: Diluted earnings per share ($)
+    role: eps_diluted
+    format: num2
+    bold: true
+    formula: '{Net earnings} / {Diluted shares}'
+    reported:
+    - 11.55
+    - 12.19
+    - 12.02
+    - 13.63
+    - 15.45
+    reported_source: S19
+balance_sheet:
+  title: Consolidated balance sheet
+  total_assets_line: Total assets
+  total_liabilities_and_equity_line: Total liabilities and shareholders' equity
+  lines:
+  - name: Cash and equivalents
+    kind: asset
+    role: cash
+    history:
+    - 1603
+    - 1242
+    - 1913
+    - 1697
+    - 2333
+    history_source: S1, S11
+  - name: Accounts receivable
+    kind: asset
+    history:
+    - 3041
+    - 3008
+    - 3004
+    - 2977
+    - 2406
+    history_source: S1, S11
+    forecast: '{IS:Revenue} * {param} / 365'
+    param:
+      label: Days of revenue
+      format: num1
+      base:
+      - 17
+      - 17
+      - 17
+      - 17
+      - 17
+      - 17
+      reason: '17 days: 2025 16.7 days; the Q3 2026 balance of $2.5B (S3) is in line. 2031 held'
+      source: S1, S3
+  - name: Unbilled receivables
+    kind: asset
+    history:
+    - 8498
+    - 8795
+    - 7997
+    - 8248
+    - 8380
+    history_source: S1, S11
+    forecast: ({Rev:Marine Systems total} + {Rev:Combat Systems total} + {Rev:Technologies total}) * {param}
+    param:
+      label: '% of defense revenue'
+      format: pct
+      base:
+      - 0.21
+      - 0.21
+      - 0.21
+      - 0.21
+      - 0.21
+      - 0.21
+      reason: '21% of defense-segment revenue: 2025 21.2%; Q3 2026 $8.9B = 20.8% of 2026E defense revenue (S3). 2031 held'
+      source: S1, S3
+  - name: Inventories
+    kind: asset
+    history:
+    - 5340
+    - 6322
+    - 8578
+    - 9724
+    - 9232
+    history_source: S1, S11
+    forecast: '{Rev:Aerospace total} * {param}'
+    param:
+      label: '% of Aerospace revenue'
+      format: pct
+      base:
+      - 0.66
+      - 0.66
+      - 0.66
+      - 0.66
+      - 0.66
+      - 0.66
+      reason: '66% of Aerospace revenue: mostly Gulfstream work in process (inventory note, S1); Q3 2026 $9.1B = 66% of 2026E Aerospace revenue
+        (S3); the ramp to 200 deliveries keeps work in process high. 2031 held'
+      source: S1, S3
+  - name: Other current assets
+    kind: asset
+    history:
+    - 1505
+    - 1696
+    - 2123
+    - 1740
+    - 1897
+    history_source: S1, S11
+    forecast: '{IS:Revenue} * {param}'
+    param:
+      label: '% of revenue'
+      format: pct
+      base:
+      - 0.036
+      - 0.036
+      - 0.036
+      - 0.036
+      - 0.036
+      - 0.036
+      reason: '3.6% of revenue: 2024 and 2025 level. 2031 held'
+      source: S1
+  - name: Total current assets
+    sum:
+    - Cash and equivalents
+    - Accounts receivable
+    - Unbilled receivables
+    - Inventories
+    - Other current assets
+    bold: true
+    reported:
+    - 19987
+    - 21063
+    - 23615
+    - 24386
+    - 24248
+    reported_source: S19
+  - name: Property, plant and equipment, net
+    kind: asset
+    history:
+    - 5417
+    - 5900
+    - 6198
+    - 6467
+    - 7525
+    history_source: S1, S11
+    forecast: '{Sch:Net PP&E}'
+    blank_before: true
+    cf_section: investing
+    cf_split:
+    - - Depreciation
+      - operating
+      - '{Sch:Depreciation}'
+    - - Capital expenditures
+      - investing
+      - -{Sch:Capital expenditures}
+  - name: Intangible assets, net
+    kind: asset
+    history:
+    - 1978
+    - 1824
+    - 1656
+    - 1520
+    - 1375
+    history_source: S1, S11
+    forecast: '{prev} - {Sch:Amortization of intangible assets}'
+    cf_section: investing
+    cf_split:
+    - - Amortization of intangible assets
+      - operating
+      - '{Sch:Amortization of intangible assets}'
+  - name: Goodwill
+    kind: asset
+    history:
+    - 20098
+    - 20334
+    - 20586
+    - 20556
+    - 21009
+    history_source: S1, S11
+    forecast: '{prev}'
+    reason: Held flat (no acquisitions assumed)
+    cf_section: investing
+  - name: Other assets
+    kind: asset
+    history:
+    - 2593
+    - 2464
+    - 2755
+    - 2951
+    - 3092
+    history_source: S1, S11
+    forecast: '{IS:Revenue} * {param}'
+    param:
+      label: '% of revenue'
+      format: pct
+      base:
+      - 0.059
+      - 0.059
+      - 0.059
+      - 0.059
+      - 0.059
+      - 0.059
+      reason: '5.9% of revenue: 2025 level. 2031 held'
+      source: S1
+  - name: Total noncurrent assets
+    sum:
+    - Property, plant and equipment, net
+    - Intangible assets, net
+    - Goodwill
+    - Other assets
+  - name: Total assets
+    formula: '{Total current assets} + {Total noncurrent assets}'
+    bold: true
+    reported: &id001
+    - 50073
+    - 51585
+    - 54810
+    - 55880
+    - 57249
+    reported_source: S19
+  - name: Short-term debt and current portion of long-term debt
+    kind: liability
+    history:
+    - 1005
+    - 1253
+    - 507
+    - 1502
+    - 1006
+    history_source: S1, S11
+    forecast: '{Sch:Current portion of debt}'
+    blank_before: true
+    debt: true
+  - name: Accounts payable
+    kind: liability
+    history:
+    - 3167
+    - 3398
+    - 3095
+    - 3344
+    - 2678
+    history_source: S1, S11
+    forecast: -{IS:Operating costs and expenses} * {param}
+    param:
+      label: '% of operating costs'
+      format: pct
+      base:
+      - 0.062
+      - 0.062
+      - 0.062
+      - 0.062
+      - 0.062
+      - 0.062
+      reason: '6.2% of operating costs: Q3 2026 level (S3); 2025 fell to 5.7% on timing. 2031 held'
+      source: S3
+  - name: Customer advances and deposits
+    kind: liability
+    history:
+    - 6266
+    - 7436
+    - 9564
+    - 9491
+    - 9824
+    history_source: S1, S11
+    forecast: '{IS:Revenue} * {param}'
+    param:
+      label: '% of revenue'
+      format: pct
+      base:
+      - 0.195
+      - 0.195
+      - 0.195
+      - 0.195
+      - 0.195
+      - 0.195
+      reason: '19.5% of revenue: Q3 2026 $11.1B (S3) as Aerospace orders and deposits rose (Aerospace backlog $25.4B vs $21.8B at year-end, S7).
+        2031 held'
+      source: S3, S7
+  - name: Other current liabilities
+    kind: liability
+    history:
+    - 3540
+    - 3254
+    - 3266
+    - 3487
+    - 3288
+    history_source: S1, S11
+    forecast: '{IS:Revenue} * {param}'
+    param:
+      label: '% of revenue'
+      format: pct
+      base:
+      - 0.065
+      - 0.065
+      - 0.065
+      - 0.065
+      - 0.065
+      - 0.065
+      reason: '6.5% of revenue: between 2025 (6.3%) and Q3 2026 (6.7%). 2031 held'
+      source: S1, S3
+  - name: Total current liabilities
+    sum:
+    - Short-term debt and current portion of long-term debt
+    - Accounts payable
+    - Customer advances and deposits
+    - Other current liabilities
+    bold: true
+    reported:
+    - 13978
+    - 15341
+    - 16432
+    - 17824
+    - 16796
+    reported_source: S19
+  - name: Long-term debt
+    kind: liability
+    history:
+    - 10490
+    - 9243
+    - 8754
+    - 7260
+    - 7007
+    history_source: S1, S11
+    forecast: '{Sch:Total debt} - {Sch:Current portion of debt}'
+    debt: true
+  - name: Other liabilities
+    kind: liability
+    history:
+    - 7964
+    - 8433
+    - 8325
+    - 8733
+    - 7824
+    history_source: S1, S11
+    forecast: '{prev}'
+    reason: 'Held flat: pension and other long-term liabilities; Q3 2026 $7.8B unchanged (S3)'
+  - name: Total noncurrent liabilities
+    sum:
+    - Long-term debt
+    - Other liabilities
+  - name: Common stock
+    kind: equity
+    history:
+    - 482
+    - 482
+    - 482
+    - 482
+    - 482
+    history_source: S1, S11
+    forecast: '{prev}'
+    blank_before: true
+  - name: Surplus
+    kind: equity
+    role: apic
+    history:
+    - 3278
+    - 3556
+    - 3760
+    - 4062
+    - 4403
+    history_source: S1, S11
+    forecast: '{Eq:Additional paid-in capital}'
+  - name: Retained earnings
+    kind: equity
+    role: retained_earnings
+    history:
+    - 35420
+    - 37403
+    - 39270
+    - 41487
+    - 44080
+    history_source: S1, S11
+    forecast: '{Eq:Closing retained earnings}'
+  - name: Treasury stock
+    kind: equity
+    role: treasury_stock
+    history:
+    - -19619
+    - -20721
+    - -21054
+    - -22450
+    - -22860
+    history_source: S1, S11
+    forecast: '{Eq:Treasury stock}'
+  - name: Accumulated other comprehensive loss
+    kind: equity
+    history:
+    - -1920
+    - -2152
+    - -1159
+    - -1518
+    - -483
+    history_source: S1, S11
+    forecast: '{prev}'
+    reason: Held flat
+  - name: Total shareholders' equity
+    sum:
+    - Common stock
+    - Surplus
+    - Retained earnings
+    - Treasury stock
+    - Accumulated other comprehensive loss
+    bold: true
+    reported:
+    - 17641
+    - 18568
+    - 21299
+    - 22063
+    - 25622
+    reported_source: S19
+  - name: Total liabilities and shareholders' equity
+    formula: '{Total current liabilities} + {Total noncurrent liabilities} + {Total shareholders'' equity}'
+    bold: true
+    reported: *id001
+    reported_source: S19
+cash_flow_history:
+  title: Reported cash flow statement (10-K)
+  note: History as GD reports it; forecast columns show the model only where a line has a counterpart
+  lines:
+  - name: Operating activities
+    header: true
+  - name: Net earnings
+    history:
+    - 3257
+    - 3390
+    - 3315
+    - 3782
+    - 4210
+    history_source: S1, S10
+    ties_to: IS:Net earnings
+    forecast: '{IS:Net earnings}'
+  - name: Depreciation of PP&E
+    history:
+    - 568
+    - 586
+    - 608
+    - 644
+    - 680
+    history_source: S1, S10
+    forecast: '{Sch:Depreciation}'
+    ties_to: Sch:Depreciation
+  - name: Amortization of intangibles and finance lease assets
+    history:
+    - 322
+    - 298
+    - 255
+    - 242
+    - 244
+    history_source: S1, S10
+  - name: Equity-based compensation
+    history:
+    - 126
+    - 165
+    - 181
+    - 183
+    - 196
+    history_source: S1, S10
+  - name: Deferred income tax
+    history:
+    - -66
+    - -178
+    - -177
+    - -86
+    - 256
+    history_source: S1, S10
+  - name: Accounts receivable
+    history:
+    - 138
+    - 46
+    - 38
+    - 16
+    - 556
+    history_source: S1, S10
+  - name: Unbilled receivables
+    history:
+    - -410
+    - -256
+    - 913
+    - -261
+    - -146
+    history_source: S1, S10
+  - name: Inventories
+    history:
+    - 405
+    - -980
+    - -2219
+    - -1195
+    - 450
+    history_source: S1, S10
+  - name: Accounts payable
+    history:
+    - 194
+    - 224
+    - -303
+    - 247
+    - -664
+    history_source: S1, S10
+  - name: Customer advances and deposits
+    history:
+    - 354
+    - 2082
+    - 2415
+    - 343
+    - -4
+    history_source: S1, S10
+  - name: Other, net (operating)
+    history:
+    - -617
+    - -798
+    - -316
+    - 197
+    - -658
+    history_source: S1, S10
+    label: Other, net (2021-22 include income taxes payable, as the FY2025 10-K presents them)
+  - name: Net cash from operating activities
+    bold: true
+    sum:
+    - Net earnings
+    - Depreciation of PP&E
+    - Amortization of intangibles and finance lease assets
+    - Equity-based compensation
+    - Deferred income tax
+    - Accounts receivable
+    - Unbilled receivables
+    - Inventories
+    - Accounts payable
+    - Customer advances and deposits
+    - Other, net (operating)
+    reported:
+    - 4271
+    - 4579
+    - 4710
+    - 4112
+    - 5120
+    reported_source: S19
+    forecast: '{CF:Cash from operating activities}'
+    step_check: false
+  - name: Investing activities
+    header: true
+    blank_before: true
+  - name: Capital expenditures
+    history:
+    - -887
+    - -1114
+    - -904
+    - -916
+    - -1161
+    history_source: S1, S10
+    forecast: -{Sch:Capital expenditures}
+    ties_to: Sch:Capital expenditures
+    ties_sign: -1
+  - name: Other, net (investing)
+    history:
+    - 5
+    - -375
+    - -37
+    - -37
+    - -123
+    history_source: S1, S10
+    label: Other, net
+  - name: Net cash used by investing activities
+    bold: true
+    sum:
+    - Capital expenditures
+    - Other, net (investing)
+    reported:
+    - -882
+    - -1489
+    - -941
+    - -953
+    - -1284
+    reported_source: S19
+    forecast: '{CF:Cash from investing activities}'
+    step_check: false
+  - name: Financing activities
+    header: true
+    blank_before: true
+  - name: Dividends paid
+    history:
+    - -1315
+    - -1369
+    - -1428
+    - -1529
+    - -1593
+    history_source: S1, S10
+    forecast: -{Eq:Dividends}
+  - name: Purchases of common stock
+    history:
+    - -1828
+    - -1229
+    - -434
+    - -1501
+    - -637
+    history_source: S1, S10
+    forecast: '{CF:Repurchases}'
+  - name: Proceeds from notes and commercial paper
+    history:
+    - 3494
+    - 0
+    - 0
+    - 0
+    - 747
+    history_source: S1, S10
+    forecast: '{Sch:New notes issued}'
+    step_check: false
+  - name: Repayment of notes and commercial paper
+    history:
+    - -4997
+    - -1000
+    - -1250
+    - -500
+    - -1500
+    history_source: S1, S10
+    forecast: -{Sch:Debt repaid}
+    step_check: false
+  - name: Other, net (financing)
+    history:
+    - 56
+    - 127
+    - 18
+    - 161
+    - -207
+    history_source: S1, S10
+    label: Other, net
+  - name: Net cash used by financing activities
+    bold: true
+    sum:
+    - Dividends paid
+    - Purchases of common stock
+    - Proceeds from notes and commercial paper
+    - Repayment of notes and commercial paper
+    - Other, net (financing)
+    reported:
+    - -4590
+    - -3471
+    - -3094
+    - -3369
+    - -3190
+    reported_source: S19
+    forecast: '{CF:Cash from financing activities}'
+    step_check: false
+  - name: Discontinued operations
+    history:
+    - -20
+    - 20
+    - -4
+    - -6
+    - -10
+    history_source: S1, S10
+    label: Net cash from discontinued operations
+    blank_before: true
+  - name: Net change in cash
+    bold: true
+    formula: '{Net cash from operating activities} + {Net cash used by investing activities} + {Net cash used by financing activities} + {Discontinued
+      operations}'
+    forecast: '{CF:Net cash flow}'
+    reported:
+    - -1221
+    - -361
+    - 671
+    - -216
+    - 636
+    reported_source: S19
+    step_check: false
+  - name: Cash at beginning of year
+    history:
+    - 2824
+    - 1603
+    - 1242
+    - 1913
+    - 1697
+    history_source: S1, S10
+    forecast: '{CF:Opening cash}'
+    step_check: false
+  - name: Cash at end of year
+    bold: true
+    formula: '{Cash at beginning of year} + {Net change in cash}'
+    forecast: '{CF:Closing cash}'
+    ties_to: BS:Cash and equivalents
+    step_check: false
+  - name: Cash available to shareholders
+    header: true
+    blank_before: true
+  - name: Free cash flow
+    label: Free cash flow (operating cash flow less capital expenditures)
+    formula: '{Net cash from operating activities} + {Capital expenditures}'
+  - name: FCFE
+    label: 'FCFE: net change in cash before dividends and buybacks (history includes option-exercise proceeds inside other financing; the forecast
+      excludes them)'
+    bold: true
+    formula: '{Net change in cash} - {Dividends paid} - {Purchases of common stock}'
+    forecast: '{CF:FCFE}'
+    role: fcfe
+    reason: '2026E $4.0B vs $2.7B 2023-25 average: nine-month 2026 FCFE is already $3.9B (cash +$2,055M plus $1,263M dividends and $604M buybacks,
+      S7), lifted by +$1.2B customer advances on submarine orders. Model free cash flow of about $5.0B before $1.0B of debt repayment matches
+      the ~105% free cash flow conversion guide (S8)'
+    source: S7, S8
+    step_check: false
+schedules:
+  title: Schedules
+  lines:
+  - name: PP&E schedule
+    header: true
+  - name: Machinery and equipment
+    history:
+    - 6281
+    - 6620
+    - 6806
+    - 7067
+    - 7383
+    history_source: S11, S10, S1
+    history_only: true
+  - name: Buildings and improvements
+    history:
+    - 3712
+    - 4238
+    - 4654
+    - 4886
+    - 5763
+    history_source: S11, S10, S1
+    history_only: true
+  - name: Construction in process
+    history:
+    - 1057
+    - 1020
+    - 1086
+    - 1173
+    - 1462
+    history_source: S11, S10, S1
+    history_only: true
+  - name: Land and improvements
+    history:
+    - 414
+    - 414
+    - 454
+    - 438
+    - 522
+    history_source: S11, S10, S1
+    history_only: true
+  - name: Gross PP&E
+    bold: true
+    sum:
+    - Machinery and equipment
+    - Buildings and improvements
+    - Construction in process
+    - Land and improvements
+    forecast: '{prev} + {Capital expenditures} - {Retirements and other}'
+    reason: Each year from the newest 10-K that reports it (2023 and 2024 per the FY2024 10-K)
+  - name: Accumulated depreciation
+    history:
+    - -6047
+    - -6392
+    - -6802
+    - -7097
+    - -7605
+    history_source: S11, S10, S1
+    forecast: '{prev} - {Depreciation} + {Retirements and other}'
+  - name: Net PP&E
+    formula: '{Gross PP&E} + {Accumulated depreciation}'
+    bold: true
+    ties_to: BS:Property, plant and equipment, net
+  - name: Capital expenditures
+    role: capex
+    history:
+    - 887
+    - 1114
+    - 904
+    - 916
+    - 1161
+    history_source: S1, S10 (cash flow statements)
+    forecast: '{Rev:Total revenue} * {param}'
+    param:
+      label: '% of revenue'
+      history: '{Capital expenditures} / {Rev:Total revenue}'
+      base:
+      - 0.035
+      - 0.035
+      - 0.03
+      - 0.0275
+      - 0.025
+      - 0.025
+      reason: '2026 3.5%: CFO guided 3.5-4% of sales with a large Q4 step-up, some of which could slip into 2027; nine-month capex was $918M,
+        2.2% of sales (S8, S3). 2027 stays elevated, "in this range" (S8); then eases toward 2.5% as shipyard and Gulfstream expansions finish'
+      source: S3, S8
+  - name: Depreciation
+    role: depreciation
+    history:
+    - 568
+    - 586
+    - 608
+    - 644
+    - 680
+    history_source: S1, S10 (cash flow statements)
+    forecast: ({Gross PP&E@prev} + {Gross PP&E}) / 2 * {param}
+    param:
+      label: Depreciation / average gross PP&E
+      history: '{Depreciation} / (({Gross PP&E@prev} + {Gross PP&E}) / 2)'
+      base:
+      - 0.047
+      - 0.047
+      - 0.047
+      - 0.047
+      - 0.047
+      - 0.047
+      reason: '4.7%: 2025 4.74%, down from 4.93% in 2022 as new buildings with longer lives enter the base (GD V4 method: % of average gross PP&E)'
+      source: S1, S10
+  - name: Retirements and other
+    label: Retirements and other (gross, at cost)
+    history:
+    - 137
+    - 286
+    - 196
+    - 352
+    - -405
+    history_source: 'derived: opening gross + capex - closing gross'
+    forecast: '{param}'
+    param:
+      label: Fully depreciated assets retired
+      format: num
+      base:
+      - 250
+      - 250
+      - 250
+      - 250
+      - 250
+      - 250
+      reason: '$250M: 2021-24 averaged $243M; 2025 was -$405M because a $490M lease buyout added PP&E without capex (S1)'
+      source: S1, S10, S11
+  - name: Amortization header
+    label: Intangible assets
+    header: true
+    blank_before: true
+  - name: Amortization of intangible assets
+    history:
+    - null
+    - null
+    - 194
+    - 180
+    - 174
+    history_source: S1 (Note H)
+    forecast: '{param}'
+    param:
+      label: Expected amortization
+      format: num
+      base:
+      - 175
+      - 169
+      - 147
+      - 131
+      - 121
+      - 110
+      reason: '2026-30 from the 10-K''s expected amortization schedule (Note H): 175, 169, 147, 131, 121 (S1). 2031: proxy $110M, continuing the
+        run-off'
+      source: S1
+  - name: Debt header
+    label: Debt by issue (principal)
+    header: true
+    blank_before: true
+  - name: 1.150% notes due June 2026
+    history:
+    - null
+    - null
+    - null
+    - 500
+    - 500
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 500
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      reason: 'Matures June 2026 (S1); repaid from cash: total debt fell $1.0B to $7.0B by Q3 2026 (S7)'
+      source: S1, S7
+  - name: 2.125% notes due August 2026
+    history:
+    - null
+    - null
+    - null
+    - 500
+    - 500
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 500
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      reason: 'Matures August 2026 (S1); repaid from cash: total debt fell $1.0B to $7.0B by Q3 2026 (S7)'
+      source: S1, S7
+  - name: 3.500% notes due April 2027
+    history:
+    - null
+    - null
+    - null
+    - 750
+    - 750
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 0
+      - 750
+      - 0
+      - 0
+      - 0
+      - 0
+      reason: Matures April 2027 (S1)
+      source: S1
+  - name: 2.625% notes due November 2027
+    history:
+    - null
+    - null
+    - null
+    - 500
+    - 500
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 0
+      - 500
+      - 0
+      - 0
+      - 0
+      - 0
+      reason: Matures November 2027 (S1)
+      source: S1
+  - name: 3.750% notes due May 2028
+    history:
+    - null
+    - null
+    - null
+    - 1000
+    - 1000
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 0
+      - 0
+      - 1000
+      - 0
+      - 0
+      - 0
+      reason: Matures May 2028 (S1)
+      source: S1
+  - name: 3.625% notes due April 2030
+    history:
+    - null
+    - null
+    - null
+    - 1000
+    - 1000
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 1000
+      - 0
+      reason: Matures April 2030 (S1)
+      source: S1
+  - name: 2.250% notes due June 2031
+    history:
+    - null
+    - null
+    - null
+    - 500
+    - 500
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 500
+      reason: Matures June 2031 (S1)
+      source: S1
+  - name: Notes due 2035-2050 (five issues)
+    history:
+    - null
+    - null
+    - null
+    - 2500
+    - 3250
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      - 0
+      reason: Matures 2035-2050 (S1)
+      source: S1
+  - name: Other debt
+    history:
+    - null
+    - null
+    - null
+    - 76
+    - 74
+    history_source: S1 (debt note)
+    forecast: '{prev} - {param}'
+    param:
+      label: Repayment
+      format: num
+      base:
+      - 6
+      - 7
+      - 7
+      - 7
+      - 7
+      - 7
+      reason: 'Scheduled maturities of other debt: 2026 $6M, then $7M a year (10-K maturity table less the notes, S1)'
+      source: S1
+  - name: New notes issued
+    forecast: '{param}'
+    param:
+      label: Issuance
+      format: num
+      base:
+      - 0
+      - 629
+      - 504
+      - 0
+      - 504
+      - 254
+      reason: 'Policy: refinance about half of each maturity and repay the rest from cash, as in 2025 ($747M issued against $1.5B repaid, S1);
+        2026 none (debt fell $1.0B by Q3, S7). 2031: half of the $507M due'
+      source: S1, S7
+  - name: New notes outstanding
+    forecast: '{prev} + {New notes issued}'
+  - name: Total debt principal
+    bold: true
+    history:
+    - 11606
+    - 10590
+    - 9340
+    - 8826
+    - 8074
+    history_source: S11, S10, S1 (debt note)
+    forecast: '{1.150% notes due June 2026} + {2.125% notes due August 2026} + {3.500% notes due April 2027} + {2.625% notes due November 2027}
+      + {3.750% notes due May 2028} + {3.625% notes due April 2030} + {2.250% notes due June 2031} + {Notes due 2035-2050 (five issues)} + {Other
+      debt} + {New notes outstanding}'
+  - name: Debt repaid
+    forecast: '{Total debt principal@prev} + {New notes issued} - {Total debt principal}'
+    reason: Scheduled maturities from the issues above
+  - name: Unamortized issuance costs and discounts
+    history:
+    - -111
+    - -94
+    - -79
+    - -64
+    - -61
+    history_source: S11, S10, S1
+    forecast: '{prev} + {param}'
+    param:
+      label: Amortized less new costs
+      format: num
+      base:
+      - 8
+      - 4
+      - 4
+      - 8
+      - 4
+      - 6
+      reason: About $8M amortized a year (2024-25 net +$3M after ~$5M of costs on the $747M 2025 issue), less ~0.7% of each new issue (S1)
+      source: S1
+  - name: Total debt
+    label: Total debt (book value)
+    bold: true
+    formula: '{Total debt principal} + {Unamortized issuance costs and discounts}'
+    ties_to:
+    - BS:Short-term debt and current portion of long-term debt
+    - BS:Long-term debt
+  - name: Current portion of debt
+    history:
+    - 1005
+    - 1253
+    - 507
+    - 1502
+    - 1006
+    history_source: S11, S10, S1
+    forecast: '{param}'
+    param:
+      label: Due within a year
+      format: num
+      base:
+      - 1257
+      - 1007
+      - 7
+      - 1007
+      - 507
+      - 7
+      reason: 'Next year''s maturities: 2027 $1,257M, 2028 $1,007M, 2029 $7M, 2030 $1,007M (10-K maturity table, S1); 2031 $507M (June 2031 notes
+        and other debt); 2032 about $7M (no notes mature until 2035)'
+      source: S1
+  - name: Interest header
+    label: Interest
+    header: true
+    blank_before: true
+  - name: Interest on 1.150% notes due June 2026
+    forecast: ({1.150% notes due June 2026} + {1.150% notes due June 2026@prev}) / 2 * {param}
+    param:
+      label: Coupon
+      format: pct2
+      base:
+      - 0.0115
+      - 0.0115
+      - 0.0115
+      - 0.0115
+      - 0.0115
+      - 0.0115
+      reason: Coupon from the 10-K debt note (S1)
+      source: S1
+  - name: Interest on 2.125% notes due August 2026
+    forecast: ({2.125% notes due August 2026} + {2.125% notes due August 2026@prev}) / 2 * {param}
+    param:
+      label: Coupon
+      format: pct2
+      base:
+      - 0.02125
+      - 0.02125
+      - 0.02125
+      - 0.02125
+      - 0.02125
+      - 0.02125
+      reason: Coupon from the 10-K debt note (S1)
+      source: S1
+  - name: Interest on 3.500% notes due April 2027
+    forecast: ({3.500% notes due April 2027} + {3.500% notes due April 2027@prev}) / 2 * {param}
+    param:
+      label: Coupon
+      format: pct2
+      base:
+      - 0.035
+      - 0.035
+      - 0.035
+      - 0.035
+      - 0.035
+      - 0.035
+      reason: Coupon from the 10-K debt note (S1)
+      source: S1
+  - name: Interest on 2.625% notes due November 2027
+    forecast: ({2.625% notes due November 2027} + {2.625% notes due November 2027@prev}) / 2 * {param}
+    param:
+      label: Coupon
+      format: pct2
+      base:
+      - 0.02625
+      - 0.02625
+      - 0.02625
+      - 0.02625
+      - 0.02625
+      - 0.02625
+      reason: Coupon from the 10-K debt note (S1)
+      source: S1
+  - name: Interest on 3.750% notes due May 2028
+    forecast: ({3.750% notes due May 2028} + {3.750% notes due May 2028@prev}) / 2 * {param}
+    param:
+      label: Coupon
+      format: pct2
+      base:
+      - 0.0375
+      - 0.0375
+      - 0.0375
+      - 0.0375
+      - 0.0375
+      - 0.0375
+      reason: Coupon from the 10-K debt note (S1)
+      source: S1
+  - name: Interest on 3.625% notes due April 2030
+    forecast: ({3.625% notes due April 2030} + {3.625% notes due April 2030@prev}) / 2 * {param}
+    param:
+      label: Coupon
+      format: pct2
+      base:
+      - 0.03625
+      - 0.03625
+      - 0.03625
+      - 0.03625
+      - 0.03625
+      - 0.03625
+      reason: Coupon from the 10-K debt note (S1)
+      source: S1
+  - name: Interest on 2.250% notes due June 2031
+    forecast: ({2.250% notes due June 2031} + {2.250% notes due June 2031@prev}) / 2 * {param}
+    param:
+      label: Coupon
+      format: pct2
+      base:
+      - 0.0225
+      - 0.0225
+      - 0.0225
+      - 0.0225
+      - 0.0225
+      - 0.0225
+      reason: Coupon from the 10-K debt note (S1)
+      source: S1
+  - name: Interest on Notes due 2035-2050 (five issues)
+    forecast: ({Notes due 2035-2050 (five issues)} + {Notes due 2035-2050 (five issues)@prev}) / 2 * {param}
+    param:
+      label: Weighted coupon
+      format: pct2
+      base:
+      - 0.041
+      - 0.041
+      - 0.041
+      - 0.041
+      - 0.041
+      - 0.041
+      reason: '4.10%: weighted coupons of the 4.95% 2035, 4.25% 2040, 2.85% 2041, 3.60% 2042 and 4.25% 2050 notes (S1)'
+      source: S1
+  - name: Interest on other debt
+    forecast: ({Other debt} + {Other debt@prev}) / 2 * {param}
+    param:
+      label: Coupon
+      format: pct2
+      base:
+      - 0.04
+      - 0.04
+      - 0.04
+      - 0.04
+      - 0.04
+      - 0.04
+      reason: 'proxy: 4% on other debt (finance leases and other)'
+      source: S1
+  - name: Interest on new notes
+    forecast: ({New notes outstanding} + {New notes outstanding@prev}) / 2 * {param}
+    param:
+      label: Coupon on new issues
+      format: pct2
+      base:
+      - 0.057
+      - 0.057
+      - 0.057
+      - 0.057
+      - 0.057
+      - 0.057
+      reason: '5.7%: the 10-year Treasury at 5.07% (S12) plus GD''s spread of about 0.65 point (the August 2025 ten-year issue priced at 4.95%
+        when the Treasury was near 4.3%, S1)'
+      source: S12, S1
+  - name: Fees and other interest
+    forecast: '{param}'
+    param:
+      label: Amount
+      format: num
+      base:
+      - 24
+      - 24
+      - 24
+      - 24
+      - 24
+      - 24
+      reason: '$24M: facility fees, issuance-cost amortization and other; calibrated so 2026 net interest matches the ~$215M guide (S8)'
+      source: S8
+  - name: Interest expense
+    bold: true
+    forecast: '{Interest on 1.150% notes due June 2026} + {Interest on 2.125% notes due August 2026} + {Interest on 3.500% notes due April 2027}
+      + {Interest on 2.625% notes due November 2027} + {Interest on 3.750% notes due May 2028} + {Interest on 3.625% notes due April 2030} + {Interest
+      on 2.250% notes due June 2031} + {Interest on Notes due 2035-2050 (five issues)} + {Interest on other debt} + {Interest on new notes} +
+      {Fees and other interest}'
+  - name: Operating cash
+    label: Cash that earns interest (operating level)
+    forecast: MIN({BS:Cash and equivalents@prev}, {IS:Revenue@prev} * {param})
+    param:
+      label: Operating cash / revenue
+      base:
+      - 0.045
+      - 0.045
+      - 0.045
+      - 0.045
+      - 0.045
+      - 0.045
+      reason: '4.5% of revenue: 2025 4.4%, 2021-25 3.2-4.5% (S1). Cash above this is treated as returned to shareholders: the FCFE valuation counts
+        it when it is earned, so it earns no interest in the model (otherwise the same cash is counted twice)'
+      source: S1
+  - name: Interest income
+    forecast: '{Operating cash} * {param}'
+    param:
+      label: Yield on prior-year cash
+      base:
+      - 0.033
+      - 0.033
+      - 0.033
+      - 0.033
+      - 0.033
+      - 0.033
+      reason: 3.3% on operating cash at the start of the year; with the coupons above this gives 2026 net interest of about $215M, the guide (S8)
+      source: S8
+equity:
+  last_dividend_per_share: 5.92
+  dividend_growth:
+    base:
+    - 0.059
+    - 0.06
+    - 0.06
+    - 0.06
+    - 0.06
+    - 0.06
+    reason: 2025 DPS $5.92 ($1.42 + 3 x $1.50; dividends paid $1,593M, S1). 2026 $6.27 ($1.50 + 3 x $1.59, S18). 2027-30 +6%, the size of the
+      2025 and 2026 raises. 2031 +6%
+    source: S1, S18
+  repurchase_value:
+    base:
+    - 805
+    - 804
+    - 863
+    - 927
+    - 996
+    - 1070
+    reason: '2026 $805M: $604M of cash purchases in nine months (10-Q cash flow statement, S3) and a fourth quarter at the same pace; a cash amount,
+      not the treasury-stock change, which nets shares reissued for awards. 2027-31: enough to offset dilution, as management says (S8): about
+      2.0M shares a year at the projected buyback price'
+    source: S3, S8
+  last_buyback_price: 254.8
+  buyback_price_growth:
+    base: ke
+    start: current_price
+    reason: 2026 at the current price (S14); then grows at the cost of equity (v2.1 spec)
+  shares_issued:
+    base:
+    - 1.77
+    - 2.0
+    - 2.0
+    - 2.0
+    - 2.0
+    - 2.0
+    reason: 2026 1.77M so the count matches the latest 10-Q (270.2M, S3); 2027-30 2.0M a year from equity compensation (S1). 2031 2.0M
+    source: S1, S3
+  last_share_count: 270.39
+  stock_compensation:
+    base:
+    - 225
+    - 235
+    - 245
+    - 255
+    - 265
+    - 275
+    reason: 'Equity-based compensation expense: $181M, $183M, $196M in 2023-25 and $169M in nine months of 2026 (S1, S3). 2026 $225M; then +$10M
+      a year'
+    source: S1, S3
+  option_proceeds:
+    base:
+    - 180
+    - 250
+    - 250
+    - 250
+    - 250
+    - 250
+    reason: 'Option-exercise cash, net: equity-based awards less compensation expense in the equity statement, $124M, $232M, $372M in 2023-25
+      (2025: 2.35M options exercised at $188.17, S1) and $135M in nine months of 2026 (S3). 2026 $180M; then $250M, the 2023-25 average'
+    source: S1, S3
+  treasury_reissued:
+    base:
+    - 80
+    - 145
+    - 145
+    - 145
+    - 145
+    - 145
+    reason: 'Treasury shares reissued for awards, at cost: $101M, $113M, $227M in 2023-25 (equity statement, S1); $61M in nine months of 2026
+      (treasury stock fell $543M against $604M purchased, S3). 2026 $80M; then $145M, the 2023-25 average'
+    source: S1, S3
+  current_share_count:
+    value: 270.223709
+    reason: shares outstanding at the latest 10-Q cover (October 2026)
+    source: S3
+cost_of_equity:
+  sp500:
+    forward_pe: 17.1
+    eps_growth: 0.164
+    source: S13
+    growth_cap: none
+    growth_basis_reason: replay of Sravan's GD V4, which used this growth figure; kept so the example matches it
+  risk_free_rate: 0.0507
+  risk_free_source: S12
+  current_price: 374.17
+  price_source: S14
+  forward_beta:
+    available: true
+    forward_eps: 19.0
+    eps_growth: 0.0938
+    horizon: 1y
+    horizon_reason: replay of Sravan's GD V4, which used next year's EPS growth; kept so the example matches it
+    source: S15 (2027 EPS $19.00; growth vs 2026 $17.37)
+  peer_weights: equal
+  comparable_peers:
+  - ticker: LMT
+    levered_beta: 0.0993
+    debt_to_equity: 0.1435
+    tax_rate: 0.1528
+    reason: U.S. defense prime; same customer and budget
+    source: S14, S16
+  - ticker: NOC
+    levered_beta: -0.1312
+    debt_to_equity: 0.1827
+    tax_rate: 0.1748
+    reason: U.S. defense prime. Its 5-year beta is negative, a statistical result of 2022
+    source: S14, S16
+  - ticker: RTX
+    levered_beta: 0.2856
+    debt_to_equity: 0.1348
+    tax_rate: 0.1905
+    reason: U.S. defense prime with commercial aerospace exposure
+    source: S14, S16
+  - ticker: HII
+    levered_beta: 0.1635
+    debt_to_equity: 0.2206
+    tax_rate: 0.2214
+    reason: The other U.S. nuclear submarine builder (Marine Systems peer)
+    source: S14, S16
+  - ticker: TXT
+    levered_beta: 0.88
+    debt_to_equity: 0.2194
+    tax_rate: 0.1736
+    reason: Business jets (Cessna); the Aerospace peer
+    source: S14, S16
+  company_capital_structure:
+    debt_to_equity: 0.0694
+    tax_rate: 0.175
+    source: S3, S14
+  historical_beta:
+    value: 0.305
+    source: S14 (Beta Data sheet)
+  erp: 0.065
+  erp_source: S17
+  weights:
+    forward: 0.3333
+    comparable: 0.3333
+    historical: 0.3334
+  weights_reason: 'Equal weights (rule 0.2): forward 8.6%, comparable 6.6% and historical 7.1% are all within 2 points of the median'
+  beta_data:
+    source: S14
+    months:
+    - '2021-11-30'
+    - '2021-12-31'
+    - '2022-01-31'
+    - '2022-02-28'
+    - '2022-03-31'
+    - '2022-04-29'
+    - '2022-05-31'
+    - '2022-06-30'
+    - '2022-07-29'
+    - '2022-08-31'
+    - '2022-09-30'
+    - '2022-10-31'
+    - '2022-11-30'
+    - '2022-12-30'
+    - '2023-01-31'
+    - '2023-02-28'
+    - '2023-03-31'
+    - '2023-04-28'
+    - '2023-05-31'
+    - '2023-06-30'
+    - '2023-07-31'
+    - '2023-08-31'
+    - '2023-09-29'
+    - '2023-10-31'
+    - '2023-11-30'
+    - '2023-12-29'
+    - '2024-01-31'
+    - '2024-02-29'
+    - '2024-03-28'
+    - '2024-04-30'
+    - '2024-05-31'
+    - '2024-06-28'
+    - '2024-07-31'
+    - '2024-08-30'
+    - '2024-09-30'
+    - '2024-10-31'
+    - '2024-11-29'
+    - '2024-12-31'
+    - '2025-01-31'
+    - '2025-02-28'
+    - '2025-03-31'
+    - '2025-04-30'
+    - '2025-05-30'
+    - '2025-06-30'
+    - '2025-07-31'
+    - '2025-08-29'
+    - '2025-09-30'
+    - '2025-10-31'
+    - '2025-11-28'
+    - '2025-12-31'
+    - '2026-01-30'
+    - '2026-02-27'
+    - '2026-03-31'
+    - '2026-04-30'
+    - '2026-05-29'
+    - '2026-06-30'
+    - '2026-07-31'
+    - '2026-08-31'
+    - '2026-09-30'
+    - '2026-10-30'
+    - '2026-11-30'
+    index:
+    - 4567.0
+    - 4766.18
+    - 4515.55
+    - 4373.94
+    - 4530.41
+    - 4131.93
+    - 4132.15
+    - 3785.38
+    - 4130.29
+    - 3955.0
+    - 3585.62
+    - 3871.98
+    - 4080.11
+    - 3839.5
+    - 4076.6
+    - 3970.15
+    - 4109.31
+    - 4169.48
+    - 4179.83
+    - 4450.38
+    - 4588.96
+    - 4507.66
+    - 4288.05
+    - 4193.8
+    - 4567.8
+    - 4769.83
+    - 4845.65
+    - 5096.27
+    - 5254.35
+    - 5035.69
+    - 5277.51
+    - 5460.48
+    - 5522.3
+    - 5648.4
+    - 5762.48
+    - 5705.45
+    - 6032.38
+    - 5881.63
+    - 6040.53
+    - 5954.5
+    - 5611.85
+    - 5569.06
+    - 5911.69
+    - 6204.95
+    - 6339.39
+    - 6460.26
+    - 6688.46
+    - 6840.2
+    - 6849.09
+    - 6845.5
+    - 6939.03
+    - 6878.88
+    - 6528.52
+    - 7209.01
+    - 7580.06
+    - 7499.36
+    - 7489.72
+    - 7686.14
+    - 7651.54
+    - 7580.07
+    - 7344.73
+    series:
+      GD:
+      - 188.97
+      - 208.47
+      - 212.1
+      - 234.45
+      - 241.18
+      - 236.53
+      - 224.91
+      - 221.25
+      - 226.67
+      - 228.93
+      - 212.17
+      - 249.8
+      - 252.39
+      - 248.11
+      - 233.06
+      - 227.91
+      - 228.21
+      - 218.34
+      - 204.18
+      - 215.15
+      - 223.58
+      - 226.64
+      - 220.97
+      - 241.31
+      - 246.97
+      - 259.67
+      - 264.99
+      - 273.25
+      - 282.49
+      - 287.09
+      - 299.77
+      - 290.14
+      - 298.71
+      - 299.36
+      - 302.2
+      - 291.61
+      - 284.01
+      - 263.49
+      - 256.98
+      - 252.6
+      - 272.58
+      - 272.12
+      - 278.49
+      - 291.66
+      - 311.61
+      - 324.57
+      - 341.0
+      - 344.9
+      - 341.63
+      - 336.66
+      - 351.09
+      - 357.05
+      - 343.22
+      - 344.3
+      - 346.82
+      - 354.24
+      - 383.42
+      - 371.35
+      - 331.83
+      - 372.59
+      - 363.08
+      LMT:
+      - 333.32
+      - 355.41
+      - 389.13
+      - 433.8
+      - 441.4
+      - 432.12
+      - 440.11
+      - 429.96
+      - 413.81
+      - 420.11
+      - 386.29
+      - 486.68
+      - 485.19
+      - 486.49
+      - 463.26
+      - 474.26
+      - 472.73
+      - 464.45
+      - 444.01
+      - 460.38
+      - 446.37
+      - 448.35
+      - 408.96
+      - 454.64
+      - 447.77
+      - 453.24
+      - 429.41
+      - 428.24
+      - 454.87
+      - 464.93
+      - 470.34
+      - 467.1
+      - 541.92
+      - 568.1
+      - 584.56
+      - 546.05
+      - 529.41
+      - 485.94
+      - 462.95
+      - 450.37
+      - 446.71
+      - 477.75
+      - 482.38
+      - 463.14
+      - 420.98
+      - 455.63
+      - 499.21
+      - 491.88
+      - 457.86
+      - 483.67
+      - 634.22
+      - 658.08
+      - 604.39
+      - 517.97
+      - 530.45
+      - 509.46
+      - 582.74
+      - 561.23
+      - 509.25
+      - 636.95
+      - 610.65
+      NOC:
+      - 348.8
+      - 387.07
+      - 369.9
+      - 442.14
+      - 447.22
+      - 439.4
+      - 467.97
+      - 478.57
+      - 478.9
+      - 477.99
+      - 470.32
+      - 549.01
+      - 533.29
+      - 545.61
+      - 448.04
+      - 464.11
+      - 461.72
+      - 461.27
+      - 435.49
+      - 455.8
+      - 445.0
+      - 433.09
+      - 440.19
+      - 471.43
+      - 475.16
+      - 468.14
+      - 446.76
+      - 461.02
+      - 478.66
+      - 485.03
+      - 450.77
+      - 435.95
+      - 484.32
+      - 523.21
+      - 528.07
+      - 509.02
+      - 489.65
+      - 469.29
+      - 487.27
+      - 461.74
+      - 512.01
+      - 486.5
+      - 484.77
+      - 499.98
+      - 576.61
+      - 590.04
+      - 609.32
+      - 583.45
+      - 572.25
+      - 570.21
+      - 692.26
+      - 724.38
+      - 682.24
+      - 579.48
+      - 563.68
+      - 509.31
+      - 542.48
+      - 539.7
+      - 483.48
+      - 557.54
+      - 558.59
+      RTX:
+      - 80.92
+      - 86.06
+      - 90.19
+      - 102.7
+      - 99.07
+      - 94.91
+      - 95.12
+      - 96.11
+      - 93.21
+      - 89.75
+      - 81.86
+      - 94.82
+      - 98.72
+      - 100.92
+      - 99.85
+      - 98.09
+      - 97.93
+      - 99.9
+      - 92.14
+      - 97.96
+      - 87.93
+      - 86.04
+      - 71.97
+      - 81.39
+      - 81.48
+      - 84.14
+      - 91.12
+      - 89.67
+      - 97.53
+      - 101.52
+      - 107.81
+      - 100.39
+      - 117.49
+      - 123.34
+      - 121.16
+      - 120.99
+      - 121.83
+      - 115.72
+      - 128.95
+      - 132.99
+      - 132.46
+      - 126.13
+      - 136.48
+      - 146.02
+      - 157.57
+      - 158.6
+      - 167.33
+      - 178.5
+      - 174.91
+      - 183.4
+      - 200.93
+      - 202.62
+      - 192.9
+      - 176.07
+      - 179.66
+      - 189.73
+      - 215.22
+      - 207.73
+      - 185.65
+      - 199.8
+      - 199.02
+      HII:
+      - 177.51
+      - 186.74
+      - 187.2
+      - 204.4
+      - 199.44
+      - 212.74
+      - 210.46
+      - 217.82
+      - 216.84
+      - 230.26
+      - 221.5
+      - 257.07
+      - 231.96
+      - 230.68
+      - 220.54
+      - 215.2
+      - 207.02
+      - 201.66
+      - 201.38
+      - 227.6
+      - 229.67
+      - 220.32
+      - 204.58
+      - 219.82
+      - 237.02
+      - 259.64
+      - 258.92
+      - 291.62
+      - 291.47
+      - 276.93
+      - 253.1
+      - 246.33
+      - 279.98
+      - 282.77
+      - 264.38
+      - 184.96
+      - 197.92
+      - 188.97
+      - 197.26
+      - 175.58
+      - 204.04
+      - 230.34
+      - 223.06
+      - 241.46
+      - 278.86
+      - 270.79
+      - 287.91
+      - 322.02
+      - 313.62
+      - 340.07
+      - 420.51
+      - 444.52
+      - 379.9
+      - 364.29
+      - 308.17
+      - 279.89
+      - 326.45
+      - 291.2
+      - 267.07
+      - 316.88
+      - 304.39
+      TXT:
+      - 70.8
+      - 77.2
+      - 68.06
+      - 73.13
+      - 74.38
+      - 69.25
+      - 65.29
+      - 61.07
+      - 65.64
+      - 62.38
+      - 58.26
+      - 68.44
+      - 71.38
+      - 70.8
+      - 72.85
+      - 72.53
+      - 70.63
+      - 66.94
+      - 61.87
+      - 67.63
+      - 77.77
+      - 77.71
+      - 78.14
+      - 76.0
+      - 76.66
+      - 80.42
+      - 84.71
+      - 89.07
+      - 95.93
+      - 84.59
+      - 87.61
+      - 85.86
+      - 92.9
+      - 91.2
+      - 88.58
+      - 80.42
+      - 85.63
+      - 76.49
+      - 76.51
+      - 74.73
+      - 72.25
+      - 70.37
+      - 74.03
+      - 80.29
+      - 77.77
+      - 80.16
+      - 84.49
+      - 80.81
+      - 83.16
+      - 87.17
+      - 88.06
+      - 98.65
+      - 87.56
+      - 95.96
+      - 91.76
+      - 91.73
+      - 85.26
+      - 80.56
+      - 76.2
+      - 85.7
+      - 83.13
+dcf:
+  terminal_return_on_equity:
+    value: 0.175
+    reason: '17.5%: GD earned 16.6%-18.7% on average equity in 2022-25 (net income / average shareholders'' equity, S1, S10); a mature defense and business-jet maker keeps returns near that on new capacity, so the terminal period uses the four-year average'
+    source: S1, S10
+  terminal_growth: 0.025
+  terminal_growth_reason: '2.5%: long-run nominal growth of U.S. defense budgets and business aviation; below the 5.07% 10-year yield (S12)'
+  terminal_policy: constant_leverage
+  terminal_policy_reason: 'Sravan, December 4: in the terminal year debt grows at g, so leverage stays constant, instead of repeating 2031''s
+    repayments forever'
+cover:
+  rating_rationale: 'The valuation rests mostly on the terminal value: the submarine ramp, Gulfstream''s path to 200 deliveries and a record backlog
+    support the forecast, so the call turns on the cost of equity and the terminal assumptions more than on any one operating driver. The rating
+    line compares the 12-month return with the cost of equity.'
+  indicated_annual_dividend: 6.36
+  dividend_source: 4 x the $1.59 quarterly dividend declared (S18)

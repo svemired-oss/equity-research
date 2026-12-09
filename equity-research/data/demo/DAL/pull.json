@@ -1,0 +1,134 @@
+{
+ "ticker": "DAL",
+ "cik": "27904",
+ "name": "DELTA AIR LINES, INC.",
+ "sec_title": "DELTA AIR LINES, INC.",
+ "entity": "DELTA AIR LINES, INC.",
+ "sic": "4512",
+ "sic_description": "Air Transportation, Scheduled",
+ "exchanges": [
+  "NYSE"
+ ],
+ "fiscal_year_end": "12-31",
+ "pulled": "2026-12-05T00:24",
+ "history_years": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "data_source": "live: SEC EDGAR, FRED, price snapshot",
+ "fiscal_year_by_period_end": {
+  "2025-12-31": 2025,
+  "2024-12-31": 2024,
+  "2023-12-31": 2023,
+  "2022-12-31": 2022,
+  "2021-12-31": 2021,
+  "2020-12-31": 2020
+ },
+ "ten_ks": [
+  {
+   "fiscal_year": 2025,
+   "period_end": "2025-12-31",
+   "filed": "2026-02-11",
+   "accession": "0000027904-26-000013",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000013/dal-20251231.htm"
+  },
+  {
+   "fiscal_year": 2024,
+   "period_end": "2024-12-31",
+   "filed": "2025-02-11",
+   "accession": "0000027904-25-000004",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790425000004/dal-20241231.htm"
+  },
+  {
+   "fiscal_year": 2023,
+   "period_end": "2023-12-31",
+   "filed": "2024-02-12",
+   "accession": "0000027904-24-000003",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790424000003/dal-20231231.htm"
+  },
+  {
+   "fiscal_year": 2022,
+   "period_end": "2022-12-31",
+   "filed": "2023-02-10",
+   "accession": "0000027904-23-000003",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790423000003/dal-20221231.htm"
+  },
+  {
+   "fiscal_year": 2021,
+   "period_end": "2021-12-31",
+   "filed": "2022-02-11",
+   "accession": "0000027904-22-000003",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790422000003/dal-20211231.htm"
+  },
+  {
+   "fiscal_year": 2020,
+   "period_end": "2020-12-31",
+   "filed": "2021-02-12",
+   "accession": "0000027904-21-000003",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790421000003/dal-20201231.htm"
+  }
+ ],
+ "statement_filings": {
+  "10-K FY2025": {
+   "accession": "0000027904-26-000013",
+   "period_end": "2025-12-31",
+   "filed": "2026-02-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000013/dal-20251231.htm"
+  },
+  "10-K FY2023": {
+   "accession": "0000027904-24-000003",
+   "period_end": "2023-12-31",
+   "filed": "2024-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790424000003/dal-20231231.htm"
+  },
+  "10-K FY2021": {
+   "accession": "0000027904-22-000003",
+   "period_end": "2021-12-31",
+   "filed": "2022-02-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790422000003/dal-20211231.htm"
+  },
+  "10-Q 2026-09-30": {
+   "accession": "0000027904-26-000038",
+   "period_end": "2026-09-30",
+   "filed": "2026-10-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000038/dal-20260930.htm"
+  }
+ },
+ "releases": [
+  {
+   "filed": "2026-10-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000035/deltaairlinesannouncessept.htm",
+   "file": "releases/2026-10-09_000035_ex99-1.txt"
+  },
+  {
+   "filed": "2026-07-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000029/deltaairlinesannouncesjune.htm",
+   "file": "releases/2026-07-10_000029_ex99-1.txt"
+  },
+  {
+   "filed": "2026-04-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000020/deltaairlinesannouncesmarc.htm",
+   "file": "releases/2026-04-08_000020_ex99-1.txt"
+  },
+  {
+   "filed": "2026-01-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000008/deltaairlinesannouncesdece.htm",
+   "file": "releases/2026-01-13_000008_ex99-1.txt"
+  }
+ ],
+ "notes_files": [
+  "notes_10-K_FY2025.md",
+  "notes_10-K_FY2023.md",
+  "notes_10-Q_2026-09-30.md"
+ ],
+ "facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000027904.json",
+ "cover_shares": {
+  "shares": 653130708,
+  "as_of": "2026-01-31",
+  "accession": "0000027904-26-000013"
+ },
+ "missing": []
+}

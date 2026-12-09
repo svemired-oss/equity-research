@@ -1,0 +1,8422 @@
+{
+ "10-K FY2025": {
+  "accession": "0000796343-26-000003",
+  "period_end": "2025-11-28",
+  "filed": "2026-01-15",
+  "fiscal_year": 2025,
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/adbe-20251128.htm",
+  "statements": {
+   "BS": {
+    "title": "Consolidated Balance Sheets - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "",
+      "date": "Nov. 28, 2025"
+     },
+     {
+      "group": "",
+      "date": "Nov. 29, 2024"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Current assets:",
+      "concept": "us-gaap:AssetsCurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents",
+      "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+      "values": [
+       5431.0,
+       7613.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Short-term investments",
+      "concept": "us-gaap:ShortTermInvestments",
+      "values": [
+       1164.0,
+       273.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Trade receivables, net of allowances for doubtful accounts of $13 and of $14, respectively",
+      "concept": "us-gaap:AccountsReceivableNetCurrent",
+      "values": [
+       2344.0,
+       2072.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Prepaid expenses and other current assets",
+      "concept": "us-gaap:PrepaidExpenseAndOtherAssetsCurrent",
+      "values": [
+       1224.0,
+       1274.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total current assets",
+      "concept": "us-gaap:AssetsCurrent",
+      "values": [
+       10163.0,
+       11232.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Property and equipment, net",
+      "concept": "us-gaap:PropertyPlantAndEquipmentNet",
+      "values": [
+       1873.0,
+       1936.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease right-of-use assets, net",
+      "concept": "us-gaap:OperatingLeaseRightOfUseAsset",
+      "values": [
+       312.0,
+       281.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Goodwill",
+      "concept": "us-gaap:Goodwill",
+      "values": [
+       12857.0,
+       12788.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other intangibles, net",
+      "concept": "us-gaap:OtherIntangibleAssetsNet",
+      "values": [
+       495.0,
+       782.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxAssetsNet",
+      "values": [
+       2186.0,
+       1657.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other assets",
+      "concept": "us-gaap:OtherAssetsNoncurrent",
+      "values": [
+       1610.0,
+       1554.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total assets",
+      "concept": "us-gaap:Assets",
+      "values": [
+       29496.0,
+       30230.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Current liabilities:",
+      "concept": "us-gaap:LiabilitiesCurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Trade payables",
+      "concept": "us-gaap:AccountsPayableCurrent",
+      "values": [
+       417.0,
+       361.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accrued expenses and other current liabilities",
+      "concept": "us-gaap:AccruedLiabilitiesCurrent",
+      "values": [
+       2648.0,
+       2336.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Debt",
+      "concept": "us-gaap:DebtCurrent",
+      "values": [
+       0.0,
+       1499.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:ContractWithCustomerLiabilityCurrent",
+      "values": [
+       6905.0,
+       6131.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:AccruedIncomeTaxesCurrent",
+      "values": [
+       153.0,
+       119.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease liabilities",
+      "concept": "us-gaap:OperatingLeaseLiabilityCurrent",
+      "values": [
+       77.0,
+       75.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total current liabilities",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "values": [
+       10200.0,
+       10521.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Long-term liabilities:",
+      "concept": "us-gaap:LiabilitiesNoncurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Debt",
+      "concept": "us-gaap:LongTermDebt",
+      "values": [
+       6210.0,
+       4129.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:ContractWithCustomerLiabilityNoncurrent",
+      "values": [
+       125.0,
+       128.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:AccruedIncomeTaxesNoncurrent",
+      "values": [
+       469.0,
+       548.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease liabilities",
+      "concept": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+      "values": [
+       361.0,
+       353.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other liabilities",
+      "concept": "us-gaap:OtherLiabilitiesNoncurrent",
+      "values": [
+       508.0,
+       446.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total liabilities",
+      "concept": "us-gaap:Liabilities",
+      "values": [
+       17873.0,
+       16125.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Commitments and contingencies",
+      "concept": "us-gaap:CommitmentsAndContingencies",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Stockholders\u2019 equity:",
+      "concept": "us-gaap:StockholdersEquityAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Preferred stock, $0.0001 par value; 2 shares authorized; none issued",
+      "concept": "us-gaap:PreferredStockValue",
+      "values": [
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Common stock, $0.0001 par value; 900 shares authorized; 601 shares issued; 413 and 441 shares outstanding, respectively",
+      "concept": "us-gaap:CommonStockValue",
+      "values": [
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Additional paid-in capital",
+      "concept": "us-gaap:AdditionalPaidInCapital",
+      "values": [
+       15361.0,
+       13419.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Retained earnings",
+      "concept": "us-gaap:RetainedEarningsAccumulatedDeficit",
+      "values": [
+       45354.0,
+       38470.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accumulated other comprehensive income (loss)",
+      "concept": "us-gaap:AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       -245.0,
+       -201.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Treasury stock, at cost (188 and 160 shares, respectively)",
+      "concept": "us-gaap:TreasuryStockCommonValue",
+      "values": [
+       -48847.0,
+       -37583.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total stockholders\u2019 equity",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11623.0,
+       14105.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total liabilities and stockholders\u2019 equity",
+      "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+      "values": [
+       29496.0,
+       30230.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/R3.htm",
+    "short_name": "Consolidated Balance Sheets"
+   },
+   "IS": {
+    "title": "Consolidated Statements of Income - USD ($) shares in Millions, $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 28, 2025"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 29, 2024"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 01, 2023"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       23769.0,
+       21505.0,
+       19409.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       2551.0,
+       2358.0,
+       2354.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Gross profit",
+      "concept": "us-gaap:GrossProfit",
+      "values": [
+       21218.0,
+       19147.0,
+       17055.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating expenses:",
+      "concept": "us-gaap:OperatingExpensesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Research and development",
+      "concept": "us-gaap:ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost",
+      "values": [
+       4294.0,
+       3944.0,
+       3473.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Sales and marketing",
+      "concept": "us-gaap:SellingAndMarketingExpense",
+      "values": [
+       6488.0,
+       5764.0,
+       5351.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "General and administrative",
+      "concept": "us-gaap:GeneralAndAdministrativeExpense",
+      "values": [
+       1573.0,
+       1529.0,
+       1413.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Acquisition termination fee",
+      "concept": "us-gaap:OtherNonrecurringExpense",
+      "values": [
+       0.0,
+       1000.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Amortization of intangibles",
+      "concept": "adbe:OperatingExpensesAmortizationOfPurchasedIntangibles",
+      "values": [
+       157.0,
+       169.0,
+       168.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total operating expenses",
+      "concept": "us-gaap:OperatingExpenses",
+      "values": [
+       12512.0,
+       12406.0,
+       10405.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating income",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "values": [
+       8706.0,
+       6741.0,
+       6650.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Non-operating income (expense):",
+      "concept": "us-gaap:NonoperatingIncomeExpenseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Interest expense",
+      "concept": "us-gaap:InterestExpenseNonoperating",
+      "values": [
+       -263.0,
+       -169.0,
+       -113.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Investment gains (losses), net",
+      "concept": "us-gaap:GainLossOnInvestments",
+      "values": [
+       43.0,
+       48.0,
+       16.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other income (expense), net",
+      "concept": "us-gaap:OtherNonoperatingIncomeExpense",
+      "values": [
+       248.0,
+       311.0,
+       246.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total non-operating income (expense), net",
+      "concept": "us-gaap:NonoperatingIncomeExpense",
+      "values": [
+       28.0,
+       190.0,
+       149.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income before income taxes",
+      "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "values": [
+       8734.0,
+       6931.0,
+       6799.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Provision for income taxes",
+      "concept": "us-gaap:IncomeTaxExpenseBenefit",
+      "values": [
+       1604.0,
+       1371.0,
+       1371.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       7130.0,
+       5560.0,
+       5428.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Basic net income per share (in usd per share)",
+      "concept": "us-gaap:EarningsPerShareBasic",
+      "values": [
+       16.73,
+       12.43,
+       11.87
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Shares used to compute basic net income per share (in shares)",
+      "concept": "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+      "values": [
+       426.2,
+       447.1,
+       457.1
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Diluted net income per share (in usd per share)",
+      "concept": "us-gaap:EarningsPerShareDiluted",
+      "values": [
+       16.7,
+       12.36,
+       11.82
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Shares used to compute diluted net income per share (in shares)",
+      "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+      "values": [
+       427.0,
+       449.7,
+       459.1
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Subscription",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Subscription"
+     },
+     {
+      "label": "Revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       22904.0,
+       20521.0,
+       18284.0
+      ],
+      "header": false,
+      "member": "Subscription"
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Subscription"
+     },
+     {
+      "label": "Cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       2027.0,
+       1799.0,
+       1822.0
+      ],
+      "header": false,
+      "member": "Subscription"
+     },
+     {
+      "label": "Product",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Product"
+     },
+     {
+      "label": "Revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       325.0,
+       386.0,
+       460.0
+      ],
+      "header": false,
+      "member": "Product"
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Product"
+     },
+     {
+      "label": "Cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       23.0,
+       25.0,
+       29.0
+      ],
+      "header": false,
+      "member": "Product"
+     },
+     {
+      "label": "Services and other",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Services and other"
+     },
+     {
+      "label": "Revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       540.0,
+       598.0,
+       665.0
+      ],
+      "header": false,
+      "member": "Services and other"
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Services and other"
+     },
+     {
+      "label": "Cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       501.0,
+       534.0,
+       503.0
+      ],
+      "header": false,
+      "member": "Services and other"
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/R5.htm",
+    "short_name": "Consolidated Statements of Income"
+   },
+   "CI": {
+    "title": "Consolidated Statements of Comprehensive Income - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 28, 2025"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 29, 2024"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 01, 2023"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Statement of Comprehensive Income [Abstract]",
+      "concept": "us-gaap:StatementOfIncomeAndComprehensiveIncomeAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       7130.0,
+       5560.0,
+       5428.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Available-for-sale securities:",
+      "concept": "us-gaap:OtherComprehensiveIncomeAvailableForSaleSecuritiesAdjustmentNetOfTaxPeriodIncreaseDecreaseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Unrealized gains / losses on available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeUnrealizedHoldingGainLossOnSecuritiesArisingDuringPeriodNetOfTax",
+      "values": [
+       1.0,
+       11.0,
+       24.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reclassification adjustment for recognized gains / losses on available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossReclassificationAdjustmentFromAOCIForSaleOfSecuritiesNetOfTax",
+      "values": [
+       0.0,
+       0.0,
+       5.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net increase (decrease) from available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossAvailableForSaleSecuritiesAdjustmentNetOfTax",
+      "values": [
+       1.0,
+       11.0,
+       29.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Derivatives designated as hedging instruments:",
+      "concept": "us-gaap:OtherComprehensiveIncomeDerivativesQualifyingAsHedgesNetOfTaxPeriodIncreaseDecreaseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Unrealized gains / losses on derivative instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossBeforeReclassificationAfterTax",
+      "values": [
+       -132.0,
+       89.0,
+       -12.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reclassification adjustment for realized gains / losses on derivative instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossReclassificationAfterTax",
+      "values": [
+       7.0,
+       17.0,
+       -31.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net increase (decrease) from derivatives designated as hedging instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossAfterReclassificationAndTaxParent",
+      "values": [
+       -125.0,
+       106.0,
+       -43.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Foreign currency translation adjustments",
+      "concept": "us-gaap:OtherComprehensiveIncomeForeignCurrencyTransactionAndTranslationAdjustmentNetOfTaxPortionAttributableToParent",
+      "values": [
+       80.0,
+       -33.0,
+       22.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       -44.0,
+       84.0,
+       8.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total comprehensive income, net of taxes",
+      "concept": "us-gaap:ComprehensiveIncomeNetOfTax",
+      "values": [
+       7086.0,
+       5644.0,
+       5436.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/R6.htm",
+    "short_name": "Consolidated Statements of Comprehensive Income"
+   },
+   "EQ": {
+    "title": "Consolidated Statements of Stockholders' Equity - USD ($) shares in Millions, $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "",
+      "date": "Total"
+     },
+     {
+      "group": "",
+      "date": "Common Stock"
+     },
+     {
+      "group": "",
+      "date": "Additional Paid-In Capital"
+     },
+     {
+      "group": "",
+      "date": "Retained Earnings"
+     },
+     {
+      "group": "",
+      "date": "Accumulated Other Comprehensive Income (Loss)"
+     },
+     {
+      "group": "",
+      "date": "Treasury Stock"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Beginning balance (in shares) at Dec. 02, 2022",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance at Dec. 02, 2022",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       14051.0,
+       0.0,
+       9868.0,
+       28319.0,
+       -293.0,
+       -23843.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning treasury stock (in shares) at Dec. 02, 2022",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -139.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5428.0,
+       null,
+       null,
+       5428.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       8.0,
+       null,
+       null,
+       null,
+       8.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -275.0,
+       null,
+       null,
+       -401.0,
+       null,
+       126.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       5.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -12.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -4414.0,
+       null,
+       null,
+       null,
+       null,
+       -4414.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1718.0,
+       null,
+       1718.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       2.0,
+       null,
+       null,
+       null,
+       null,
+       2.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Dec. 01, 2023",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Dec. 01, 2023",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       16518.0,
+       0.0,
+       11586.0,
+       33346.0,
+       -285.0,
+       -28129.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending treasury stock (in shares) at Dec. 01, 2023",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -146.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5560.0,
+       null,
+       null,
+       5560.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       84.0,
+       null,
+       null,
+       null,
+       84.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -316.0,
+       null,
+       null,
+       -436.0,
+       null,
+       120.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       4.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -18.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -9574.0,
+       null,
+       null,
+       null,
+       null,
+       -9574.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1833.0,
+       null,
+       1833.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Nov. 29, 2024",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Nov. 29, 2024",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       14105.0,
+       0.0,
+       13419.0,
+       38470.0,
+       -201.0,
+       -37583.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending treasury stock (in shares) at Nov. 29, 2024",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       -160.0,
+       null,
+       null,
+       null,
+       null,
+       -160.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       7130.0,
+       null,
+       null,
+       7130.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       -44.0,
+       null,
+       null,
+       null,
+       -44.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -127.0,
+       null,
+       null,
+       -246.0,
+       null,
+       119.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -31.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -11386.0,
+       null,
+       null,
+       null,
+       null,
+       -11386.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1942.0,
+       null,
+       1942.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       3.0,
+       null,
+       null,
+       null,
+       null,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Nov. 28, 2025",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Nov. 28, 2025",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11623.0,
+       0.0,
+       15361.0,
+       45354.0,
+       -245.0,
+       -48847.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending treasury stock (in shares) at Nov. 28, 2025",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       -188.0,
+       null,
+       null,
+       null,
+       null,
+       -188.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/R7.htm",
+    "short_name": "Consolidated Statements of Stockholders' Equity"
+   },
+   "CF": {
+    "title": "Consolidated Statements of Cash Flows - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 28, 2025"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 29, 2024"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 01, 2023"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Cash flows from operating activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       7130.0,
+       5560.0,
+       5428.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Adjustments to reconcile net income to net cash provided by operating activities:",
+      "concept": "us-gaap:AdjustmentsNoncashItemsToReconcileNetIncomeLossToCashProvidedByUsedInOperatingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Depreciation, amortization and accretion",
+      "concept": "us-gaap:DepreciationDepletionAndAmortization",
+      "values": [
+       818.0,
+       857.0,
+       872.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:ShareBasedCompensation",
+      "values": [
+       1942.0,
+       1833.0,
+       1718.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Lease-related asset impairments",
+      "concept": "us-gaap:OperatingLeaseImpairmentLoss",
+      "values": [
+       0.0,
+       78.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxesAndTaxCredits",
+      "values": [
+       -512.0,
+       -468.0,
+       -426.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other non-cash items",
+      "concept": "us-gaap:OtherNoncashIncomeExpense",
+      "values": [
+       48.0,
+       52.0,
+       65.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Changes in operating assets and liabilities, net of acquired assets and assumed liabilities:",
+      "concept": "us-gaap:IncreaseDecreaseInOperatingCapitalAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Trade receivables, net",
+      "concept": "us-gaap:IncreaseDecreaseInReceivables",
+      "values": [
+       -275.0,
+       143.0,
+       -159.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Prepaid expenses and other assets",
+      "concept": "us-gaap:IncreaseDecreaseInPrepaidDeferredExpenseAndOtherAssets",
+      "values": [
+       -90.0,
+       -616.0,
+       -818.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Trade payables",
+      "concept": "us-gaap:IncreaseDecreaseInAccountsPayable",
+      "values": [
+       64.0,
+       44.0,
+       -49.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accrued expenses and other liabilities",
+      "concept": "us-gaap:IncreaseDecreaseInAccruedLiabilities",
+      "values": [
+       180.0,
+       196.0,
+       146.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:IncreaseDecreaseInAccruedIncomeTaxesPayable",
+      "values": [
+       -45.0,
+       68.0,
+       -11.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:IncreaseDecreaseInDeferredRevenue",
+      "values": [
+       771.0,
+       309.0,
+       536.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash provided by operating activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "values": [
+       10031.0,
+       8056.0,
+       7302.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash flows from investing activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Purchases of short-term investments",
+      "concept": "us-gaap:PaymentsToAcquireShortTermInvestments",
+      "values": [
+       -2034.0,
+       -59.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Maturities of short-term investments",
+      "concept": "us-gaap:ProceedsFromMaturitiesPrepaymentsAndCallsOfShorttermInvestments",
+      "values": [
+       1168.0,
+       486.0,
+       965.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from sales of short-term investments",
+      "concept": "us-gaap:ProceedsFromSaleOfShortTermInvestments",
+      "values": [
+       6.0,
+       11.0,
+       223.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Acquisitions, net of cash acquired",
+      "concept": "us-gaap:PaymentsToAcquireBusinessesNetOfCashAcquired",
+      "values": [
+       -17.0,
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Purchases of property and equipment",
+      "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+      "values": [
+       -179.0,
+       -183.0,
+       -360.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Purchases of long-term investments, intangibles and other assets",
+      "concept": "us-gaap:PaymentsToAcquireLongtermInvestments",
+      "values": [
+       -134.0,
+       -108.0,
+       -53.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other investing activities, net",
+      "concept": "us-gaap:PaymentsForProceedsFromOtherInvestingActivities",
+      "values": [
+       3.0,
+       2.0,
+       1.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash provided by (used for) investing activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+      "values": [
+       -1187.0,
+       149.0,
+       776.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash flows from financing activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+      "values": [
+       -11281.0,
+       -9500.0,
+       -4400.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from re-issuance of treasury stock",
+      "concept": "us-gaap:ProceedsFromSaleOfTreasuryStock",
+      "values": [
+       348.0,
+       361.0,
+       314.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Taxes paid related to net share settlement of equity awards",
+      "concept": "us-gaap:PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
+      "values": [
+       -475.0,
+       -677.0,
+       -589.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from issuance of debt",
+      "concept": "us-gaap:ProceedsFromIssuanceOfLongTermDebt",
+      "values": [
+       1997.0,
+       1997.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repayment of debt",
+      "concept": "us-gaap:RepaymentsOfLongTermDebt",
+      "values": [
+       -1500.0,
+       0.0,
+       -500.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other financing activities, net",
+      "concept": "us-gaap:ProceedsFromPaymentsForOtherFinancingActivities",
+      "values": [
+       -149.0,
+       95.0,
+       -7.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash used for financing activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+      "values": [
+       -11060.0,
+       -7724.0,
+       -5182.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Effect of foreign currency exchange rates on cash and cash equivalents",
+      "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       34.0,
+       -9.0,
+       9.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net change in cash and cash equivalents",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+      "values": [
+       -2182.0,
+       472.0,
+       2905.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents at beginning of year",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       7613.0,
+       7141.0,
+       4236.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents at end of year",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       5431.0,
+       7613.0,
+       7141.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Supplemental disclosures:",
+      "concept": "us-gaap:SupplementalCashFlowInformationAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cash paid for income taxes, net of refunds",
+      "concept": "us-gaap:IncomeTaxesPaidNet",
+      "values": [
+       2219.0,
+       1727.0,
+       1854.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash paid for interest",
+      "concept": "us-gaap:InterestPaidNet",
+      "values": [
+       246.0,
+       143.0,
+       106.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/R8.htm",
+    "short_name": "Consolidated Statements of Cash Flows"
+   }
+  }
+ },
+ "10-K FY2023": {
+  "accession": "0000796343-24-000006",
+  "period_end": "2023-12-01",
+  "filed": "2024-01-17",
+  "fiscal_year": 2023,
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634324000006/adbe-20231201.htm",
+  "statements": {
+   "BS": {
+    "title": "Consolidated Balance Sheets - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "",
+      "date": "Dec. 01, 2023"
+     },
+     {
+      "group": "",
+      "date": "Dec. 02, 2022"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Current assets:",
+      "concept": "us-gaap:AssetsCurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents",
+      "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+      "values": [
+       7141.0,
+       4236.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Short-term investments",
+      "concept": "us-gaap:ShortTermInvestments",
+      "values": [
+       701.0,
+       1860.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Trade receivables, net of allowances for doubtful accounts of $16 and of $23, respectively",
+      "concept": "us-gaap:AccountsReceivableNetCurrent",
+      "values": [
+       2224.0,
+       2065.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Prepaid expenses and other current assets",
+      "concept": "us-gaap:PrepaidExpenseAndOtherAssetsCurrent",
+      "values": [
+       1018.0,
+       835.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total current assets",
+      "concept": "us-gaap:AssetsCurrent",
+      "values": [
+       11084.0,
+       8996.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Property and equipment, net",
+      "concept": "us-gaap:PropertyPlantAndEquipmentNet",
+      "values": [
+       2030.0,
+       1908.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease right-of-use assets, net",
+      "concept": "us-gaap:OperatingLeaseRightOfUseAsset",
+      "values": [
+       358.0,
+       407.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Goodwill",
+      "concept": "us-gaap:Goodwill",
+      "values": [
+       12805.0,
+       12787.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other intangibles, net",
+      "concept": "us-gaap:OtherIntangibleAssetsNet",
+      "values": [
+       1088.0,
+       1449.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxAssetsNet",
+      "values": [
+       1191.0,
+       777.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other assets",
+      "concept": "us-gaap:OtherAssetsNoncurrent",
+      "values": [
+       1223.0,
+       841.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total assets",
+      "concept": "us-gaap:Assets",
+      "values": [
+       29779.0,
+       27165.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Current liabilities:",
+      "concept": "us-gaap:LiabilitiesCurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Trade payables",
+      "concept": "us-gaap:AccountsPayableCurrent",
+      "values": [
+       314.0,
+       379.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accrued expenses",
+      "concept": "us-gaap:AccruedLiabilitiesCurrent",
+      "values": [
+       1942.0,
+       1790.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Debt",
+      "concept": "us-gaap:DebtCurrent",
+      "values": [
+       0.0,
+       500.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:ContractWithCustomerLiabilityCurrent",
+      "values": [
+       5837.0,
+       5297.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:AccruedIncomeTaxesCurrent",
+      "values": [
+       85.0,
+       75.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease liabilities",
+      "concept": "us-gaap:OperatingLeaseLiabilityCurrent",
+      "values": [
+       73.0,
+       87.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total current liabilities",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "values": [
+       8251.0,
+       8128.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Long-term liabilities:",
+      "concept": "us-gaap:LiabilitiesNoncurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Debt",
+      "concept": "us-gaap:LongTermDebt",
+      "values": [
+       3634.0,
+       3629.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:ContractWithCustomerLiabilityNoncurrent",
+      "values": [
+       113.0,
+       117.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:AccruedIncomeTaxesNoncurrent",
+      "values": [
+       514.0,
+       530.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease liabilities",
+      "concept": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+      "values": [
+       373.0,
+       417.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other liabilities",
+      "concept": "us-gaap:OtherLiabilitiesNoncurrent",
+      "values": [
+       376.0,
+       293.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total liabilities",
+      "concept": "us-gaap:Liabilities",
+      "values": [
+       13261.0,
+       13114.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Commitments and contingencies",
+      "concept": "us-gaap:CommitmentsAndContingencies",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Stockholders\u2019 equity:",
+      "concept": "us-gaap:StockholdersEquityAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Preferred stock, $0.0001 par value; 2 shares authorized; none issued",
+      "concept": "us-gaap:PreferredStockValue",
+      "values": [
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Common stock, $0.0001 par value; 900 shares authorized; 601 shares issued; 455 and 462 shares outstanding, respectively",
+      "concept": "us-gaap:CommonStockValue",
+      "values": [
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Additional paid-in-capital",
+      "concept": "us-gaap:AdditionalPaidInCapital",
+      "values": [
+       11586.0,
+       9868.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Retained earnings",
+      "concept": "us-gaap:RetainedEarningsAccumulatedDeficit",
+      "values": [
+       33346.0,
+       28319.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accumulated other comprehensive income (loss)",
+      "concept": "us-gaap:AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       -285.0,
+       -293.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Treasury stock, at cost (146 and 139 shares, respectively)",
+      "concept": "us-gaap:TreasuryStockValue",
+      "values": [
+       -28129.0,
+       -23843.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total stockholders\u2019 equity",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       16518.0,
+       14051.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total liabilities and stockholders\u2019 equity",
+      "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+      "values": [
+       29779.0,
+       27165.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634324000006/R3.htm",
+    "short_name": "Consolidated Balance Sheets"
+   },
+   "IS": {
+    "title": "Consolidated Statements of Income - USD ($) shares in Millions, $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 01, 2023"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 02, 2022"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 03, 2021"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       19409.0,
+       17606.0,
+       15785.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       2354.0,
+       2165.0,
+       1865.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Gross profit",
+      "concept": "us-gaap:GrossProfit",
+      "values": [
+       17055.0,
+       15441.0,
+       13920.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating expenses:",
+      "concept": "us-gaap:OperatingExpensesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Research and development",
+      "concept": "us-gaap:ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost",
+      "values": [
+       3473.0,
+       2987.0,
+       2540.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Sales and marketing",
+      "concept": "us-gaap:SellingAndMarketingExpense",
+      "values": [
+       5351.0,
+       4968.0,
+       4321.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "General and administrative",
+      "concept": "us-gaap:GeneralAndAdministrativeExpense",
+      "values": [
+       1413.0,
+       1219.0,
+       1085.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Amortization of intangibles",
+      "concept": "adbe:OperatingExpensesAmortizationOfPurchasedIntangibles",
+      "values": [
+       168.0,
+       169.0,
+       172.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total operating expenses",
+      "concept": "us-gaap:OperatingExpenses",
+      "values": [
+       10405.0,
+       9343.0,
+       8118.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating income",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "values": [
+       6650.0,
+       6098.0,
+       5802.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Non-operating income (expense):",
+      "concept": "us-gaap:NonoperatingIncomeExpenseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Interest expense",
+      "concept": "us-gaap:InterestExpense",
+      "values": [
+       -113.0,
+       -112.0,
+       -113.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Investment gains (losses), net",
+      "concept": "us-gaap:GainLossOnInvestments",
+      "values": [
+       16.0,
+       -19.0,
+       16.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other income (expense), net",
+      "concept": "us-gaap:OtherNonoperatingIncome",
+      "values": [
+       246.0,
+       41.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total non-operating income (expense), net",
+      "concept": "us-gaap:NonoperatingIncomeExpense",
+      "values": [
+       149.0,
+       -90.0,
+       -97.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income before income taxes",
+      "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "values": [
+       6799.0,
+       6008.0,
+       5705.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Provision for income taxes",
+      "concept": "us-gaap:IncomeTaxExpenseBenefit",
+      "values": [
+       1371.0,
+       1252.0,
+       883.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5428.0,
+       4756.0,
+       4822.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Basic net income per share (in dollars per share)",
+      "concept": "us-gaap:EarningsPerShareBasic",
+      "values": [
+       11.87,
+       10.13,
+       10.1
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Shares used to compute basic net income per share (in shares)",
+      "concept": "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+      "values": [
+       457.1,
+       469.5,
+       477.3
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Diluted net income per share (in dollars per share)",
+      "concept": "us-gaap:EarningsPerShareDiluted",
+      "values": [
+       11.82,
+       10.1,
+       10.02
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Shares used to compute diluted net income per share (in shares)",
+      "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+      "values": [
+       459.1,
+       470.9,
+       481.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Subscription",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       18284.0,
+       16388.0,
+       14573.0
+      ],
+      "header": false,
+      "member": "Subscription"
+     },
+     {
+      "label": "Cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       1822.0,
+       1646.0,
+       1374.0
+      ],
+      "header": false,
+      "member": "Subscription"
+     },
+     {
+      "label": "Product",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       460.0,
+       532.0,
+       555.0
+      ],
+      "header": false,
+      "member": "Product"
+     },
+     {
+      "label": "Cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       29.0,
+       35.0,
+       41.0
+      ],
+      "header": false,
+      "member": "Product"
+     },
+     {
+      "label": "Services and other",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       665.0,
+       686.0,
+       657.0
+      ],
+      "header": false,
+      "member": "Services and other"
+     },
+     {
+      "label": "Cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       503.0,
+       484.0,
+       450.0
+      ],
+      "header": false,
+      "member": "Services and other"
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634324000006/R5.htm",
+    "short_name": "Consolidated Statements of Income"
+   },
+   "CI": {
+    "title": "Consolidated Statements of Comprehensive Income - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 01, 2023"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 02, 2022"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 03, 2021"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Statement of Comprehensive Income [Abstract]",
+      "concept": "us-gaap:StatementOfIncomeAndComprehensiveIncomeAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5428.0,
+       4756.0,
+       4822.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Available-for-sale securities:",
+      "concept": "us-gaap:OtherComprehensiveIncomeAvailableForSaleSecuritiesAdjustmentNetOfTaxPeriodIncreaseDecreaseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Unrealized gains / losses on available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeUnrealizedHoldingGainLossOnSecuritiesArisingDuringPeriodNetOfTax",
+      "values": [
+       24.0,
+       -39.0,
+       -8.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reclassification adjustment for recognized gains / losses on available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossReclassificationAdjustmentFromAOCIForSaleOfSecuritiesNetOfTax",
+      "values": [
+       5.0,
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net increase (decrease) from available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossAvailableForSaleSecuritiesAdjustmentNetOfTax",
+      "values": [
+       29.0,
+       -39.0,
+       -8.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Derivatives designated as hedging instruments:",
+      "concept": "us-gaap:OtherComprehensiveIncomeDerivativesQualifyingAsHedgesNetOfTaxPeriodIncreaseDecreaseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Unrealized gains / losses on derivative instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossBeforeReclassificationAfterTax",
+      "values": [
+       -12.0,
+       139.0,
+       69.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reclassification adjustment for realized gains / losses on derivative instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossReclassificationAfterTax",
+      "values": [
+       -31.0,
+       -151.0,
+       20.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net increase (decrease) from derivatives designated as hedging instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossAfterReclassificationAndTax",
+      "values": [
+       -43.0,
+       -12.0,
+       89.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Foreign currency translation adjustments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossForeignCurrencyTransactionAndTranslationAdjustmentNetOfTax",
+      "values": [
+       22.0,
+       -105.0,
+       -60.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       8.0,
+       -156.0,
+       21.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total comprehensive income, net of taxes",
+      "concept": "us-gaap:ComprehensiveIncomeNetOfTax",
+      "values": [
+       5436.0,
+       4600.0,
+       4843.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634324000006/R6.htm",
+    "short_name": "Consolidated Statements of Comprehensive Income"
+   },
+   "EQ": {
+    "title": "Consolidated Statements of Stockholders' Equity - USD ($) shares in Millions, $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "",
+      "date": "Total"
+     },
+     {
+      "group": "",
+      "date": "Common Stock"
+     },
+     {
+      "group": "",
+      "date": "Additional Paid-In Capital"
+     },
+     {
+      "group": "",
+      "date": "Retained Earnings"
+     },
+     {
+      "group": "",
+      "date": "Accumulated Other Comprehensive Income (Loss)"
+     },
+     {
+      "group": "",
+      "date": "Treasury Stock"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Beginning balance at Nov. 27, 2020",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       13264.0,
+       0.0,
+       7357.0,
+       19611.0,
+       -158.0,
+       -13546.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance (in shares) at Nov. 27, 2020",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning treasury stock (in shares) at Nov. 27, 2020",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -122.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       4822.0,
+       null,
+       null,
+       4822.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       21.0,
+       null,
+       null,
+       null,
+       21.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -428.0,
+       null,
+       null,
+       -528.0,
+       null,
+       100.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -3950.0,
+       null,
+       null,
+       null,
+       null,
+       -3950.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -7.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Equity awards assumed for acquisition",
+      "concept": "adbe:EquityAwardsAssumedForAcquisition",
+      "values": [
+       2.0,
+       null,
+       2.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1069.0,
+       null,
+       1069.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       -3.0,
+       null,
+       null,
+       null,
+       null,
+       -3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Dec. 03, 2021",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       14797.0,
+       0.0,
+       8428.0,
+       23905.0,
+       -137.0,
+       -17399.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Dec. 03, 2021",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending treasury stock (in shares) at Dec. 03, 2021",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -126.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       4756.0,
+       null,
+       null,
+       4756.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       -156.0,
+       null,
+       null,
+       null,
+       -156.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -240.0,
+       null,
+       null,
+       -342.0,
+       null,
+       102.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -6550.0,
+       null,
+       null,
+       null,
+       null,
+       -6550.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       -15.7,
+       null,
+       null,
+       null,
+       null,
+       -16.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1440.0,
+       null,
+       1440.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       4.0,
+       null,
+       null,
+       null,
+       null,
+       4.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Dec. 02, 2022",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       14051.0,
+       0.0,
+       9868.0,
+       28319.0,
+       -293.0,
+       -23843.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Dec. 02, 2022",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending treasury stock (in shares) at Dec. 02, 2022",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       -139.0,
+       null,
+       null,
+       null,
+       null,
+       -139.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5428.0,
+       null,
+       null,
+       5428.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       8.0,
+       null,
+       null,
+       null,
+       8.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -275.0,
+       null,
+       null,
+       -401.0,
+       null,
+       126.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       5.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -4414.0,
+       null,
+       null,
+       null,
+       null,
+       -4414.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       -11.5,
+       null,
+       null,
+       null,
+       null,
+       -12.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1718.0,
+       null,
+       1718.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       2.0,
+       null,
+       null,
+       null,
+       null,
+       2.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Dec. 01, 2023",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       16518.0,
+       0.0,
+       11586.0,
+       33346.0,
+       -285.0,
+       -28129.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Dec. 01, 2023",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending treasury stock (in shares) at Dec. 01, 2023",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       -146.0,
+       null,
+       null,
+       null,
+       null,
+       -146.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634324000006/R7.htm",
+    "short_name": "Consolidated Statements of Stockholders' Equity"
+   },
+   "CF": {
+    "title": "Consolidated Statements of Cash Flows - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 01, 2023"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 02, 2022"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 03, 2021"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Cash flows from operating activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5428.0,
+       4756.0,
+       4822.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Adjustments to reconcile net income to net cash provided by operating activities:",
+      "concept": "us-gaap:AdjustmentsNoncashItemsToReconcileNetIncomeLossToCashProvidedByUsedInOperatingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Depreciation, amortization and accretion",
+      "concept": "us-gaap:DepreciationDepletionAndAmortization",
+      "values": [
+       872.0,
+       856.0,
+       788.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:ShareBasedCompensation",
+      "values": [
+       1718.0,
+       1440.0,
+       1069.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reduction of operating lease right-of-use assets",
+      "concept": "adbe:IncreaseDecreaseInOperatingLeaseRightOfUseAssets",
+      "values": [
+       72.0,
+       83.0,
+       73.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxesAndTaxCredits",
+      "values": [
+       -426.0,
+       328.0,
+       183.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Unrealized losses (gains) on investments, net",
+      "concept": "us-gaap:UnrealizedGainLossOnInvestments",
+      "values": [
+       -10.0,
+       29.0,
+       -4.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other non-cash items",
+      "concept": "us-gaap:OtherNoncashIncomeExpense",
+      "values": [
+       3.0,
+       10.0,
+       7.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Changes in operating assets and liabilities, net of acquired assets and assumed liabilities:",
+      "concept": "us-gaap:IncreaseDecreaseInOperatingCapitalAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Trade receivables, net",
+      "concept": "us-gaap:IncreaseDecreaseInReceivables",
+      "values": [
+       -159.0,
+       -198.0,
+       -430.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Prepaid expenses and other assets",
+      "concept": "us-gaap:IncreaseDecreaseInPrepaidDeferredExpenseAndOtherAssets",
+      "values": [
+       -818.0,
+       -94.0,
+       -475.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Trade payables",
+      "concept": "us-gaap:IncreaseDecreaseInAccountsPayable",
+      "values": [
+       -49.0,
+       66.0,
+       -20.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accrued expenses and other liabilities",
+      "concept": "us-gaap:IncreaseDecreaseInAccruedLiabilities",
+      "values": [
+       146.0,
+       7.0,
+       162.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:IncreaseDecreaseInAccruedIncomeTaxesPayable",
+      "values": [
+       -11.0,
+       19.0,
+       2.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:IncreaseDecreaseInDeferredRevenue",
+      "values": [
+       536.0,
+       536.0,
+       1053.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash provided by operating activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "values": [
+       7302.0,
+       7838.0,
+       7230.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash flows from investing activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Purchases of short-term investments",
+      "concept": "us-gaap:PaymentsToAcquireShortTermInvestments",
+      "values": [
+       0.0,
+       -909.0,
+       -1533.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Maturities of short-term investments",
+      "concept": "us-gaap:ProceedsFromMaturitiesPrepaymentsAndCallsOfShorttermInvestments",
+      "values": [
+       965.0,
+       683.0,
+       877.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from sales of short-term investments",
+      "concept": "us-gaap:ProceedsFromSaleOfShortTermInvestments",
+      "values": [
+       223.0,
+       270.0,
+       191.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Acquisitions, net of cash acquired",
+      "concept": "us-gaap:PaymentsToAcquireBusinessesNetOfCashAcquired",
+      "values": [
+       0.0,
+       -126.0,
+       -2682.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Purchases of property and equipment",
+      "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+      "values": [
+       -360.0,
+       -442.0,
+       -348.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Purchases of long-term investments, intangibles and other assets",
+      "concept": "us-gaap:PaymentsToAcquireLongtermInvestments",
+      "values": [
+       -53.0,
+       -46.0,
+       -42.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from sales of long-term investments and other assets",
+      "concept": "us-gaap:ProceedsFromSaleOfLongtermInvestments",
+      "values": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash provided by (used for) investing activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+      "values": [
+       776.0,
+       -570.0,
+       -3537.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash flows from financing activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+      "values": [
+       -4400.0,
+       -6550.0,
+       -3950.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from re-issuance of treasury stock",
+      "concept": "us-gaap:ProceedsFromSaleOfTreasuryStock",
+      "values": [
+       314.0,
+       278.0,
+       291.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Taxes paid related to net share settlement of equity awards",
+      "concept": "us-gaap:PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
+      "values": [
+       -589.0,
+       -518.0,
+       -719.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repayment of debt",
+      "concept": "us-gaap:RepaymentsOfLongTermDebt",
+      "values": [
+       -500.0,
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other financing activities, net",
+      "concept": "us-gaap:ProceedsFromPaymentsForOtherFinancingActivities",
+      "values": [
+       -7.0,
+       -35.0,
+       77.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash used for financing activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+      "values": [
+       -5182.0,
+       -6825.0,
+       -4301.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Effect of foreign currency exchange rates on cash and cash equivalents",
+      "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       9.0,
+       -51.0,
+       -26.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net change in cash and cash equivalents",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+      "values": [
+       2905.0,
+       392.0,
+       -634.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents at beginning of year",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       4236.0,
+       3844.0,
+       4478.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents at end of year",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       7141.0,
+       4236.0,
+       3844.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Supplemental disclosures:",
+      "concept": "us-gaap:SupplementalCashFlowInformationAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cash paid for income taxes, net of refunds",
+      "concept": "us-gaap:IncomeTaxesPaidNet",
+      "values": [
+       1854.0,
+       778.0,
+       843.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash paid for interest",
+      "concept": "us-gaap:InterestPaidNet",
+      "values": [
+       106.0,
+       103.0,
+       100.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634324000006/R8.htm",
+    "short_name": "Consolidated Statements of Cash Flows"
+   }
+  }
+ },
+ "10-K FY2021": {
+  "accession": "0000796343-22-000032",
+  "period_end": "2021-12-03",
+  "filed": "2022-01-21",
+  "fiscal_year": 2021,
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634322000032/adbe-20211203.htm",
+  "statements": {
+   "BS": {
+    "title": "Consolidated Balance Sheets - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "",
+      "date": "Dec. 03, 2021"
+     },
+     {
+      "group": "",
+      "date": "Nov. 27, 2020"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Current assets:",
+      "concept": "us-gaap:AssetsCurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents",
+      "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+      "values": [
+       3844.0,
+       4478.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Short-term investments",
+      "concept": "us-gaap:ShortTermInvestments",
+      "values": [
+       1954.0,
+       1514.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Trade receivables, net of allowances for doubtful accounts of $16 and $21, respectively",
+      "concept": "us-gaap:AccountsReceivableNetCurrent",
+      "values": [
+       1878.0,
+       1398.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Prepaid expenses and other current assets",
+      "concept": "us-gaap:PrepaidExpenseAndOtherAssetsCurrent",
+      "values": [
+       993.0,
+       756.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total current assets",
+      "concept": "us-gaap:AssetsCurrent",
+      "values": [
+       8669.0,
+       8146.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Property, Plant and Equipment, Net",
+      "concept": "us-gaap:PropertyPlantAndEquipmentNet",
+      "values": [
+       1673.0,
+       1517.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating Lease, Right-of-Use Asset, net",
+      "concept": "us-gaap:OperatingLeaseRightOfUseAsset",
+      "values": [
+       443.0,
+       487.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Goodwill",
+      "concept": "us-gaap:Goodwill",
+      "values": [
+       12668.0,
+       10742.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other intangibles, net",
+      "concept": "us-gaap:FiniteLivedIntangibleAssetsNet",
+      "values": [
+       1820.0,
+       1359.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxAssetsNet",
+      "values": [
+       1085.0,
+       1370.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other assets",
+      "concept": "us-gaap:OtherAssetsNoncurrent",
+      "values": [
+       883.0,
+       663.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total assets",
+      "concept": "us-gaap:Assets",
+      "values": [
+       27241.0,
+       24284.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Current liabilities:",
+      "concept": "us-gaap:LiabilitiesCurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Trade payables",
+      "concept": "us-gaap:AccountsPayableCurrent",
+      "values": [
+       312.0,
+       306.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accrued expenses",
+      "concept": "us-gaap:AccruedLiabilitiesCurrent",
+      "values": [
+       1736.0,
+       1422.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:ContractWithCustomerLiabilityCurrent",
+      "values": [
+       4733.0,
+       3629.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:AccruedIncomeTaxesCurrent",
+      "values": [
+       54.0,
+       63.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating Lease, Liability, Current",
+      "concept": "us-gaap:OperatingLeaseLiabilityCurrent",
+      "values": [
+       97.0,
+       92.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total current liabilities",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "values": [
+       6932.0,
+       5512.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Long-term liabilities:",
+      "concept": "us-gaap:LiabilitiesNoncurrentAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Debt",
+      "concept": "us-gaap:LongTermDebtAndCapitalLeaseObligations",
+      "values": [
+       4123.0,
+       4117.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:ContractWithCustomerLiabilityNoncurrent",
+      "values": [
+       145.0,
+       130.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:AccruedIncomeTaxesNoncurrent",
+      "values": [
+       534.0,
+       529.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxLiabilitiesNet",
+      "values": [
+       5.0,
+       10.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating Lease, Liability, Noncurrent",
+      "concept": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+      "values": [
+       453.0,
+       499.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other liabilities",
+      "concept": "us-gaap:OtherLiabilitiesNoncurrent",
+      "values": [
+       252.0,
+       223.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total liabilities",
+      "concept": "us-gaap:Liabilities",
+      "values": [
+       12444.0,
+       11020.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Commitments and contingencies",
+      "concept": "us-gaap:CommitmentsAndContingencies",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Stockholders' equity:",
+      "concept": "us-gaap:StockholdersEquityAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Preferred stock, $0.0001 par value; 2 shares authorized; none issued",
+      "concept": "us-gaap:PreferredStockValue",
+      "values": [
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Common stock, $0.0001 par value; 900 shares authorized; 601 shares issued; 475 and 479 shares outstanding, respectively",
+      "concept": "us-gaap:CommonStockValue",
+      "values": [
+       0.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Additional paid-in-capital",
+      "concept": "us-gaap:AdditionalPaidInCapital",
+      "values": [
+       8428.0,
+       7357.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Retained earnings",
+      "concept": "us-gaap:RetainedEarningsAccumulatedDeficit",
+      "values": [
+       23905.0,
+       19611.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accumulated other comprehensive income (loss)",
+      "concept": "us-gaap:AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       -137.0,
+       -158.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Treasury stock, at cost (126 and 122 shares, respectively)",
+      "concept": "us-gaap:TreasuryStockValue",
+      "values": [
+       -17399.0,
+       -13546.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total stockholders' equity",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       14797.0,
+       13264.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total liabilities and stockholders' equity",
+      "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+      "values": [
+       27241.0,
+       24284.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634322000032/R2.htm",
+    "short_name": "Consolidated Balance Sheets"
+   },
+   "IS": {
+    "title": "Consolidated Statements of Income - USD ($) shares in Millions, $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 03, 2021"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 27, 2020"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 29, 2019"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Subscription",
+      "concept": "adbe:SubscriptionRevenues",
+      "values": [
+       14573.0,
+       11626.0,
+       9634.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Product",
+      "concept": "adbe:ProductRevenue",
+      "values": [
+       555.0,
+       507.0,
+       648.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Services and other",
+      "concept": "adbe:ServicesAndOtherRevenue",
+      "values": [
+       657.0,
+       735.0,
+       889.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       15785.0,
+       12868.0,
+       11171.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Subscription",
+      "concept": "adbe:CostofSubscriptionRevenue",
+      "values": [
+       1374.0,
+       1108.0,
+       926.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Product",
+      "concept": "adbe:CostofProductRevenue",
+      "values": [
+       41.0,
+       36.0,
+       40.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Services and other",
+      "concept": "adbe:CostOfServicesAndOtherRevenue",
+      "values": [
+       450.0,
+       578.0,
+       707.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       1865.0,
+       1722.0,
+       1673.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Gross profit",
+      "concept": "us-gaap:GrossProfit",
+      "values": [
+       13920.0,
+       11146.0,
+       9498.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating expenses:",
+      "concept": "us-gaap:OperatingExpensesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Research and development",
+      "concept": "us-gaap:ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost",
+      "values": [
+       2540.0,
+       2188.0,
+       1930.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Sales and marketing",
+      "concept": "us-gaap:SellingAndMarketingExpense",
+      "values": [
+       4321.0,
+       3591.0,
+       3244.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "General and administrative",
+      "concept": "us-gaap:GeneralAndAdministrativeExpense",
+      "values": [
+       1085.0,
+       968.0,
+       881.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Amortization of intangibles",
+      "concept": "adbe:OperatingExpensesAmortizationOfPurchasedIntangibles",
+      "values": [
+       172.0,
+       162.0,
+       175.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total operating expenses",
+      "concept": "us-gaap:OperatingExpenses",
+      "values": [
+       8118.0,
+       6909.0,
+       6230.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating income",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "values": [
+       5802.0,
+       4237.0,
+       3268.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Non-operating income (expense):",
+      "concept": "us-gaap:NonoperatingIncomeExpenseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Interest expense",
+      "concept": "us-gaap:InterestExpense",
+      "values": [
+       -113.0,
+       -116.0,
+       -157.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Investment gains (losses), net",
+      "concept": "us-gaap:GainLossOnInvestments",
+      "values": [
+       16.0,
+       13.0,
+       52.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other income (expense), net",
+      "concept": "us-gaap:OtherNonoperatingIncome",
+      "values": [
+       0.0,
+       42.0,
+       42.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total non-operating income (expense), net",
+      "concept": "us-gaap:NonoperatingIncomeExpense",
+      "values": [
+       -97.0,
+       -61.0,
+       -63.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income before income taxes",
+      "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "values": [
+       5705.0,
+       4176.0,
+       3205.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Provision for (benefit from) income taxes",
+      "concept": "us-gaap:IncomeTaxExpenseBenefit",
+      "values": [
+       883.0,
+       -1084.0,
+       254.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       4822.0,
+       5260.0,
+       2951.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Basic net income per share",
+      "concept": "us-gaap:EarningsPerShareBasic",
+      "values": [
+       10.1,
+       10.94,
+       6.07
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Shares used to compute basic net income per share",
+      "concept": "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+      "values": [
+       477.3,
+       480.9,
+       486.3
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Diluted net income per share",
+      "concept": "us-gaap:EarningsPerShareDiluted",
+      "values": [
+       10.02,
+       10.83,
+       6.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Shares used to compute diluted net income per share",
+      "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+      "values": [
+       481.0,
+       485.5,
+       491.6
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634322000032/R4.htm",
+    "short_name": "Consolidated Statements of Income"
+   },
+   "CI": {
+    "title": "Consolidated Statements of Comprehensive Income Statement - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 03, 2021"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 27, 2020"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 29, 2019"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Statement of Comprehensive Income [Abstract]",
+      "concept": "us-gaap:StatementOfIncomeAndComprehensiveIncomeAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       4822.0,
+       5260.0,
+       2951.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Available-for-sale Securities:",
+      "concept": "us-gaap:OtherComprehensiveIncomeAvailableForSaleSecuritiesAdjustmentNetOfTaxPeriodIncreaseDecreaseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Unrealized gains / losses on available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeUnrealizedHoldingGainLossOnSecuritiesArisingDuringPeriodNetOfTax",
+      "values": [
+       -8.0,
+       3.0,
+       29.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reclassification adjustment for gains / losses on available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossReclassificationAdjustmentFromAOCIForSaleOfSecuritiesNetOfTax",
+      "values": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net increase (decrease) from available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossAvailableForSaleSecuritiesAdjustmentNetOfTax",
+      "values": [
+       -8.0,
+       2.0,
+       29.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Derivatives designated as hedging instruments:",
+      "concept": "us-gaap:OtherComprehensiveIncomeDerivativesQualifyingAsHedgesNetOfTaxPeriodIncreaseDecreaseAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Unrealized gains / losses on derivative instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossBeforeReclassificationAfterTax",
+      "values": [
+       69.0,
+       -44.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reclassification adjustment for realized gains / losses on derivative instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossReclassificationAfterTax",
+      "values": [
+       20.0,
+       6.0,
+       -44.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net increase (decrease) from derivatives desinated as hedging instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossAfterReclassificationAndTax",
+      "values": [
+       89.0,
+       -38.0,
+       -44.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Foreign currency translation adjustments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossForeignCurrencyTransactionAndTranslationAdjustmentNetOfTax",
+      "values": [
+       -60.0,
+       66.0,
+       -25.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       21.0,
+       30.0,
+       -40.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total comprehensive income, net of taxes",
+      "concept": "us-gaap:ComprehensiveIncomeNetOfTax",
+      "values": [
+       4843.0,
+       5290.0,
+       2911.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634322000032/R5.htm",
+    "short_name": "Consolidated Statements of Comprehensive Income Statement"
+   },
+   "EQ": {
+    "title": "Consolidated Statements of Stockholders' Equity - USD ($) shares in Millions, $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "",
+      "date": "Total"
+     },
+     {
+      "group": "",
+      "date": "Common Stock"
+     },
+     {
+      "group": "",
+      "date": "Additional Paid-in Capital"
+     },
+     {
+      "group": "",
+      "date": "Retained Earnings"
+     },
+     {
+      "group": "",
+      "date": "Accumulated Other Comprehensive Income (Loss)"
+     },
+     {
+      "group": "",
+      "date": "Treasury Stock"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Beginning Balances at Nov. 30, 2018",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       9362.0,
+       0.0,
+       5685.0,
+       11816.0,
+       -148.0,
+       -7991.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning Balances, shares at Nov. 30, 2018",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning Treasury stock, shares at Nov. 30, 2018",
+      "concept": "us-gaap:TreasuryStockShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -113.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Impacts of adoption of the new revenue standard",
+      "concept": "us-gaap:StockholdersEquityOther",
+      "values": [
+       442.0,
+       null,
+       null,
+       442.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       2951.0,
+       null,
+       null,
+       2951.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       -40.0,
+       null,
+       null,
+       null,
+       -40.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -207.0,
+       null,
+       48.0,
+       -380.0,
+       null,
+       125.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans, shares",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       5.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -2750.0,
+       null,
+       null,
+       null,
+       null,
+       -2750.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock, shares",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       -9.9,
+       null,
+       null,
+       null,
+       null,
+       -10.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       771.0,
+       null,
+       771.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       1.0,
+       null,
+       null,
+       null,
+       null,
+       1.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Balances at Nov. 29, 2019",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       10530.0,
+       0.0,
+       6504.0,
+       14829.0,
+       -188.0,
+       -10615.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Balances, shares at Nov. 29, 2019",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Treasury stock, shares at Nov. 29, 2019",
+      "concept": "us-gaap:TreasuryStockShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -118.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5260.0,
+       null,
+       null,
+       5260.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       30.0,
+       null,
+       null,
+       null,
+       30.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -411.0,
+       null,
+       -56.0,
+       -478.0,
+       null,
+       123.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans, shares",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       4.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -3050.0,
+       null,
+       null,
+       null,
+       null,
+       -3050.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock, shares",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       -8.0,
+       null,
+       null,
+       null,
+       null,
+       -8.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       909.0,
+       null,
+       909.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       -4.0,
+       null,
+       null,
+       null,
+       null,
+       -4.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Balances at Nov. 27, 2020",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       13264.0,
+       0.0,
+       7357.0,
+       19611.0,
+       -158.0,
+       -13546.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Balances, shares at Nov. 27, 2020",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Treasury stock, shares at Nov. 27, 2020",
+      "concept": "us-gaap:TreasuryStockShares",
+      "values": [
+       -122.0,
+       null,
+       null,
+       null,
+       null,
+       -122.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       4822.0,
+       null,
+       null,
+       4822.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       21.0,
+       null,
+       null,
+       null,
+       21.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -428.0,
+       null,
+       0.0,
+       -528.0,
+       null,
+       100.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans, shares",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -3950.0,
+       null,
+       null,
+       null,
+       null,
+       -3950.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock, shares",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       -7.2,
+       null,
+       null,
+       null,
+       null,
+       -7.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Equity awards assumed for acquisition",
+      "concept": "adbe:EquityAwardsAssumedForAcquisition",
+      "values": [
+       2.0,
+       null,
+       2.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1069.0,
+       null,
+       1069.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       -3.0,
+       null,
+       null,
+       null,
+       null,
+       -3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Balances at Dec. 03, 2021",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       14797.0,
+       0.0,
+       8428.0,
+       23905.0,
+       -137.0,
+       -17399.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Balances, shares at Dec. 03, 2021",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending Treasury stock, shares at Dec. 03, 2021",
+      "concept": "us-gaap:TreasuryStockShares",
+      "values": [
+       -126.0,
+       null,
+       null,
+       null,
+       null,
+       -126.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634322000032/R6.htm",
+    "short_name": "Consolidated Statements of Stockholders' Equity"
+   },
+   "CF": {
+    "title": "Consolidated Statements of Cash Flows - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "12 Months Ended",
+      "date": "Dec. 03, 2021"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 27, 2020"
+     },
+     {
+      "group": "12 Months Ended",
+      "date": "Nov. 29, 2019"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Cash flows from operating activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       4822.0,
+       5260.0,
+       2951.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Adjustments to reconcile net income to net cash provided by operating activities:",
+      "concept": "us-gaap:AdjustmentsNoncashItemsToReconcileNetIncomeLossToCashProvidedByUsedInOperatingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Depreciation, amortization and accretion",
+      "concept": "us-gaap:DepreciationDepletionAndAmortization",
+      "values": [
+       788.0,
+       757.0,
+       757.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:ShareBasedCompensation",
+      "values": [
+       1069.0,
+       909.0,
+       788.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reduction of operating lease right-of-use assets",
+      "concept": "adbe:IncreaseDecreaseInOperatingLeaseRightOfUseAssets",
+      "values": [
+       73.0,
+       87.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxesAndTaxCredits",
+      "values": [
+       183.0,
+       -1501.0,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Unrealized losses (gains) on investments, net",
+      "concept": "us-gaap:UnrealizedGainLossOnInvestments",
+      "values": [
+       -4.0,
+       -11.0,
+       -48.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other non-cash items",
+      "concept": "us-gaap:OtherNoncashIncomeExpense",
+      "values": [
+       7.0,
+       40.0,
+       14.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Changes in operating assets and liabilities, net of acquired assets and assumed liabilities:",
+      "concept": "us-gaap:IncreaseDecreaseInOperatingCapitalAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Trade receivables, net",
+      "concept": "us-gaap:IncreaseDecreaseInReceivables",
+      "values": [
+       -430.0,
+       106.0,
+       -188.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Prepaid expenses and other assets",
+      "concept": "us-gaap:IncreaseDecreaseInPrepaidDeferredExpenseAndOtherAssets",
+      "values": [
+       -475.0,
+       -288.0,
+       -551.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Trade payables",
+      "concept": "us-gaap:IncreaseDecreaseInAccountsPayable",
+      "values": [
+       -20.0,
+       96.0,
+       23.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accrued expenses and other liabilities",
+      "concept": "us-gaap:IncreaseDecreaseInAccruedLiabilities",
+      "values": [
+       162.0,
+       86.0,
+       172.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:IncreaseDecreaseInAccruedIncomeTaxesPayable",
+      "values": [
+       2.0,
+       -72.0,
+       4.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:IncreaseDecreaseInDeferredRevenue",
+      "values": [
+       1053.0,
+       258.0,
+       497.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash provided by operating activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "values": [
+       7230.0,
+       5727.0,
+       4422.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash flows from investing activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Purchases of short-term investments",
+      "concept": "us-gaap:PaymentsToAcquireShortTermInvestments",
+      "values": [
+       -1533.0,
+       -1071.0,
+       -700.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Maturities of short-term investments",
+      "concept": "us-gaap:ProceedsFromMaturitiesPrepaymentsAndCallsOfShorttermInvestments",
+      "values": [
+       877.0,
+       915.0,
+       700.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from sales of short-term investments",
+      "concept": "us-gaap:ProceedsFromSaleOfShortTermInvestments",
+      "values": [
+       191.0,
+       167.0,
+       86.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Acquisitions, net of cash acquired",
+      "concept": "us-gaap:PaymentsToAcquireBusinessesNetOfCashAcquired",
+      "values": [
+       -2682.0,
+       0.0,
+       -101.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Purchases of property and equipment",
+      "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+      "values": [
+       -348.0,
+       -419.0,
+       -395.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Purchases of long-term investments, intangibles and other assets",
+      "concept": "us-gaap:PaymentsToAcquireLongtermInvestments",
+      "values": [
+       -42.0,
+       -15.0,
+       -49.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from sale of long-term investments and other assets",
+      "concept": "us-gaap:ProceedsFromSaleOfLongtermInvestments",
+      "values": [
+       0.0,
+       9.0,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash used for investing activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+      "values": [
+       -3537.0,
+       -414.0,
+       -456.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash flows from financing activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivitiesAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+      "values": [
+       -3950.0,
+       -3050.0,
+       -2750.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from re-issuance of treasury stock",
+      "concept": "us-gaap:ProceedsFromSaleOfTreasuryStock",
+      "values": [
+       291.0,
+       270.0,
+       233.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Taxes paid related to net share settlement of equity awards",
+      "concept": "us-gaap:PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
+      "values": [
+       -719.0,
+       -681.0,
+       -440.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from issuance of debt",
+      "concept": "us-gaap:ProceedsFromIssuanceOfDebt",
+      "values": [
+       0.0,
+       3144.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repayment of debt",
+      "concept": "us-gaap:RepaymentsOfLongTermDebt",
+      "values": [
+       0.0,
+       -3150.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other financing activities, net",
+      "concept": "us-gaap:ProceedsFromPaymentsForOtherFinancingActivities",
+      "values": [
+       77.0,
+       -21.0,
+       11.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash used for financing activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+      "values": [
+       -4301.0,
+       -3488.0,
+       -2946.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Effect of foreign currency exchange rates on cash and cash equivalents",
+      "concept": "us-gaap:EffectOfExchangeRateOnCashAndCashEquivalents",
+      "values": [
+       -26.0,
+       3.0,
+       -13.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net increase (decrease) in cash and cash equivalents",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+      "values": [
+       -634.0,
+       1828.0,
+       1007.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents at beginning of year",
+      "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+      "values": [
+       4478.0,
+       2650.0,
+       1643.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents at end of year",
+      "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+      "values": [
+       3844.0,
+       4478.0,
+       2650.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Supplemental disclosures:",
+      "concept": "us-gaap:SupplementalCashFlowInformationAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cash paid for income taxes, net of refunds",
+      "concept": "us-gaap:IncomeTaxesPaidNet",
+      "values": [
+       843.0,
+       469.0,
+       352.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash paid for interest",
+      "concept": "us-gaap:InterestPaidNet",
+      "values": [
+       100.0,
+       88.0,
+       152.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634322000032/R7.htm",
+    "short_name": "Consolidated Statements of Cash Flows"
+   }
+  }
+ },
+ "10-Q 2026-08-28": {
+  "accession": "0000796343-26-000156",
+  "period_end": "2026-08-28",
+  "filed": "2026-09-22",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/adbe-20260828.htm",
+  "statements": {
+   "BS": {
+    "title": "CONDENSED CONSOLIDATED BALANCE SHEETS - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "",
+      "date": "Aug. 28, 2026"
+     },
+     {
+      "group": "",
+      "date": "Nov. 28, 2025"
+     },
+     {
+      "group": "",
+      "date": "[1]"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Current assets:",
+      "concept": "us-gaap:AssetsCurrentAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents",
+      "concept": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+      "values": [
+       4359.0,
+       5431.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Short-term investments",
+      "concept": "us-gaap:ShortTermInvestments",
+      "values": [
+       1280.0,
+       1164.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Trade receivables, net of allowances for doubtful accounts of $12 and $13, respectively",
+      "concept": "us-gaap:AccountsReceivableNetCurrent",
+      "values": [
+       2081.0,
+       2344.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Prepaid expenses and other current assets",
+      "concept": "us-gaap:PrepaidExpenseAndOtherAssetsCurrent",
+      "values": [
+       1438.0,
+       1224.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total current assets",
+      "concept": "us-gaap:AssetsCurrent",
+      "values": [
+       9158.0,
+       10163.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Property and equipment, net",
+      "concept": "us-gaap:PropertyPlantAndEquipmentNet",
+      "values": [
+       1870.0,
+       1873.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease right-of-use assets, net",
+      "concept": "us-gaap:OperatingLeaseRightOfUseAsset",
+      "values": [
+       286.0,
+       312.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Goodwill",
+      "concept": "us-gaap:Goodwill",
+      "values": [
+       14037.0,
+       12857.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other intangibles, net",
+      "concept": "us-gaap:OtherIntangibleAssetsNet",
+      "values": [
+       956.0,
+       495.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxAssetsNet",
+      "values": [
+       1928.0,
+       2186.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other assets",
+      "concept": "us-gaap:OtherAssetsNoncurrent",
+      "values": [
+       1746.0,
+       1610.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total assets",
+      "concept": "us-gaap:Assets",
+      "values": [
+       29981.0,
+       29496.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Current liabilities:",
+      "concept": "us-gaap:LiabilitiesCurrentAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Trade payables",
+      "concept": "us-gaap:AccountsPayableCurrent",
+      "values": [
+       529.0,
+       417.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accrued expenses and other current liabilities",
+      "concept": "us-gaap:AccruedLiabilitiesCurrent",
+      "values": [
+       2516.0,
+       2648.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Debt",
+      "concept": "us-gaap:DebtCurrent",
+      "values": [
+       1597.0,
+       0.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:ContractWithCustomerLiabilityCurrent",
+      "values": [
+       7094.0,
+       6905.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:AccruedIncomeTaxesCurrent",
+      "values": [
+       63.0,
+       153.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease liabilities",
+      "concept": "us-gaap:OperatingLeaseLiabilityCurrent",
+      "values": [
+       89.0,
+       77.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total current liabilities",
+      "concept": "us-gaap:LiabilitiesCurrent",
+      "values": [
+       11888.0,
+       10200.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Long-term liabilities:",
+      "concept": "us-gaap:LiabilitiesNoncurrentAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Debt",
+      "concept": "us-gaap:LongTermDebt",
+      "values": [
+       4766.0,
+       6210.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:ContractWithCustomerLiabilityNoncurrent",
+      "values": [
+       110.0,
+       125.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:AccruedIncomeTaxesNoncurrent",
+      "values": [
+       567.0,
+       469.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating lease liabilities",
+      "concept": "us-gaap:OperatingLeaseLiabilityNoncurrent",
+      "values": [
+       310.0,
+       361.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other liabilities",
+      "concept": "us-gaap:OtherLiabilitiesNoncurrent",
+      "values": [
+       576.0,
+       508.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total liabilities",
+      "concept": "us-gaap:Liabilities",
+      "values": [
+       18217.0,
+       17873.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stockholders\u2019 equity:",
+      "concept": "us-gaap:StockholdersEquityAbstract",
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Preferred stock, $0.0001 par value; 2 shares authorized; none issued",
+      "concept": "us-gaap:PreferredStockValue",
+      "values": [
+       0.0,
+       0.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Common stock, $0.0001 par value; 900 shares authorized; 601 shares issued; 391 and 413 shares outstanding, respectively",
+      "concept": "us-gaap:CommonStockValue",
+      "values": [
+       0.0,
+       0.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Additional paid-in capital",
+      "concept": "us-gaap:AdditionalPaidInCapital",
+      "values": [
+       16992.0,
+       15361.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Retained earnings",
+      "concept": "us-gaap:RetainedEarningsAccumulatedDeficit",
+      "values": [
+       50594.0,
+       45354.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accumulated other comprehensive income (loss)",
+      "concept": "us-gaap:AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+      "values": [
+       -203.0,
+       -245.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Treasury stock, at cost (210 and 188 shares, respectively)",
+      "concept": "us-gaap:TreasuryStockCommonValue",
+      "values": [
+       -55619.0,
+       -48847.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total stockholders\u2019 equity",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11764.0,
+       11623.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total liabilities and stockholders\u2019 equity",
+      "concept": "us-gaap:LiabilitiesAndStockholdersEquity",
+      "values": [
+       29981.0,
+       29496.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/R2.htm",
+    "short_name": "CONDENSED CONSOLIDATED BALANCE SHEETS"
+   },
+   "IS": {
+    "title": "CONDENSED CONSOLIDATED STATEMENTS OF INCOME - USD ($) shares in Millions, $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "3 Months Ended",
+      "date": "Aug. 28, 2026"
+     },
+     {
+      "group": "3 Months Ended",
+      "date": "Aug. 29, 2025"
+     },
+     {
+      "group": "9 Months Ended",
+      "date": "Aug. 28, 2026"
+     },
+     {
+      "group": "9 Months Ended",
+      "date": "Aug. 29, 2025"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Total revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       6760.0,
+       5988.0,
+       19776.0,
+       17575.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Total cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       763.0,
+       642.0,
+       2142.0,
+       1902.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Gross profit",
+      "concept": "us-gaap:GrossProfit",
+      "values": [
+       5997.0,
+       5346.0,
+       17634.0,
+       15673.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating expenses:",
+      "concept": "us-gaap:OperatingExpensesAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Research and development",
+      "concept": "us-gaap:ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost",
+      "values": [
+       1288.0,
+       1088.0,
+       3596.0,
+       3196.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Sales and marketing",
+      "concept": "us-gaap:SellingAndMarketingExpense",
+      "values": [
+       1827.0,
+       1639.0,
+       5419.0,
+       4760.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "General and administrative",
+      "concept": "us-gaap:GeneralAndAdministrativeExpense",
+      "values": [
+       488.0,
+       408.0,
+       1497.0,
+       1152.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Amortization of intangibles",
+      "concept": "adbe:OperatingExpensesAmortizationOfPurchasedIntangibles",
+      "values": [
+       40.0,
+       38.0,
+       112.0,
+       120.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total operating expenses",
+      "concept": "us-gaap:OperatingExpenses",
+      "values": [
+       3643.0,
+       3173.0,
+       10624.0,
+       9228.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Operating income",
+      "concept": "us-gaap:OperatingIncomeLoss",
+      "values": [
+       2354.0,
+       2173.0,
+       7010.0,
+       6445.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Non-operating income (expense):",
+      "concept": "us-gaap:NonoperatingIncomeExpenseAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Interest expense",
+      "concept": "us-gaap:InterestExpenseNonoperating",
+      "values": [
+       -66.0,
+       -67.0,
+       -194.0,
+       -197.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Investment gains (losses), net",
+      "concept": "us-gaap:GainLossOnInvestments",
+      "values": [
+       21.0,
+       23.0,
+       44.0,
+       31.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other income (expense), net",
+      "concept": "us-gaap:OtherNonoperatingIncomeExpense",
+      "values": [
+       48.0,
+       58.0,
+       157.0,
+       191.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total non-operating income (expense), net",
+      "concept": "us-gaap:NonoperatingIncomeExpense",
+      "values": [
+       3.0,
+       14.0,
+       7.0,
+       25.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income before income taxes",
+      "concept": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "values": [
+       2357.0,
+       2187.0,
+       7017.0,
+       6470.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Provision for income taxes",
+      "concept": "us-gaap:IncomeTaxExpenseBenefit",
+      "values": [
+       530.0,
+       415.0,
+       1589.0,
+       1196.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       1827.0,
+       1772.0,
+       5428.0,
+       5274.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Basic net income per share (in usd per share)",
+      "concept": "us-gaap:EarningsPerShareBasic",
+      "values": [
+       4.63,
+       4.18,
+       13.48,
+       12.28
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Shares used to compute basic net income per share (in shares)",
+      "concept": "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+      "values": [
+       395.0,
+       423.5,
+       402.5,
+       429.3
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Diluted net income per share (in usd per share)",
+      "concept": "us-gaap:EarningsPerShareDiluted",
+      "values": [
+       4.62,
+       4.18,
+       13.47,
+       12.26
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Shares used to compute diluted net income per share (in shares)",
+      "concept": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+      "values": [
+       395.5,
+       424.1,
+       402.9,
+       430.2
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Subscription",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Subscription"
+     },
+     {
+      "label": "Total revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       6582.0,
+       5791.0,
+       19196.0,
+       16915.0
+      ],
+      "header": false,
+      "member": "Subscription"
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Subscription"
+     },
+     {
+      "label": "Total cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       633.0,
+       510.0,
+       1759.0,
+       1505.0
+      ],
+      "header": false,
+      "member": "Subscription"
+     },
+     {
+      "label": "Product",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Product"
+     },
+     {
+      "label": "Total revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       67.0,
+       68.0,
+       246.0,
+       251.0
+      ],
+      "header": false,
+      "member": "Product"
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Product"
+     },
+     {
+      "label": "Total cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       5.0,
+       5.0,
+       16.0,
+       17.0
+      ],
+      "header": false,
+      "member": "Product"
+     },
+     {
+      "label": "Services and other",
+      "concept": "srt:ProductOrServiceAxis",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null,
+      "axis": true
+     },
+     {
+      "label": "Revenue:",
+      "concept": "us-gaap:RevenuesAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Services and other"
+     },
+     {
+      "label": "Total revenue",
+      "concept": "us-gaap:Revenues",
+      "values": [
+       111.0,
+       129.0,
+       334.0,
+       409.0
+      ],
+      "header": false,
+      "member": "Services and other"
+     },
+     {
+      "label": "Cost of revenue:",
+      "concept": "us-gaap:CostOfRevenueAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": "Services and other"
+     },
+     {
+      "label": "Total cost of revenue",
+      "concept": "us-gaap:CostOfRevenue",
+      "values": [
+       125.0,
+       127.0,
+       367.0,
+       380.0
+      ],
+      "header": false,
+      "member": "Services and other"
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/R4.htm",
+    "short_name": "CONDENSED CONSOLIDATED STATEMENTS OF INCOME"
+   },
+   "CI": {
+    "title": "CONDENSED CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "3 Months Ended",
+      "date": "Aug. 28, 2026"
+     },
+     {
+      "group": "3 Months Ended",
+      "date": "Aug. 29, 2025"
+     },
+     {
+      "group": "9 Months Ended",
+      "date": "Aug. 28, 2026"
+     },
+     {
+      "group": "9 Months Ended",
+      "date": "Aug. 29, 2025"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Statement of Comprehensive Income [Abstract]",
+      "concept": "us-gaap:StatementOfIncomeAndComprehensiveIncomeAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       1827.0,
+       1772.0,
+       5428.0,
+       5274.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Available-for-sale securities:",
+      "concept": "us-gaap:OtherComprehensiveIncomeAvailableForSaleSecuritiesAdjustmentNetOfTaxPeriodIncreaseDecreaseAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Unrealized gains / losses on available-for-sale securities",
+      "concept": "us-gaap:OtherComprehensiveIncomeUnrealizedHoldingGainLossOnSecuritiesArisingDuringPeriodNetOfTax",
+      "values": [
+       0.0,
+       0.0,
+       -1.0,
+       1.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Derivatives designated as hedging instruments:",
+      "concept": "us-gaap:OtherComprehensiveIncomeDerivativesQualifyingAsHedgesNetOfTaxPeriodIncreaseDecreaseAbstract",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Unrealized gains / losses on derivative instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossBeforeReclassificationAfterTax",
+      "values": [
+       39.0,
+       -44.0,
+       -3.0,
+       -231.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Reclassification adjustment for realized gains / losses on derivative instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossReclassificationAfterTax",
+      "values": [
+       11.0,
+       15.0,
+       57.0,
+       -8.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net increase (decrease) from derivatives designated as hedging instruments",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossCashFlowHedgeGainLossAfterReclassificationAndTaxParent",
+      "values": [
+       50.0,
+       -29.0,
+       54.0,
+       -239.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Foreign currency translation adjustments",
+      "concept": "us-gaap:OtherComprehensiveIncomeForeignCurrencyTransactionAndTranslationAdjustmentNetOfTaxPortionAttributableToParent",
+      "values": [
+       -6.0,
+       21.0,
+       -11.0,
+       98.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       44.0,
+       -8.0,
+       42.0,
+       -140.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Total comprehensive income, net of taxes",
+      "concept": "us-gaap:ComprehensiveIncomeNetOfTax",
+      "values": [
+       1871.0,
+       1764.0,
+       5470.0,
+       5134.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/R5.htm",
+    "short_name": "CONDENSED CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME"
+   },
+   "EQ": {
+    "title": "CONDENSED CONSOLIDATED STATEMENTS OF STOCKHOLDERS\u2019 EQUITY - USD ($) shares in Millions, $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "",
+      "date": "Total"
+     },
+     {
+      "group": "",
+      "date": "Common Stock"
+     },
+     {
+      "group": "",
+      "date": "Additional Paid-In Capital"
+     },
+     {
+      "group": "",
+      "date": "Retained Earnings"
+     },
+     {
+      "group": "",
+      "date": "Accumulated Other Comprehensive Income (Loss)"
+     },
+     {
+      "group": "",
+      "date": "Treasury Stock"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Beginning balance (in shares) at Nov. 29, 2024",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance at Nov. 29, 2024",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       14105.0,
+       0.0,
+       13419.0,
+       38470.0,
+       -201.0,
+       -37583.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance, treasury stock (in shares) at Nov. 29, 2024",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -160.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5274.0,
+       null,
+       null,
+       5274.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       -140.0,
+       null,
+       null,
+       null,
+       -140.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -33.0,
+       null,
+       96.0,
+       -228.0,
+       null,
+       99.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchase of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -24.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -8889.0,
+       null,
+       null,
+       null,
+       null,
+       -8889.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1453.0,
+       null,
+       1453.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Aug. 29, 2025",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Aug. 29, 2025",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11770.0,
+       0.0,
+       14968.0,
+       43516.0,
+       -341.0,
+       -46373.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance, treasury stock (in shares) at Aug. 29, 2025",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -181.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance (in shares) at May. 30, 2025",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance at May. 30, 2025",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11448.0,
+       0.0,
+       14375.0,
+       41744.0,
+       -333.0,
+       -44338.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance, treasury stock (in shares) at May. 30, 2025",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -174.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       1772.0,
+       null,
+       null,
+       1772.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       -8.0,
+       null,
+       null,
+       null,
+       -8.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       142.0,
+       null,
+       96.0,
+       null,
+       null,
+       46.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       1.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchase of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -8.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -2081.0,
+       null,
+       null,
+       null,
+       null,
+       -2081.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       497.0,
+       null,
+       497.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Aug. 29, 2025",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Aug. 29, 2025",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11770.0,
+       0.0,
+       14968.0,
+       43516.0,
+       -341.0,
+       -46373.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance, treasury stock (in shares) at Aug. 29, 2025",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -181.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance (in shares) at Nov. 28, 2025",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance at Nov. 28, 2025",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11623.0,
+       0.0,
+       15361.0,
+       45354.0,
+       -245.0,
+       -48847.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance, treasury stock (in shares) at Nov. 28, 2025",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       -188.0,
+       null,
+       null,
+       null,
+       null,
+       -188.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5428.0,
+       null,
+       null,
+       5428.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       42.0,
+       null,
+       null,
+       null,
+       42.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       -44.0,
+       null,
+       37.0,
+       -188.0,
+       null,
+       107.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       4.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchase of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -26.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -6880.0,
+       null,
+       null,
+       null,
+       null,
+       -6880.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Replacement awards related to acquisition",
+      "concept": "adbe:AdjustmentsToAdditionalPaidInCapitalReplacementAwardsRelatedToAcquisition",
+      "values": [
+       12.0,
+       null,
+       12.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       1582.0,
+       null,
+       1582.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Value of shares in deferred compensation plan",
+      "concept": "adbe:Changeintreasurystockvalueduetodeferredcompensationplan",
+      "values": [
+       1.0,
+       null,
+       null,
+       null,
+       null,
+       1.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Aug. 28, 2026",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Aug. 28, 2026",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11764.0,
+       0.0,
+       16992.0,
+       50594.0,
+       -203.0,
+       -55619.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance, treasury stock (in shares) at Aug. 28, 2026",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       -210.0,
+       null,
+       null,
+       null,
+       null,
+       -210.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance (in shares) at May. 29, 2026",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance at May. 29, 2026",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11518.0,
+       0.0,
+       16416.0,
+       48767.0,
+       -247.0,
+       -53418.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Beginning balance, treasury stock (in shares) at May. 29, 2026",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -202.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Increase (Decrease) in Stockholders' Equity [Roll Forward]",
+      "concept": "us-gaap:IncreaseDecreaseInStockholdersEquityRollForward",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       1827.0,
+       null,
+       null,
+       1827.0,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other comprehensive income (loss), net of taxes",
+      "concept": "us-gaap:OtherComprehensiveIncomeLossNetOfTaxPortionAttributableToParent",
+      "values": [
+       44.0,
+       null,
+       null,
+       null,
+       44.0,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans",
+      "concept": "us-gaap:StockIssuedDuringPeriodValueTreasuryStockReissued",
+      "values": [
+       86.0,
+       null,
+       37.0,
+       null,
+       null,
+       49.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Re-issuance of treasury stock under stock compensation plans (in shares)",
+      "concept": "us-gaap:StockIssuedDuringPeriodSharesTreasuryStockReissued",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       2.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchase of common stock (in shares)",
+      "concept": "us-gaap:TreasuryStockSharesAcquired",
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       -10.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:TreasuryStockValueAcquiredCostMethod",
+      "values": [
+       -2250.0,
+       null,
+       null,
+       null,
+       null,
+       -2250.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue",
+      "values": [
+       539.0,
+       null,
+       539.0,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance (in shares) at Aug. 28, 2026",
+      "concept": "us-gaap:SharesIssued",
+      "values": [
+       null,
+       601.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance at Aug. 28, 2026",
+      "concept": "us-gaap:StockholdersEquity",
+      "values": [
+       11764.0,
+       0.0,
+       16992.0,
+       50594.0,
+       -203.0,
+       -55619.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Ending balance, treasury stock (in shares) at Aug. 28, 2026",
+      "concept": "us-gaap:TreasuryStockCommonShares",
+      "values": [
+       -210.0,
+       null,
+       null,
+       null,
+       null,
+       -210.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/R6.htm",
+    "short_name": "CONDENSED CONSOLIDATED STATEMENTS OF STOCKHOLDERS\u2019 EQUITY"
+   },
+   "CF": {
+    "title": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS - USD ($) $ in Millions",
+    "scale_to_millions": 1.0,
+    "columns": [
+     {
+      "group": "9 Months Ended",
+      "date": "Aug. 28, 2026"
+     },
+     {
+      "group": "9 Months Ended",
+      "date": "Aug. 29, 2025"
+     }
+    ],
+    "rows": [
+     {
+      "label": "Cash flows from operating activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivitiesAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Net income",
+      "concept": "us-gaap:NetIncomeLoss",
+      "values": [
+       5428.0,
+       5274.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Adjustments to reconcile net income to net cash provided by operating activities:",
+      "concept": "us-gaap:AdjustmentsNoncashItemsToReconcileNetIncomeLossToCashProvidedByUsedInOperatingActivitiesAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Depreciation, amortization and accretion",
+      "concept": "us-gaap:DepreciationDepletionAndAmortization",
+      "values": [
+       582.0,
+       634.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Stock-based compensation",
+      "concept": "us-gaap:ShareBasedCompensation",
+      "values": [
+       1582.0,
+       1453.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred income taxes",
+      "concept": "us-gaap:DeferredIncomeTaxesAndTaxCredits",
+      "values": [
+       164.0,
+       -391.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Impairment of goodwill",
+      "concept": "us-gaap:GoodwillImpairmentLoss",
+      "values": [
+       70.0,
+       0.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other non-cash items",
+      "concept": "us-gaap:OtherNoncashIncomeExpense",
+      "values": [
+       94.0,
+       37.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Changes in operating assets and liabilities, net of acquired assets and assumed liabilities:",
+      "concept": "us-gaap:IncreaseDecreaseInOperatingCapitalAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Trade receivables, net",
+      "concept": "us-gaap:IncreaseDecreaseInReceivables",
+      "values": [
+       278.0,
+       -25.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Prepaid expenses and other assets",
+      "concept": "us-gaap:IncreaseDecreaseInPrepaidDeferredExpenseAndOtherAssets",
+      "values": [
+       -497.0,
+       -157.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Trade payables",
+      "concept": "us-gaap:IncreaseDecreaseInAccountsPayable",
+      "values": [
+       67.0,
+       -23.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Accrued expenses and other liabilities",
+      "concept": "us-gaap:IncreaseDecreaseInAccruedLiabilities",
+      "values": [
+       -196.0,
+       -195.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Income taxes payable",
+      "concept": "us-gaap:IncreaseDecreaseInAccruedIncomeTaxesPayable",
+      "values": [
+       3.0,
+       -11.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Deferred revenue",
+      "concept": "us-gaap:IncreaseDecreaseInDeferredRevenue",
+      "values": [
+       71.0,
+       275.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash provided by operating activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "values": [
+       7646.0,
+       6871.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash flows from investing activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivitiesAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Purchases of short-term investments",
+      "concept": "us-gaap:PaymentsToAcquireShortTermInvestments",
+      "values": [
+       -1625.0,
+       -1351.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Maturities of short-term investments",
+      "concept": "us-gaap:ProceedsFromMaturitiesPrepaymentsAndCallsOfShorttermInvestments",
+      "values": [
+       1530.0,
+       681.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from sales of short-term investments",
+      "concept": "us-gaap:ProceedsFromSaleOfShortTermInvestments",
+      "values": [
+       5.0,
+       4.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Acquisitions, net of cash acquired",
+      "concept": "us-gaap:PaymentsToAcquireBusinessesNetOfCashAcquired",
+      "values": [
+       -1560.0,
+       -17.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Purchases of property and equipment",
+      "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+      "values": [
+       -180.0,
+       -145.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Purchases of long-term investments, intangibles and other assets",
+      "concept": "us-gaap:PaymentsToAcquireLongtermInvestments",
+      "values": [
+       -80.0,
+       -216.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other investing activities, net",
+      "concept": "us-gaap:PaymentsForProceedsFromOtherInvestingActivities",
+      "values": [
+       2.0,
+       3.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash used for investing activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInInvestingActivities",
+      "values": [
+       -1908.0,
+       -1041.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash flows from financing activities:",
+      "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivitiesAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Repurchases of common stock",
+      "concept": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+      "values": [
+       -6821.0,
+       -8807.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from re-issuance of treasury stock",
+      "concept": "us-gaap:ProceedsFromSaleOfTreasuryStock",
+      "values": [
+       262.0,
+       348.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Taxes paid related to net share settlement of equity awards",
+      "concept": "us-gaap:PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
+      "values": [
+       -306.0,
+       -381.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Proceeds from issuance of debt",
+      "concept": "us-gaap:ProceedsFromIssuanceOfLongTermDebt",
+      "values": [
+       493.0,
+       1997.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Repayment of debt",
+      "concept": "us-gaap:RepaymentsOfLongTermDebt",
+      "values": [
+       -250.0,
+       -1500.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Other financing activities, net",
+      "concept": "us-gaap:ProceedsFromPaymentsForOtherFinancingActivities",
+      "values": [
+       -192.0,
+       -162.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net cash used for financing activities",
+      "concept": "us-gaap:NetCashProvidedByUsedInFinancingActivities",
+      "values": [
+       -6814.0,
+       -8505.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Effect of foreign currency exchange rates on cash and cash equivalents",
+      "concept": "us-gaap:EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       4.0,
+       44.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Net change in cash and cash equivalents",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+      "values": [
+       -1072.0,
+       -2631.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents at beginning of period",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       5431.0,
+       7613.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash and cash equivalents at end of period",
+      "concept": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+      "values": [
+       4359.0,
+       4982.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Supplemental disclosures:",
+      "concept": "us-gaap:SupplementalCashFlowInformationAbstract",
+      "values": [
+       null,
+       null
+      ],
+      "header": true,
+      "member": null
+     },
+     {
+      "label": "Cash paid for income taxes, net of refunds",
+      "concept": "us-gaap:IncomeTaxesPaidNet",
+      "values": [
+       1529.0,
+       1705.0
+      ],
+      "header": false,
+      "member": null
+     },
+     {
+      "label": "Cash paid for interest",
+      "concept": "us-gaap:InterestPaidNet",
+      "values": [
+       197.0,
+       196.0
+      ],
+      "header": false,
+      "member": null
+     }
+    ],
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/R7.htm",
+    "short_name": "CONDENSED CONSOLIDATED STATEMENTS OF CASH FLOWS"
+   }
+  }
+ }
+}

@@ -1,0 +1,218 @@
+# Assumptions form: Claude fills one copy per ticker; scripts/build_workbook.py turns it into the workbook.
+#
+# Rules (references/gd-v4-method.md):
+#   - Every forecast value has a `reason` (one line: the number, then why) and a `source` (an id from `sources`).
+#   - History lists have one value per history year; forecast lists one value per forecast year.
+#   - Line formulas use {Name} (same sheet), {IS:Name} (another sheet: Rev, IS, BS, Sch, Eq, CF),
+#     {Name@prev} (prior year), {prev} (this line's prior year) and {param} (this line's assumption).
+#   - `param.switch` puts a driver on the Cover switchboard; it then needs bull, base and bear (rule 0.10).
+#   - Anything Claude could not source carries "proxy:" at the start of its reason.
+#   - `reported` on a total line holds the 10-K figure for each history year (taken from SEC XBRL company facts, a
+#     second source to the statement pages). scripts/verify_model.py blocks the model if the history does not tie.
+#   - `role` tags lines the checker reads: revenue, operating_income, pretax_income, tax, shares_basic,
+#     shares_diluted, eps_diluted on the income statement; total_revenue on the revenue model; cash, retained_earnings,
+#     treasury_stock, apic on the balance sheet.
+#   - `switch_basis` says why a switch exists: core_segment (one revenue and one margin switch per segment; lines
+#     with the same `switch` label move together), largest_line, or value_spread (bull-bear spread of 5%+ of value).
+#   - Lines may use {Name@next}; `history_only: true` writes history without a forecast (backlog tables).
+#   - Balance sheet: `debt: true` on every debt line (terminal bridge, debt tie-out); `cf_section` (operating,
+#     investing, financing) and `cf_split` ([label, section, expression] pieces such as depreciation and capex) lay
+#     out the forecast cash flow statement.
+#   - `ties_to` (a line or a list of lines, with `ties_sign: -1` to flip) checks a reconciliation every year.
+#   - schedules lines may carry `role: capex` and `role: depreciation` (terminal reinvestment check).
+#   - equity: stock_compensation, option_proceeds, treasury_reissued (each base/reason/source);
+#     buyback_price_growth {base: ke, start: current_price}; current_share_count {value, reason, source}.
+#   - cost_of_equity.beta_data (months, index, series by ticker) builds the Beta Data sheet; draft_model.py fills it.
+#   - dcf.terminal_policy: constant_leverage (default), flat_debt or as_is (replays only).
+#   - cover.indicated_annual_dividend (+ dividend_source) makes the dividend yield a live formula.
+#   - cost_of_equity.sp500.horizon: 5y when eps_growth is a 5-year consensus rate (rule 0.3; the checker warns otherwise).
+#   - cover.rating_words: [BUY, DO NOT BUY] by default (rule 0.6); [BUY, SELL] matches GD V4 and FedEx final.
+#   - brand {primary, secondary, logo, source}: colours (hex) and a logo path relative to the model file's folder,
+#     for the house style (scripts/house_style.py). Optional; without it the model uses neutral navy.
+#   - Code reads only this file. Nothing in the workbook is typed by hand.
+
+company:
+  name: Example Corp
+  ticker: EXM
+  exchange: NYSE
+  sector: Industrials
+  industry: Machinery
+  fiscal_year_end: "12-31"         # MM-DD
+  units: USD millions
+  valuation_date: today            # the day the model is built; stays fixed in the file afterwards
+  history_years: [2021, 2022, 2023, 2024, 2025]
+  forecast_years: [2026E, 2027E, 2028E, 2029E, 2030E]
+
+sources:
+  - {id: S1, title: "Form 10-K FY2025", date: "2026-02-15", pages: "45-52", url: ""}
+
+stop_1_approved: false             # review mode: the user approved the revenue build
+stop_2_approved: false             # review mode: the user approved all assumptions
+
+revenue:
+  title: Revenue model
+  lines:
+    - name: Segment A
+      history: [100, 110, 120, 130, 140]
+      forecast: "{prev} * (1 + {param})"
+      param:
+        label: Growth
+        history: "{Segment A} / {Segment A@prev} - 1"
+        switch: Segment A growth   # on the Cover switchboard
+        switch_basis: largest_line
+        base: [0.052, 0.048, 0.045, 0.047, 0.04]
+        bull: [0.057, 0.053, 0.05, 0.052, 0.045]
+        bear: [0.047, 0.043, 0.04, 0.042, 0.035]
+        reason: "2026 +5.2%: guidance of mid-single digits, backlog covers 2026 (S1). 2027 +4.8%: one large contract
+          ends (S1). 2028 +4.5%: 5-year average. 2029 +4.7%: new capacity opens (S1). 2030 +4.0%: market outlook
+          (S1). Each year has its own basis (rule 0.7), not a mechanical fade"
+        source: S1
+    - name: Total revenue
+      sum: [Segment A]
+      bold: true
+      role: total_revenue
+      reported: [100, 110, 120, 130, 140]
+      reported_source: S1
+
+income_statement:
+  title: Consolidated statements of income
+  net_income_line: Net income
+  lines:
+    - {name: Revenue, role: revenue, history: [100, 110, 120, 130, 140], forecast: "{Rev:Total revenue}", bold: true}
+    - name: Cost of sales
+      history: [60, 66, 72, 78, 84]
+      forecast: "{Revenue} * {param}"
+      param: {label: "% of revenue", history: "{Cost of sales} / {Revenue}", base: [0.6, 0.6, 0.6, 0.6, 0.6],
+              reason: "60% — five-year average; no change in mix expected", source: S1}
+    - {name: Operating income, role: operating_income, formula: "{Revenue} - {Cost of sales}", bold: true}
+    - name: Interest expense
+      history: [-2, -2, -2, -2, -2]
+      forecast: "-{Sch:Interest expense}"
+    - {name: Income before income taxes, role: pretax_income, formula: "{Operating income} + {Interest expense}"}
+    - name: Provision for income taxes
+      role: tax
+      history: [8, 9, 10, 11, 12]
+      forecast: "{Income before income taxes} * {param}"
+      param: {label: Effective tax rate, base: [0.21, 0.21, 0.21, 0.21, 0.21], reason: "21% statutory", source: S1}
+    - {name: Net income, formula: "{Income before income taxes} - {Provision for income taxes}", bold: true,
+       reported: [30, 33, 36, 39, 42], reported_source: S1}
+    - name: Basic shares
+      label: Weighted average shares, basic (millions)
+      role: shares_basic
+      blank_before: true
+      format: num2
+      history: [1.0, 1.0, 1.0, 1.0, 1.0]
+      forecast: "({Eq:Share count@prev} + {Eq:Share count}) / 2"
+      reason: average of opening and closing share count on Changes in Equity
+    - name: Diluted shares
+      label: Weighted average shares, diluted (millions)
+      role: shares_diluted
+      format: num2
+      history: [1.02, 1.02, 1.02, 1.02, 1.02]
+      forecast: "{Basic shares} + {param}"
+      param: {label: Dilutive effect (millions), format: num2, history: "{Diluted shares} - {Basic shares}",
+              base: [0.02, 0.02, 0.02, 0.02, 0.02], reason: "0.02M — 2025 dilution", source: S1}
+    - {name: Diluted EPS, role: eps_diluted, format: num2, bold: true, formula: "{Net income} / {Diluted shares}"}
+
+balance_sheet:
+  title: Consolidated balance sheets
+  total_assets_line: Total assets
+  total_liabilities_and_equity_line: Total liabilities and equity
+  lines:        # kind: asset | liability | equity. role: cash | retained_earnings | treasury_stock | apic
+    - {name: Cash, kind: asset, role: cash, history: [10, 12, 14, 16, 18]}
+    - name: Receivables
+      kind: asset
+      history: [20, 22, 24, 26, 28]
+      forecast: "{IS:Revenue} * {param} / 365"
+      param: {label: Days of revenue, format: num1, base: [73, 73, 73, 73, 73], reason: "73 days — 2025 level",
+              source: S1}
+    - {name: Total assets, formula: "{Cash} + {Receivables}", bold: true, reported: [30, 34, 38, 42, 46],
+       reported_source: S1}
+    - {name: Long-term debt, kind: liability, debt: true, history: [20, 20, 20, 20, 20], forecast: "{Sch:Closing debt}"}
+    - {name: Common stock, kind: equity, history: [1, 1, 1, 1, 1], forecast: "{prev}"}
+    - {name: Additional paid-in capital, kind: equity, role: apic, history: [5, 5, 5, 5, 5],
+       forecast: "{Eq:Additional paid-in capital}"}
+    - {name: Retained earnings, kind: equity, role: retained_earnings, history: [9, 13, 17, 22, 27],
+       forecast: "{Eq:Closing retained earnings}"}
+    - {name: Treasury stock, kind: equity, role: treasury_stock, history: [-5, -5, -5, -6, -7],
+       forecast: "{Eq:Treasury stock}"}
+    - {name: Total liabilities and equity, formula: "{Long-term debt} + {Common stock} + {Additional paid-in capital}
+        + {Retained earnings} + {Treasury stock}", bold: true}
+
+cash_flow_history:              # the 10-K cash flow statement, history only (rule 0.12)
+  title: Reported cash flow statement (10-K)
+  lines:                        # `forecast` shows the model next to history; `ties_to` checks a history link;
+                                # step_check: false skips the "first forecast year vs last reported year" warning
+    - {name: Net income, history: [30, 33, 36, 39, 42], history_source: S1, ties_to: "IS:Net income",
+       forecast: "{IS:Net income}"}
+    - {name: Working capital and other, history: [-27, -30, -33, -35, -38], history_source: S1}
+    - {name: Net cash from operating activities, sum: [Net income, Working capital and other], bold: true,
+       reported: [3, 3, 3, 4, 4], reported_source: S1}
+    - {name: Dividends paid, history: [-1, -1, -1, -1, -1], history_source: S1, forecast: "-{Eq:Dividends}"}
+    - {name: Purchases of common stock, history: [0, 0, 0, -1, -1], history_source: S1,
+       forecast: "{CF:Repurchases}", step_check: false}
+    - {name: Net change in cash, formula: "{Net cash from operating activities} + {Dividends paid}
+        + {Purchases of common stock}", forecast: "{CF:Net cash flow}", step_check: false}
+    - {name: Cash at beginning of year, history: [8, 10, 12, 14, 16], history_source: S1,
+       forecast: "{CF:Opening cash}", step_check: false}
+    - {name: Cash at end of year, formula: "{Cash at beginning of year} + {Net change in cash}",
+       forecast: "{CF:Closing cash}", ties_to: "BS:Cash", step_check: false}
+    - {name: FCFE, role: fcfe, bold: true, formula: "{Net change in cash} - {Dividends paid}
+        - {Purchases of common stock}", forecast: "{CF:FCFE}", step_check: false}
+
+schedules:
+  title: Schedules
+  lines:
+    - {name: Debt schedule, header: true}
+    - {name: Opening debt, forecast: "{Closing debt@prev}"}
+    - name: Debt repaid
+      forecast: "{param}"
+      param: {label: Maturities, format: num, base: [0, 0, 0, 0, 0], reason: "no maturities until 2031", source: S1}
+    - name: Debt issued
+      forecast: "{param}"
+      param: {label: New issuance, format: num, base: [0, 0, 0, 0, 0], reason: "none announced", source: S1}
+    - {name: Closing debt, history: [20, 20, 20, 20, 20], forecast: "{Opening debt} - {Debt repaid} + {Debt issued}"}
+    - {name: Average debt, forecast: "({Opening debt} + {Closing debt}) / 2"}
+    - name: Interest expense
+      history: [2, 2, 2, 2, 2]
+      forecast: "{Average debt} * {param}"
+      param: {label: Rate on average debt, base: [0.1, 0.1, 0.1, 0.1, 0.1], reason: "10% — coupon", source: S1}
+
+equity:
+  last_dividend_per_share: 1.00
+  dividend_growth: {base: [0.05, 0.05, 0.05, 0.05, 0.05], reason: "5% — 10-year history", source: S1}
+  repurchase_value: {base: [1, 1, 1, 1, 1], reason: "$1M a year — authorization", source: S1}
+  last_buyback_price: 50.0
+  buyback_price_growth: {base: ke, reason: "price grows at the cost of equity (v2.1 spec)"}
+  shares_issued: {base: [0, 0, 0, 0, 0], reason: "no stock compensation", source: S1}
+  apic_change: {base: [0, 0, 0, 0, 0], reason: "no stock compensation", source: S1}
+  last_share_count: 1.0              # millions
+
+cost_of_equity:
+  sp500: {forward_pe: 22.0, eps_growth: 0.11, source: S1}
+  risk_free_rate: 0.042
+  risk_free_source: S1
+  current_price: 50.0
+  price_source: S1
+  forward_beta: {available: true, forward_eps: 3.0, eps_growth: 0.08, source: S1}
+  comparable_peers:
+    - {ticker: PEER1, levered_beta: 1.1, debt_to_equity: 0.5, tax_rate: 0.21, reason: "same end market", source: S1}
+  company_capital_structure: {debt_to_equity: 0.4, tax_rate: 0.21, source: S1}
+  historical_beta: {value: 1.0, source: S1}
+  erp: 0.065
+  erp_source: S1
+  weights: auto        # rule 0.2 applied in the workbook (the draft default); or numbers, e.g.
+                       # {forward: 0, comparable: 0.5, historical: 0.5}, to drop an estimate, with weights_reason
+  weights_reason: "equal weights; no estimate more than 2 points from the median"
+
+dcf:
+  terminal_return_on_equity: {value: 0.15, reason: "15%: mature return on new investment ...", source: S1}   # rule 0.15a
+  # terminal_method: cash_flow   # with terminal_method_reason, keeps the rule 0.15 bridge instead
+  # stock_comp_policy: cost      # rule 0.15b (default); add_back only for replays
+  # terminal_capex_reason: why final-year capex stays above 1.3x depreciation (optional; the checker warns without it)
+  terminal_growth: 0.025
+  terminal_growth_reason: "2.5% — long-run nominal GDP"
+
+cover:
+  dividend_yield: 0.02
+  rating_rationale: ""

@@ -1,0 +1,23 @@
+{
+ "note": "Figures read from these pages on the dates shown, for the approved five-ticker models. Use them when newer pages cannot be reached, citing the page (title, date, URL) as a source in the model file.",
+ "sp500": {
+  "forward_pe": 17.1,
+  "eps_growth": 0.164,
+  "source": {
+   "title": "FactSet Earnings Insight, Nov 20, 2026: S&P 500 forward 12-month P/E 17.1; CY2027 EPS growth 16.4%",
+   "date": "2026-11-20",
+   "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_112026A.pdf"
+  }
+ },
+ "consensus_eps": {
+  "forward_eps": 32.25,
+  "eps_growth": 0.1892,
+  "sources": [
+   {
+    "title": "Yahoo Finance analysis page: CAT EPS consensus 2026 $27.12, 2027 $32.25 (secondary)",
+    "date": "2026-11",
+    "url": "https://sg.finance.yahoo.com/quote/CAT/analysis/"
+   }
+  ]
+ }
+}

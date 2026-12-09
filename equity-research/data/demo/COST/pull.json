@@ -1,0 +1,127 @@
+{
+ "ticker": "COST",
+ "cik": "909832",
+ "name": "COSTCO WHOLESALE CORP /NEW",
+ "sec_title": "COSTCO WHOLESALE CORP /NEW",
+ "entity": "COSTCO WHOLESALE CORP /NEW",
+ "sic": "5331",
+ "sic_description": "Retail-Variety Stores",
+ "exchanges": [
+  "Nasdaq"
+ ],
+ "fiscal_year_end": "08-30",
+ "pulled": "2026-12-05T00:23",
+ "history_years": [
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "data_source": "live: SEC EDGAR, FRED, price snapshot",
+ "fiscal_year_by_period_end": {
+  "2026-08-30": 2026,
+  "2025-08-31": 2025,
+  "2024-09-01": 2024,
+  "2023-09-03": 2023,
+  "2022-08-28": 2022,
+  "2021-08-29": 2021
+ },
+ "ten_ks": [
+  {
+   "fiscal_year": 2026,
+   "period_end": "2026-08-30",
+   "filed": "2026-10-07",
+   "accession": "0000909832-26-000093",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm"
+  },
+  {
+   "fiscal_year": 2025,
+   "period_end": "2025-08-31",
+   "filed": "2025-10-08",
+   "accession": "0000909832-25-000101",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983225000101/cost-20250831.htm"
+  },
+  {
+   "fiscal_year": 2024,
+   "period_end": "2024-09-01",
+   "filed": "2024-10-09",
+   "accession": "0000909832-24-000049",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983224000049/cost-20240901.htm"
+  },
+  {
+   "fiscal_year": 2023,
+   "period_end": "2023-09-03",
+   "filed": "2023-10-11",
+   "accession": "0000909832-23-000042",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983223000042/cost-20230903.htm"
+  },
+  {
+   "fiscal_year": 2022,
+   "period_end": "2022-08-28",
+   "filed": "2022-10-05",
+   "accession": "0000909832-22-000021",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983222000021/cost-20220828.htm"
+  },
+  {
+   "fiscal_year": 2021,
+   "period_end": "2021-08-29",
+   "filed": "2021-10-06",
+   "accession": "0000909832-21-000014",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983221000014/cost-20210829.htm"
+  }
+ ],
+ "statement_filings": {
+  "10-K FY2026": {
+   "accession": "0000909832-26-000093",
+   "period_end": "2026-08-30",
+   "filed": "2026-10-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm"
+  },
+  "10-K FY2024": {
+   "accession": "0000909832-24-000049",
+   "period_end": "2024-09-01",
+   "filed": "2024-10-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983224000049/cost-20240901.htm"
+  },
+  "10-K FY2022": {
+   "accession": "0000909832-22-000021",
+   "period_end": "2022-08-28",
+   "filed": "2022-10-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983222000021/cost-20220828.htm"
+  }
+ },
+ "releases": [
+  {
+   "filed": "2026-09-24",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000084/costex9918-k92426.htm",
+   "file": "releases/2026-09-24_000084_ex99-1.txt"
+  },
+  {
+   "filed": "2026-05-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000046/costex9918-k52826.htm",
+   "file": "releases/2026-05-28_000046_ex99-1.txt"
+  },
+  {
+   "filed": "2026-03-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000025/costex9918-k3526.htm",
+   "file": "releases/2026-03-05_000025_ex99-1.txt"
+  },
+  {
+   "filed": "2025-12-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983225000164/costex9918-k121125.htm",
+   "file": "releases/2025-12-11_000164_ex99-1.txt"
+  }
+ ],
+ "notes_files": [
+  "notes_10-K_FY2026.md",
+  "notes_10-K_FY2024.md"
+ ],
+ "facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
+ "cover_shares": {
+  "shares": 443129349,
+  "as_of": "2026-09-29",
+  "accession": "0000909832-26-000093"
+ },
+ "missing": []
+}

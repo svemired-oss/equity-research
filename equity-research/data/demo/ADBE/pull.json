@@ -1,0 +1,134 @@
+{
+ "ticker": "ADBE",
+ "cik": "796343",
+ "name": "ADOBE INC.",
+ "sec_title": "ADOBE INC.",
+ "entity": "ADOBE INC.",
+ "sic": "7372",
+ "sic_description": "Services-Prepackaged Software",
+ "exchanges": [
+  "Nasdaq"
+ ],
+ "fiscal_year_end": "11-27",
+ "pulled": "2026-12-05T00:22",
+ "history_years": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "data_source": "live: SEC EDGAR, FRED, price snapshot",
+ "fiscal_year_by_period_end": {
+  "2025-11-28": 2025,
+  "2024-11-29": 2024,
+  "2023-12-01": 2023,
+  "2022-12-02": 2022,
+  "2021-12-03": 2021,
+  "2020-11-27": 2020
+ },
+ "ten_ks": [
+  {
+   "fiscal_year": 2025,
+   "period_end": "2025-11-28",
+   "filed": "2026-01-15",
+   "accession": "0000796343-26-000003",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/adbe-20251128.htm"
+  },
+  {
+   "fiscal_year": 2024,
+   "period_end": "2024-11-29",
+   "filed": "2025-01-13",
+   "accession": "0000796343-25-000004",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634325000004/adbe-20241129.htm"
+  },
+  {
+   "fiscal_year": 2023,
+   "period_end": "2023-12-01",
+   "filed": "2024-01-17",
+   "accession": "0000796343-24-000006",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634324000006/adbe-20231201.htm"
+  },
+  {
+   "fiscal_year": 2022,
+   "period_end": "2022-12-02",
+   "filed": "2023-01-17",
+   "accession": "0000796343-23-000007",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634323000007/adbe-20221202.htm"
+  },
+  {
+   "fiscal_year": 2021,
+   "period_end": "2021-12-03",
+   "filed": "2022-01-21",
+   "accession": "0000796343-22-000032",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634322000032/adbe-20211203.htm"
+  },
+  {
+   "fiscal_year": 2020,
+   "period_end": "2020-11-27",
+   "filed": "2021-01-15",
+   "accession": "0000796343-21-000004",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634321000004/adbe-20201127.htm"
+  }
+ ],
+ "statement_filings": {
+  "10-K FY2025": {
+   "accession": "0000796343-26-000003",
+   "period_end": "2025-11-28",
+   "filed": "2026-01-15",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000003/adbe-20251128.htm"
+  },
+  "10-K FY2023": {
+   "accession": "0000796343-24-000006",
+   "period_end": "2023-12-01",
+   "filed": "2024-01-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634324000006/adbe-20231201.htm"
+  },
+  "10-K FY2021": {
+   "accession": "0000796343-22-000032",
+   "period_end": "2021-12-03",
+   "filed": "2022-01-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634322000032/adbe-20211203.htm"
+  },
+  "10-Q 2026-08-28": {
+   "accession": "0000796343-26-000156",
+   "period_end": "2026-08-28",
+   "filed": "2026-09-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/adbe-20260828.htm"
+  }
+ },
+ "releases": [
+  {
+   "filed": "2026-09-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000147/adbeex991q326.htm",
+   "file": "releases/2026-09-10_000147_ex99-1.txt"
+  },
+  {
+   "filed": "2026-06-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000109/adbeex991q226.htm",
+   "file": "releases/2026-06-11_000109_ex99-1.txt"
+  },
+  {
+   "filed": "2026-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000048/adbeex991q126.htm",
+   "file": "releases/2026-03-12_000048_ex99-1.txt"
+  },
+  {
+   "filed": "2025-12-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634325000135/adbeex991q425.htm",
+   "file": "releases/2025-12-10_000135_ex99-1.txt"
+  }
+ ],
+ "notes_files": [
+  "notes_10-K_FY2025.md",
+  "notes_10-K_FY2023.md",
+  "notes_10-Q_2026-08-28.md"
+ ],
+ "facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000796343.json",
+ "cover_shares": {
+  "shares": 410500000,
+  "as_of": "2026-01-09",
+  "accession": "0000796343-26-000003"
+ },
+ "missing": []
+}

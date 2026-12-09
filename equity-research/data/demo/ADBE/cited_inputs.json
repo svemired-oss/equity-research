@@ -1,0 +1,23 @@
+{
+ "note": "Figures read from these pages on the dates shown, for the approved five-ticker models. Use them when newer pages cannot be reached, citing the page (title, date, URL) as a source in the model file.",
+ "sp500": {
+  "forward_pe": 17.1,
+  "eps_growth": 0.164,
+  "source": {
+   "title": "FactSet Earnings Insight, Nov 20, 2026: S&P 500 forward 12-month P/E 17.1; CY2027 EPS growth 16.4%",
+   "date": "2026-11-20",
+   "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_112026A.pdf"
+  }
+ },
+ "consensus_eps": {
+  "forward_eps": 27.62,
+  "eps_growth": 0.1287,
+  "sources": [
+   {
+    "title": "24/7 Wall St (Sep 30, 2026): ADBE consensus EPS $24.47 for FY2026 and $27.62 for FY2027 (secondary)",
+    "date": "2026-09-30",
+    "url": "https://247wallst.com/investing/2026/09/30/adobe-has-a-problem-it-also-has-a-massive-opportunity/"
+   }
+  ]
+ }
+}

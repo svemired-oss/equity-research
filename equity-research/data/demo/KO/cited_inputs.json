@@ -1,0 +1,28 @@
+{
+ "note": "Figures read from these pages on the dates shown, for the approved five-ticker models. Use them when newer pages cannot be reached, citing the page (title, date, URL) as a source in the model file.",
+ "sp500": {
+  "forward_pe": 17.1,
+  "eps_growth": 0.164,
+  "source": {
+   "title": "FactSet Earnings Insight, Nov 20, 2026: S&P 500 forward 12-month P/E 17.1; CY2027 EPS growth 16.4%",
+   "date": "2026-11-20",
+   "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_112026A.pdf"
+  }
+ },
+ "consensus_eps": {
+  "forward_eps": 3.53,
+  "eps_growth": 0.0262,
+  "sources": [
+   {
+    "title": "TIKR: KO consensus EPS $3.53 for 2027 and $3.79 for 2028 after Q3 2026 (secondary)",
+    "date": "2026-11",
+    "url": "https://www.tikr.com/blog/coca-colas-price-targets-now-run-from-89-to-106-do-the-estimates-back-the-top-end"
+   },
+   {
+    "title": "Chartmill: KO FY2026 EPS consensus $3.44 (31 analysts, Nov 14, 2026; secondary)",
+    "date": "2026-11-14",
+    "url": "https://www.chartmill.com/stock/quote/1KO.MI/estimates"
+   }
+  ]
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "ticker": "KO",
+ "cik": "21344",
+ "name": "COCA COLA CO",
+ "sec_title": "COCA COLA CO",
+ "entity": "COCA COLA CO",
+ "sic": "2080",
+ "sic_description": "Beverages",
+ "exchanges": [
+  "NYSE"
+ ],
+ "fiscal_year_end": "12-31",
+ "pulled": "2026-12-05T00:21",
+ "history_years": [
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "data_source": "live: SEC EDGAR, FRED, price snapshot",
+ "fiscal_year_by_period_end": {
+  "2025-12-31": 2025,
+  "2024-12-31": 2024,
+  "2023-12-31": 2023,
+  "2022-12-31": 2022,
+  "2021-12-31": 2021,
+  "2020-12-31": 2020
+ },
+ "ten_ks": [
+  {
+   "fiscal_year": 2025,
+   "period_end": "2025-12-31",
+   "filed": "2026-02-20",
+   "accession": "0001628280-26-010047",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm"
+  },
+  {
+   "fiscal_year": 2024,
+   "period_end": "2024-12-31",
+   "filed": "2025-02-20",
+   "accession": "0000021344-25-000011",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000002134425000011/ko-20241231.htm"
+  },
+  {
+   "fiscal_year": 2023,
+   "period_end": "2023-12-31",
+   "filed": "2024-02-20",
+   "accession": "0000021344-24-000009",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/ko-20231231.htm"
+  },
+  {
+   "fiscal_year": 2022,
+   "period_end": "2022-12-31",
+   "filed": "2023-02-21",
+   "accession": "0000021344-23-000011",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000002134423000011/ko-20221231.htm"
+  },
+  {
+   "fiscal_year": 2021,
+   "period_end": "2021-12-31",
+   "filed": "2022-02-22",
+   "accession": "0000021344-22-000009",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000002134422000009/ko-20211231.htm"
+  },
+  {
+   "fiscal_year": 2020,
+   "period_end": "2020-12-31",
+   "filed": "2021-02-25",
+   "accession": "0000021344-21-000008",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000002134421000008/ko-20201231.htm"
+  }
+ ],
+ "statement_filings": {
+  "10-K FY2025": {
+   "accession": "0001628280-26-010047",
+   "period_end": "2025-12-31",
+   "filed": "2026-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm"
+  },
+  "10-K FY2023": {
+   "accession": "0000021344-24-000009",
+   "period_end": "2023-12-31",
+   "filed": "2024-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000002134424000009/ko-20231231.htm"
+  },
+  "10-K FY2021": {
+   "accession": "0000021344-22-000009",
+   "period_end": "2021-12-31",
+   "filed": "2022-02-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000002134422000009/ko-20211231.htm"
+  },
+  "10-Q 2026-10-02": {
+   "accession": "0001628280-26-067844",
+   "period_end": "2026-10-02",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067844/ko-20261002.htm"
+  }
+ },
+ "releases": [
+  {
+   "filed": "2026-10-27",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067403/a2026q3earningsreleaseex-9.htm",
+   "file": "releases/2026-10-27_067403_ex99-1.txt"
+  },
+  {
+   "filed": "2026-07-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026049922/a2026q2earningsreleaseex-9.htm",
+   "file": "releases/2026-07-28_049922_ex99-1.txt"
+  },
+  {
+   "filed": "2026-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026027723/a2026q1earningsreleaseex-9.htm",
+   "file": "releases/2026-04-28_027723_ex99-1.txt"
+  },
+  {
+   "filed": "2026-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026006642/a2025q4earningsreleaseex-9.htm",
+   "file": "releases/2026-02-10_006642_ex99-1.txt"
+  }
+ ],
+ "notes_files": [
+  "notes_10-K_FY2025.md",
+  "notes_10-K_FY2023.md",
+  "notes_10-Q_2026-10-02.md"
+ ],
+ "facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+ "cover_shares": {
+  "shares": 4300723069,
+  "as_of": "2026-02-18",
+  "accession": "0001628280-26-010047"
+ },
+ "missing": [
+  "PEP: total debt: latest tagged balance is from 2025-12-27; read the latest debt note",
+  "MNST: total debt: latest tagged balance is from 2025-03-31; read the latest debt note"
+ ]
+}
