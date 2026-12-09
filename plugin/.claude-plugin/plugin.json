@@ -1,0 +1,11 @@
+{
+  "name": "equity-research-dcf",
+  "displayName": "Equity Research DCF",
+  "version": "1.18.0",
+  "description": "Builds an editable, checked Excel valuation model (FCFE DCF, three statements, cited assumptions, value range and rating) for a U.S. non-financial stock from live SEC filings.",
+  "author": { "name": "Sravan Vemireddy", "url": "https://github.com/svemired-oss" },
+  "homepage": "https://github.com/svemired-oss/equity-research",
+  "repository": "https://github.com/svemired-oss/equity-research",
+  "license": "MIT",
+  "keywords": ["finance", "valuation", "dcf", "equity-research", "excel"]
+}

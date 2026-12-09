@@ -1,5 +1,4 @@
 # Checker report: DAL model.xlsx (v1.17 run a)
-Report of a live claude.ai run on live SEC data (run a of the v1.17 round in TESTING.md), transcribed from the run; cell details are cut at about 100 characters.
 Checked: 2026-12-09 02:08, skill version 1.17. PASSED with 7 warning(s). Total 21.8 min start to end (pull_data 01:47:07, research done 01:53:58, revenue done 02:04:09, terminal done 02:08:37).
 
 ## Headline numbers

@@ -10,6 +10,18 @@ Built by Sravan Vemireddy. Current version: 1.18 (December 2026).
 > Not investment advice. This is a research and teaching project. The values are the output of a method with
 > stated assumptions, not predictions of price.
 
+![A tour of a finished Home Depot workbook: Cover, Revenue Model, Income Statement, Balance Sheet, Derived Cash Flow, Sources](docs/img/workbook-tour.gif)
+
+**See a finished model before installing anything.** These are unedited outputs of live runs, each with its
+checker report:
+
+| Company | Value per share | Price | Rating | Workbook | Checker report |
+|---|---|---|---|---|---|
+| Home Depot | $199.61 | $352.20 | DO NOT BUY | [HD model.xlsx](examples/HD%20model.xlsx) | [report](examples/HD%20model.checks.md) |
+| Delta Air Lines | $92.86 | $80.61 | BUY | [DAL model.xlsx](examples/DAL%20model.xlsx) | [report](examples/DAL%20model.checks.md) |
+| Johnson & Johnson | $257.97 | $267.91 | BUY ONLY AT TODAY'S PREMIUM | [JNJ model.xlsx](examples/JNJ%20model.xlsx) | [report](examples/JNJ%20model.checks.md) |
+| Deere | $288.91 | $652.69 | DO NOT BUY | [DE model.xlsx](examples/DE%20model.xlsx) | [report](examples/DE%20model.checks.md) |
+
 ## Why this one is different
 
 Getting an AI to produce a DCF is easy. Getting one you can trust is the work. This project treats the model
@@ -30,18 +42,26 @@ Statement, Balance Sheet, Changes in Equity, Derived Cash Flow, Reported Cash Fl
 The Cover carries bull / base / bear switches that drive the whole model, the value at two market premiums, and
 the rating. A checker report (`model.checks.md`) comes with it and lists every check passed, warned or failed.
 
-## Try it (3 steps)
+## Try it (4 steps, about 2 minutes)
 
-1. Download [`equity-research.zip`](equity-research.zip) from this repository. Do not unzip it.
-2. Upload it at [claude.ai/customize/skills](https://claude.ai/customize/skills/yours) (**Add** > **Upload skill**) and turn it on.
-3. Start a new chat, pick an **Opus** model, and send: `Build a valuation model for KO.`
+1. **Download** [equity-research.zip](https://github.com/svemired-oss/equity-research/raw/main/equity-research.zip). Do not unzip it.
+2. **Add the skill.** Open [claude.ai/customize/skills](https://claude.ai/customize/skills/yours), select **Add** > **Upload skill**, drop in the zip and turn it on.
+3. **Let Claude go online.** Open [Settings > Capabilities](https://claude.ai/settings/capabilities), turn on **Use the internet while making files**, then select **Manage** beside **Allowed websites** and choose **Any website**. This is how it reads SEC filings and share prices.
+4. **Ask.** Start a new chat, pick an **Opus** model, and send:
 
-KO, ADBE, COST, DAL and CAT work straight away, with no other setup. In about 10 to 15 minutes you get an Excel
-workbook and a checker report.
+```
+Build a valuation model for Home Depot.
+```
 
-**For any other ticker**, do this once: at Settings > Capabilities, turn on **Use the internet while making
-files** and set **Allowed websites** to **Any website**. The skill tells you if this is missing. A narrower list
-of sites and every other detail are in [INSTALL.md](INSTALL.md). A live ticker takes 15 to 35 minutes.
+Use any U.S.-listed company that is not a bank, insurer or REIT. In 15 to 35 minutes you get an Excel workbook
+and a checker report to download. Claude posts a one-line update at each step while it works.
+
+The setting in step 3:
+
+![Settings > Capabilities: Create and edit files, Use the internet while making files, Allowed websites](docs/img/settings.png)
+
+Missed step 3? Nothing breaks. The skill notices, tells you which switch to turn on, and picks up from there.
+Troubleshooting and Claude Code setup are in [INSTALL.md](INSTALL.md); you should not need it.
 
 ## How it works
 
@@ -55,7 +75,7 @@ of sites and every other detail are in [INSTALL.md](INSTALL.md). A live ticker t
 6. **Deliver.** Workbook plus checker report.
 
 The method's decisions are written down as numbered rules in
-[equity-research/references/gd-v4-method.md](equity-research/references/gd-v4-method.md).
+[the method file](plugin/skills/equity-research/references/gd-v4-method.md).
 
 ## Known limitations
 
@@ -73,11 +93,11 @@ The method's decisions are written down as numbered rules in
 ```
 equity-research.zip  the skill, ready to upload to claude.ai
 INSTALL.md           step-by-step install and run instructions
-equity-research/     the skill: SKILL.md, scripts, method, demo packs
+plugin/              the skill packaged as a Claude plugin (skill in plugin/skills/equity-research/)
 TESTING.md           the live test record
 CHANGELOG.md         what each version changed and why
 docs/                write-ups: the valuation gap, the Apple benchmark
-examples/            the checker report from a live run
+examples/            four finished workbooks from live runs, with their checker reports
 ```
 
 ## License
