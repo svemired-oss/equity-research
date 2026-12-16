@@ -1,0 +1,76 @@
+{
+ "what": "McDonald's share facts as the SEC's XBRL API serves them (data.sec.gov companyconcept, CIK 0000063908), read 2026-12-13. The weighted averages are tagged in millions (unit 'shares'); the cover count and the option exercises are in single shares. us-gaap:CommonStockSharesOutstanding, TreasuryStockSharesAcquired and StockRepurchasedDuringPeriodShares have no facts for this filer.",
+ "filing": "10-K for fiscal 2025, accession 0000063908-26-000035, filed 2026-02-24",
+ "last_year": 2025,
+ "facts": {
+  "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding": {
+   "2023": {
+    "val": 732.3
+   },
+   "2024": {
+    "val": 721.9
+   },
+   "2025": {
+    "val": 716.4
+   }
+  },
+  "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic": {
+   "2024": {
+    "val": 718.3
+   },
+   "2025": {
+    "val": 713.4
+   }
+  },
+  "us-gaap:EarningsPerShareDiluted": {
+   "2024": {
+    "val": 11.39
+   },
+   "2025": {
+    "val": 11.95
+   }
+  },
+  "us-gaap:NetIncomeLoss": {
+   "2024": {
+    "val": 8223000000
+   },
+   "2025": {
+    "val": 8563000000
+   }
+  },
+  "us-gaap:PaymentsForRepurchaseOfCommonStock": {
+   "2024": {
+    "val": 2824000000
+   },
+   "2025": {
+    "val": 2056000000
+   }
+  },
+  "us-gaap:StockIssuedDuringPeriodSharesStockOptionsExercised": {
+   "2024": {
+    "val": 1900000
+   },
+   "2025": {
+    "val": 1700000
+   }
+  },
+  "us-gaap:CommonStockSharesIssued": {
+   "2024": {
+    "val": 1660600000
+   },
+   "2025": {
+    "val": 1660600000
+   }
+  }
+ },
+ "cover_shares": {
+  "shares": 710398642,
+  "as_of": "2026-01-31",
+  "accession": "0000063908-26-000035"
+ },
+ "latest_cover_10q": {
+  "shares": 705784744,
+  "as_of": "2026-09-30",
+  "accession": "0000063908-26-000083"
+ }
+}

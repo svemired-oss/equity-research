@@ -26,6 +26,7 @@ Nothing here is an estimate: a value that cannot be found is reported missing, n
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import html
 import http.client
 import json
@@ -74,11 +75,16 @@ def fetch(url, ua=None, tries=5):
             if e.code in (429, 500, 502, 503, 504) and attempt < tries - 1:
                 time.sleep(2 * 2 ** attempt)
                 continue
+            e.failed_url = url                  # v1.21: the message names the host that failed, not always SEC
             raise
-        except (OSError, http.client.HTTPException):          # dropped connections, timeouts, resets
+        except (OSError, http.client.HTTPException) as e:     # dropped connections, timeouts, resets
             if attempt < tries - 1:
                 time.sleep(2 * 2 ** attempt)
                 continue
+            try:
+                e.failed_url = url
+            except AttributeError:
+                pass
             raise
 
 
@@ -222,7 +228,11 @@ def parse_r_page(text):
     the first non-footnote cell under its header. Rows after an axis or member heading carry that member's name.
     """
     body = text.split("Namespace Prefix")[0]
-    trs = re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S)
+    trs_c = re.findall(r"<tr([^>]*)>(.*?)</tr>", body, re.S)
+    trs = [t[1] for t in trs_c]
+    # v1.20: the page marks a member or axis heading with the row class "rh"; the concept suffix alone missed a
+    # heading whose link carried no concept
+    member_row = {t[1] for t in trs_c if re.search(r'class="rh"', t[0])}
     if not trs:
         return None
     first = _spans(trs[0])
@@ -255,7 +265,8 @@ def parse_r_page(text):
             span_cells = [x for x in phys[c["pos"]:c["pos"] + c["span"]] if 'class="fn"' not in x[0]]
             vals.append(parse_number(clean(span_cells[0][1])) if span_cells else None)
         header = all(v is None for v in vals)
-        if header and concept and (concept.endswith("Axis") or concept.endswith("Member")):
+        if header and ((concept and (concept.endswith("Axis") or concept.endswith("Member")))
+                       or (tr in member_row and not concept)):
             member = label
             rows.append({"label": label, "concept": concept, "values": vals, "header": True, "member": None,
                          "axis": True})
@@ -298,6 +309,19 @@ def page_or_none(url, failed):
     except (urllib.error.HTTPError, OSError, http.client.HTTPException) as err:
         failed.append(f"{url}: {err}")
         return None
+
+
+def cover_registrant(text):
+    """v2.4 (look review: covers read STRYKER CORP and MCDONALDS CORP): the "Entity Registrant Name" a 10-K cover
+    page gives, with its punctuation (McDONALD'S CORPORATION, The Coca-Cola Company)."""
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text or "", re.S):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)
+        if len(cells) >= 2 and re.search(r"entity registrant name", clean(cells[0]), re.I):
+            for c in cells[1:]:
+                v = re.sub(r"\s+", " ", html.unescape(clean(c))).strip()
+                if v:
+                    return v
+    return None
 
 
 def cover_page_shares(page):
@@ -347,9 +371,16 @@ def filing_reports(cik, accession, want_details):
         if not name.endswith(".htm"):
             continue
         if want_details and "cover" not in out and re.match(r"cover", html.unescape(tag["ShortName"]), re.I):
-            cov = cover_page_shares(page_or_none(archive(cik, accession, name), []))
+            try:
+                raw = fetch_text(archive(cik, accession, name))
+            except (urllib.error.HTTPError, OSError, http.client.HTTPException):
+                raw = ""
+            cov = cover_page_shares(parse_r_page(raw) if raw else None)
             if cov:
                 out["cover"] = dict(cov, url=archive(cik, accession, name))
+            reg = cover_registrant(raw)
+            if reg:                         # v2.4: the company's name as the 10-K cover writes it
+                out["registrant_name"] = reg
             continue
         kind = statement_kind(html.unescape(tag["ShortName"]), tag["MenuCategory"])
         if kind and kind not in out["statements"]:
@@ -497,6 +528,70 @@ def fred_series(series, start):
     return url, out
 
 
+TREASURY_FEED = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+                 "?data=daily_treasury_yield_curve&field_tdr_date_value_month={ym}")
+NET_ERRORS = (urllib.error.URLError, OSError, http.client.HTTPException, ValueError)
+
+
+def parse_treasury_feed(text):
+    """{date: 10-year par yield in percent} from the Treasury's daily yield curve feed (checked on the December
+    2026 feed: each entry carries `d:NEW_DATE` and `d:BC_10YEAR`, and the figures equal FRED's DGS10 day for day)."""
+    out = {}
+    for ent in re.findall(r"<entry>.*?</entry>", text, re.S):
+        d = re.search(r"<d:NEW_DATE[^>]*>(\d{4}-\d{2}-\d{2})", ent)
+        v = re.search(r"<d:BC_10YEAR[^>]*>\s*([0-9.]+)\s*<", ent)
+        if d and v:
+            out[d.group(1)] = float(v.group(1))
+    return dict(sorted(out.items()))
+
+
+def yield_unit(today):
+    """The 10-year Treasury yield: FRED's DGS10, else the Treasury's own daily yield curve feed.
+
+    v1.21 (review, Dec 13 2026): when FRED failed after SEC had answered, the error left the pull and was reported
+    as "cannot reach SEC EDGAR, upload the 10-Ks", although every filing was already saved. A yield failure now
+    stays here: the unit names each source it tried, falls back to the Treasury's feed (the series FRED republishes
+    as DGS10, the same figures day for day), and if both fail returns an error the pull reports as one missing
+    input. The filings are never fetched again for it."""
+    tried, start = [], (today - dt.timedelta(days=40)).isoformat()
+    try:
+        url, vals = fred_series("DGS10", start)
+        if vals:
+            return {"url": url, "values": vals, "source": "FRED", "series": "DGS10", "tried": tried}
+        tried.append("FRED DGS10 (fred.stlouisfed.org): no values returned")
+    except NET_ERRORS as err:
+        tried.append(f"FRED DGS10 (fred.stlouisfed.org): {err}")
+    for month in (today, today.replace(day=1) - dt.timedelta(days=1)):
+        url = TREASURY_FEED.format(ym=f"{month:%Y%m}")
+        try:
+            vals = {d: v for d, v in parse_treasury_feed(fetch_text(url, ua=WEB_UA)).items() if d >= start}
+        except NET_ERRORS as err:
+            tried.append(f"U.S. Treasury yield curve feed (home.treasury.gov): {err}")
+            break
+        if vals:
+            return {"url": url, "values": vals, "source": "U.S. Treasury",
+                    "series": "Daily Treasury par yield curve, 10 Yr", "tried": tried}
+        tried.append(f"U.S. Treasury yield curve feed {month:%Y-%m}: no 10-year figure")
+    return {"error": "10-year Treasury yield unavailable (" + "; ".join(tried) + ")", "tried": tried}
+
+
+def index_unit(start):
+    """Daily S&P 500 closes for the betas: FRED's SP500, else Yahoo Finance's ^GSPC (the same index). A failure is
+    returned, never raised, for the reason given in yield_unit."""
+    tried = []
+    for name, fn in (("FRED SP500 (fred.stlouisfed.org)", lambda: fred_series("SP500", start)),
+                     ("Yahoo Finance ^GSPC (query1.finance.yahoo.com)", lambda: yahoo_closes("%5EGSPC", start))):
+        try:
+            url, vals = fn()
+        except NET_ERRORS as err:
+            tried.append(f"{name}: {err}")
+            continue
+        if vals:
+            return {"url": url, "values": vals, "source": name.split(" (")[0], "tried": tried}
+        tried.append(f"{name}: no values returned")
+    return {"error": "S&P 500 index unavailable (" + "; ".join(tried) + ")", "tried": tried}
+
+
 def month_ends(daily):
     by_month = {}
     for d, v in daily.items():
@@ -533,27 +628,116 @@ PRETAX = ["us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordin
           "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic"]
 
 
+NONCURRENT_FACE = ["us-gaap:LongTermDebtAndCapitalLeaseObligations", "us-gaap:SeniorLongTermNotes",
+                   "us-gaap:LongTermNotesPayable", "us-gaap:ConvertibleLongTermNotesPayable",
+                   "us-gaap:ConvertibleDebtNoncurrent", "us-gaap:SecuredLongTermDebt", "us-gaap:UnsecuredLongTermDebt",
+                   "us-gaap:OtherLongTermDebtNoncurrent", "us-gaap:LongTermLoansPayable"]
+DEBT_TOTALS = ["us-gaap:DebtLongtermAndShorttermCombinedAmount", "us-gaap:DebtInstrumentCarryingAmount",
+               "us-gaap:DebtAndCapitalLeaseObligations", "us-gaap:DebtInstrumentFaceAmount"]
+
+
+def tagged_debt(f, balance=("10-K", "10-Q")):
+    """Total debt at the newest balance date from the company's tagged facts: (millions or None, parts, date, notes).
+
+    v1.21 (outside review of v1.18). The first tag found used to be the answer. Adobe puts us-gaap:LongTermDebt on
+    its long-term debt line and us-gaap:DebtCurrent on the current one, so its debt came out as 4,766 of 6,363
+    million. The taxonomy defines LongTermDebt as the total with current maturities, but filers use it both ways,
+    so the tags at the same date are set against each other before any figure is used:
+      - a noncurrent tag with a current tag is the total, with no reading needed;
+      - LongTermDebt beside a current tag includes it only when another tag at that date shows so (a separate
+        noncurrent line that adds up to it, or a total it matches); otherwise it is the long-term line and the
+        current debt is added;
+      - DebtCurrent already holds short-term borrowings, and ShortTermBorrowings already holds commercial paper:
+        each is counted once."""
+    def at(c, end=None):
+        v = latest_fact(f, [c], balance)
+        return v if v and (end is None or v["end"] == end) else None
+    anchors = [at(c) for c in ("us-gaap:LongTermDebt", "us-gaap:LongTermDebtNoncurrent",
+                               "us-gaap:LongTermDebtAndCapitalLeaseObligations", "us-gaap:DebtInstrumentCarryingAmount")]
+    anchors = [v for v in anchors if v]
+    if not anchors:
+        return None, [], "", []
+    E = max(v["end"] for v in anchors)
+    g = lambda name: at("us-gaap:" + name, E)                                     # noqa: E731
+    mm = lambda v: v["val"] / 1e6                                                  # noqa: E731
+    part = lambda v, why="": (f"{v['concept']} {mm(v):,.0f} ({v['end']}, {v['form']})"   # noqa: E731
+                              + (f": {why}" if why else ""))
+    near = lambda a, b: abs(a - b) <= max(1.0, 0.01 * max(abs(a), abs(b)))         # noqa: E731
+    lt, nc, cur_lt, dc = g("LongTermDebt"), g("LongTermDebtNoncurrent"), g("LongTermDebtCurrent"), g("DebtCurrent")
+    lcl, lclc = g("LongTermDebtAndCapitalLeaseObligations"), g("LongTermDebtAndCapitalLeaseObligationsCurrent")
+    dica, stb, cp = g("DebtInstrumentCarryingAmount"), g("ShortTermBorrowings"), g("CommercialPaper")
+    notes, parts, debt, short_done, only_noncurrent = [], [], None, False, False
+    cur = dc if dc and dc["val"] else (cur_lt if cur_lt and cur_lt["val"] else None)
+    if nc and (dc or cur_lt):
+        c = dc or cur_lt
+        debt, parts = mm(nc) + mm(c), [part(nc), part(c)]
+        short_done = c is dc
+    elif lt:
+        includes = None
+        if cur:
+            for c in NONCURRENT_FACE:                    # a separate long-term line that, with the current debt, is it
+                x = at(c, E)
+                if x and x["val"] and near(mm(x) + mm(cur_lt or cur), mm(lt)):
+                    includes = f"{x['concept'].split(':')[1]} {mm(x):,.0f} plus the current part is the same figure"
+                    break
+            if includes is None:
+                for c in DEBT_TOTALS:
+                    x = at(c, E)
+                    if not x or not x["val"]:
+                        continue
+                    d_in, d_out = abs(mm(lt) - mm(x)), abs(mm(lt) + mm(cur) - mm(x))
+                    if min(d_in, d_out) <= 0.10 * mm(x) and d_in != d_out:
+                        includes = (f"it matches {x['concept'].split(':')[1]} {mm(x):,.0f}" if d_in < d_out else False)
+                        if includes is False:
+                            notes_txt = f"with it the total is near {x['concept'].split(':')[1]} {mm(x):,.0f}"
+                        break
+        if cur and includes:
+            debt, parts = mm(lt), [part(lt, f"includes the current debt of {mm(cur):,.0f} ({includes})")]
+            if dc and cur_lt and dc["val"] > cur_lt["val"]:      # the rest of current debt is short-term borrowing
+                debt += mm(dc) - mm(cur_lt)
+                parts.append(f"us-gaap:DebtCurrent less LongTermDebtCurrent {mm(dc) - mm(cur_lt):,.0f}")
+                short_done = True
+        elif cur:
+            debt = mm(lt) + mm(cur)
+            parts = [part(lt), part(cur, "added: no separate noncurrent tag at this date, so LongTermDebt is the "
+                                         "long-term line" + (f"; {notes_txt}" if includes is False else ""))]
+            short_done = cur is dc
+        else:
+            debt, parts = mm(lt), [part(lt)]
+    elif lcl and lclc:
+        debt, parts = mm(lcl) + mm(lclc), [part(lcl), part(lclc)]
+    elif dica:
+        debt, parts = mm(dica), [part(dica)]
+    elif lcl or nc:
+        x = nc or lcl
+        debt, parts = mm(x), [part(x)]
+        only_noncurrent = True
+    if debt is not None and not short_done:
+        if stb and stb["val"]:
+            debt += mm(stb)
+            parts.append(f"us-gaap:ShortTermBorrowings {mm(stb):,.0f}")
+            if cp and cp["val"] and cp["val"] > stb["val"] * 1.02:
+                debt += mm(cp)                         # more paper than "short-term borrowings": two separate items
+                parts.append(f"us-gaap:CommercialPaper {mm(cp):,.0f}")
+            elif cp and cp["val"]:
+                parts.append(f"us-gaap:CommercialPaper {mm(cp):,.0f} is inside ShortTermBorrowings: counted once")
+        elif cp and cp["val"]:
+            debt += mm(cp)
+            parts.append(f"us-gaap:CommercialPaper {mm(cp):,.0f}")
+    if only_noncurrent and len(parts) == 1:
+        # said only when nothing current was found at all: Johnson & Johnson and Caterpillar carry their current
+        # debt in ShortTermBorrowings, which is added above
+        notes.append("current portion of debt not tagged; debt is the noncurrent part only")
+    return debt, parts, E, notes
+
+
 def capital_structure(ticker, cik, price, price_date):
     """Debt, market value of equity and tax rate from the latest 10-K, each with its XBRL concept."""
     url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json"
     f = fetch_json(url)
     out = {"ticker": ticker, "source": url, "missing": []}
-    debt, parts, best_end = None, [], ""
-    balance = ("10-K", "10-Q")
-    for combo in DEBT_SETS:          # companies switch debt concepts over time: take the most recent balance
-        vals = [latest_fact(f, [c], balance) for c in combo]
-        if not all(vals) or len({v["end"] for v in vals}) != 1 or vals[0]["end"] <= best_end:
-            continue
-        best_end = vals[0]["end"]
-        debt = sum(v["val"] for v in vals) / 1e6
-        parts = [f"{v['concept']} {v['val'] / 1e6:,.0f} ({v['end']}, {v['form']})" for v in vals]
-        for c in SHORT_DEBT:
-            v = latest_fact(f, [c], balance)
-            if v and v["end"] == best_end and v["val"]:
-                debt += v["val"] / 1e6
-                parts.append(f"{c} {v['val'] / 1e6:,.0f}")
-    if len(parts) == 1 and "LongTermDebtNoncurrent" in parts[0]:
-        out["missing"].append("current portion of debt not tagged; debt is the noncurrent part only")
+    debt, parts, best_end, debt_notes = tagged_debt(f)
+    out["missing"] += debt_notes
     if debt is not None and best_end < (dt.date.today() - dt.timedelta(days=200)).isoformat():
         out["missing"].append(f"total debt: latest tagged balance is from {best_end}; read the latest debt note")
     if debt is None:
@@ -570,12 +754,30 @@ def capital_structure(ticker, cik, price, price_date):
     out["price"], out["price_date"] = price, price_date
     if debt is not None and out.get("market_cap_musd"):
         out["debt_to_equity"] = round(debt / out["market_cap_musd"], 4)
-    tax, pre = latest_fact(f, ["us-gaap:IncomeTaxExpenseBenefit"]), latest_fact(f, PRETAX)
-    if tax and pre and pre["val"] and tax["end"] == pre["end"]:
-        out["tax_rate"] = round(tax["val"] / pre["val"], 4)
+    # v1.19 (MCD live: 70.9%): the list ended in DOMESTIC pretax income, so a company whose total is tagged another
+    # way had its whole tax charge divided by its U.S. income. Each total concept is tried for the same year as the
+    # tax charge; domestic counts only with foreign added; a rate outside 0-50% is reported missing, not used.
+    tax = latest_fact(f, ["us-gaap:IncomeTaxExpenseBenefit"])
+    pre = None
+    if tax:
+        for c in PRETAX[:-1] + ["us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxes"]:
+            cand = latest_fact(f, [c])
+            if cand and cand["val"] and cand["end"] == tax["end"]:
+                pre = cand
+                break
+        if pre is None:
+            dom = latest_fact(f, [PRETAX[-1]])
+            fgn = latest_fact(f, ["us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesForeign"])
+            if dom and fgn and dom["end"] == fgn["end"] == tax["end"] and dom["val"] + fgn["val"]:
+                pre = dict(dom, val=dom["val"] + fgn["val"],
+                           concept="us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxes (Domestic + Foreign)")
+    rate = tax["val"] / pre["val"] if tax and pre else None
+    if rate is not None and 0 <= rate <= 0.5:
+        out["tax_rate"] = round(rate, 4)
         out["tax_source"] = f"IncomeTaxExpenseBenefit / {pre['concept'].split(':')[1]} FY ending {pre['end']}"
     else:
-        out["missing"].append("tax rate")
+        out["missing"].append("tax rate" + (f" (the tagged figures give {rate:.1%}, not usable)" if rate is not None
+                                            else ""))
     return out
 
 
@@ -608,11 +810,17 @@ class Work:
         os.makedirs(self.dir, exist_ok=True)
         self.t0, self.budget = time.monotonic(), budget
 
-    def __call__(self, key, fn):
+    def __call__(self, key, fn, deps=None):
+        # v1.21 (review, Dec 13 2026): a unit is reused only for the inputs it was fetched with. The names used to
+        # be `company`, `facts`, `prices_T`, `capital_T`, so a rerun on the same day with another --cik or another
+        # price snapshot kept the first filer and the first price, and the debt-to-equity ratio built on them.
+        # `deps` (the filer, the history window, the snapshot's digest, the price) is part of the file name.
+        if deps is not None:
+            key = f"{key}_{hashlib.sha256(json.dumps(deps, sort_keys=True, default=str).encode()).hexdigest()[:12]}"
         path = os.path.join(self.dir, re.sub(r"[^A-Za-z0-9._-]", "_", key) + ".json")
         # filings and releases are fixed by their accession number; everything else (prices, facts, rates) is reused
         # only on the day it was fetched, so a new run never picks up an older day's data
-        fixed = key.startswith(("filing_", "release_"))
+        fixed = key.startswith(("filing_", "release_", "risk_"))
         if os.path.exists(path) and (fixed or dt.date.fromtimestamp(os.path.getmtime(path)) == dt.date.today()):
             with open(path, encoding="utf-8") as fh:
                 return json.load(fh)
@@ -625,6 +833,13 @@ class Work:
             json.dump(val, fh, default=str)
         os.replace(path + ".tmp", path)
         return val
+
+
+def snapshot_digest(snapshot):
+    """The price snapshot's identity for cache names: None for live prices, else a digest of its whole content."""
+    if snapshot is None:
+        return None
+    return hashlib.sha256(json.dumps(snapshot, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
 def use_demo(t, outdir):
@@ -686,11 +901,21 @@ def company_unit(t, cik=None):
                 # above found nothing and both runs pulled twice. EDGAR's company search lists every filer by name.
                 try:
                     word = re.sub(r"[^A-Za-z0-9 ]", " ", title).split()[0]
-                    atom = fetch_text("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company="
-                                      + urllib.parse.quote(word) + "&type=10-K&dateb=&owner=include&count=40"
-                                      "&output=atom")
+                    # v1.20 (XOM live, third round): the ticker list names "ExxonMobil Holdings Corp" and the filer
+                    # with the annual reports is "EXXON MOBIL CORP". EDGAR matches names from their first letters,
+                    # so a search for "ExxonMobil" never reached it and both runs pulled twice. A name written as
+                    # one word is also searched by its first part ("Exxon").
+                    parts = re.findall(r"[A-Z][a-z]+|[A-Z]+(?![a-z])|[a-z]+|\d+", word)
+                    words = [w for w in dict.fromkeys([word] + ([parts[0]] if len(parts) > 1 else []))
+                             if len(w) >= 3]
+                    ciks = []
+                    for w in words:
+                        atom = fetch_text("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&company="
+                                          + urllib.parse.quote(w) + "&type=10-K&dateb=&owner=include&count=40"
+                                          "&output=atom")
+                        ciks += re.findall(r"<cik>0*(\d+)</cik>", atom, re.I)
                     best = None
-                    for c2 in dict.fromkeys(re.findall(r"<cik>0*(\d+)</cik>", atom)):
+                    for c2 in dict.fromkeys(ciks):
                         if c2 in seen or len(seen) > 12:
                             continue
                         seen.add(c2)
@@ -753,6 +978,18 @@ def facts_unit(cik, tenks, years):
     cover_shares = ({"shares": sum(e["val"] for e in cover), "as_of": cover[0]["end"], "accession": latest}
                     if cover else None)
     return {"fy_by_end": fy_by_end, "entity": entity, "facts": facts, "cover_shares": cover_shares}
+
+
+def risk_unit(cik, k):
+    """v2.1: the risk sections of one 10-K (Item 1A risk factors, Item 7A market risk, Item 3 legal proceedings),
+    read from its main document. One fetch; the text is kept in the cache and written as risk_10-K_FY<year>.md."""
+    import risk_text
+    url = archive(cik, k["accessionNumber"], k["primaryDocument"])
+    try:
+        sec = risk_text.sections(fetch_text(url))
+    except urllib.error.HTTPError as err:
+        return {"error": f"HTTP {err.code}", "url": url}
+    return {"url": url, "sections": sec}
 
 
 def release_unit(cik, f):
@@ -824,7 +1061,8 @@ def main(argv=None):
         if down and use_demo(t, a.outdir):
             print(f"DEMO PACK USED, NOT LIVE DATA: SEC ({', '.join(down)}) cannot be reached from this machine, so "
                   f"{t} runs on the pack shipped with the skill (old prices and filings). Say so in the summary, "
-                  f"and ask the user to allow www.sec.gov and data.sec.gov for a live run.")
+                  f"and ask the user to open claude.ai Settings > Capabilities, select Manage beside \"Allowed "
+                  f"websites\" and choose \"Any website\" (or add www.sec.gov and data.sec.gov) for a live run.")
             print("DONE")
             return 0
     SEC_UA = a.user_agent.strip() or SEC_UA
@@ -840,8 +1078,10 @@ def main(argv=None):
     if blocked:
         sec_down = [h for h in blocked if "sec.gov" in h]
         print(f"{t}: this machine cannot reach: {', '.join(blocked)}.")
-        print("FIX (the user, once): allow these domains in claude.ai Settings > Capabilities > code execution "
-              "network access: " + ", ".join(PROBES) + ". Then run the same command again.")
+        # v1.19: the words on the settings screen (checked Dec 9 2026)
+        print("FIX (the user, once): in claude.ai open Settings > Capabilities. Turn on \"Use the internet while "
+              "making files\", select Manage beside \"Allowed websites\" and choose \"Any website\" (or add these "
+              "sites: " + ", ".join(PROBES) + "). Then run the same command again.")
         if sec_down:
             print("Until then: path C. The user uploads the 10-K .htm files and scripts/ingest_10k.py reads them.")
             print("NETWORK ERROR")
@@ -856,7 +1096,15 @@ def main(argv=None):
     try:
         return assemble(a, t, years, work, snapshot)
     except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException) as err:
-        host = getattr(err, "url", "") or ""
+        host = getattr(err, "failed_url", "") or getattr(err, "url", "") or ""
+        name = urllib.parse.urlparse(host).netloc or host
+        if name and "sec.gov" not in name:
+            # v1.21: a source other than SEC failed; the filings are not the problem and are not asked for again
+            print(f"{t}: {name} did not answer ({err}). SEC answered: the filings fetched so far are saved and are "
+                  f"not fetched again.\nRun the same command again to finish the pull. Do not upload 10-Ks for "
+                  f"this; path C is only for a machine that cannot reach SEC.")
+            print("NOT DONE: run the same command again to continue")
+            return 3
         print(f"{t}: CANNOT REACH SEC EDGAR from this machine ({err} {host}).\n"
               "Finished fetches are saved; nothing was filled in. Either run the same command again later, or use\n"
               "path C: the user uploads the 10-K .htm files and scripts/ingest_10k.py reads them.")
@@ -879,6 +1127,7 @@ def prefetch(a, t, cik, pick, filings, latest_k, work, snapshot, today):
     for i, k in enumerate(pick):
         jobs.append((f"filing_{k['accessionNumber']}",
                      lambda k=k, i=i: filing_reports(cik, k["accessionNumber"], want_details=(i <= 1))))
+    jobs.append((f"risk_{pick[0]['accessionNumber']}", lambda: risk_unit(cik, pick[0])))     # v2.1
     tenqs = sorted([f for f in filings if f["form"] == "10-Q" and f["reportDate"] > latest_k["reportDate"]],
                    key=lambda f: f["reportDate"], reverse=True)
     if tenqs:
@@ -887,22 +1136,25 @@ def prefetch(a, t, cik, pick, filings, latest_k, work, snapshot, today):
                      lambda q=q: filing_reports(cik, q["accessionNumber"], want_details=True)))
     for f in [f for f in filings if f["form"] == "8-K" and "2.02" in (f.get("items") or "")][:4]:
         jobs.append((f"release_{f['accessionNumber']}", lambda f=f: release_unit(cik, f)))
-    jobs.append(("fred_SP500", lambda: fred_series("SP500", start)))
-    jobs.append(("fred_DGS10", lambda: fred_series("DGS10", (today - dt.timedelta(days=40)).isoformat())))
+    jobs.append(("index_SP500", lambda: index_unit(start), [start]))
+    jobs.append(("yield_10y", lambda: yield_unit(today), [today.isoformat()]))
     peers = [p.strip().upper() for p in a.peers.split(",") if p.strip()]
 
+    snap = snapshot_digest(snapshot)
+
     def chain(tk):
-        px = work(f"prices_{tk}", lambda: prices_unit(tk, start, snapshot))
+        px = work(f"prices_{tk}", lambda: prices_unit(tk, start, snapshot), deps=[tk, start, snap])
         if "error" not in px:
             last = max(px["closes"])
-            work(f"capital_{tk}", lambda: capital_unit(tk, cik if tk == t else None, px["closes"][last], last))
+            work(f"capital_{tk}", lambda: capital_unit(tk, cik if tk == t else None, px["closes"][last], last),
+                 deps=[tk, cik if tk == t else None, px["closes"][last], last])
     for tk in [t] + peers:
         jobs.append((None, lambda tk=tk: chain(tk)))
 
     def run(job):
-        key, fn = job
+        key, fn, deps = (tuple(job) + (None,))[:3]
         try:
-            work(key, fn) if key else fn()
+            work(key, fn, deps=deps) if key else fn()
         except Exception:                 # noqa: BLE001  (the sequential pass reports it)
             pass
     with ThreadPoolExecutor(max_workers=8) as ex:
@@ -912,7 +1164,8 @@ def prefetch(a, t, cik, pick, filings, latest_k, work, snapshot, today):
 def assemble(a, t, years, work, snapshot):
     missing = []
     today = dt.date.today()
-    co = work("company", lambda: company_unit(t, getattr(a, "cik", "") or None))
+    co = work("company", lambda: company_unit(t, getattr(a, "cik", "") or None),
+              deps=[t, str(getattr(a, "cik", "") or "").lstrip("0") or None])
     cik, title, sub, filings = co["cik"], co["title"], co["sub"], co["filings"]
     tenks = sorted([f for f in filings if f["form"] == "10-K"], key=lambda f: f["reportDate"], reverse=True)
     if not tenks:
@@ -920,7 +1173,7 @@ def assemble(a, t, years, work, snapshot):
     latest_k = tenks[0]
     latest_cover = None
     print(f"{t}: CIK {cik}, {sub['name']}; latest 10-K for {latest_k['reportDate']} filed {latest_k['filingDate']}")
-    fx = work("facts", lambda: facts_unit(cik, tenks, years))
+    fx = work("facts", lambda: facts_unit(cik, tenks, years), deps=[str(cik), years, tenks[0]["accessionNumber"]])
     fy_by_end, entity, facts, cover_shares = fx["fy_by_end"], fx["entity"], fx["facts"], fx["cover_shares"]
     hist_years = sorted(fy_by_end.values())[-years:]
 
@@ -928,10 +1181,13 @@ def assemble(a, t, years, work, snapshot):
     pick = [tenks[i] for i in (0, 2, 4) if i < len(tenks)]
     prefetch(a, t, cik, pick, filings, latest_k, work, snapshot, today)
     statements, notes = {}, []
+    risk_file, registrant = None, None
     for i, k in enumerate(pick):
         fy = fy_by_end.get(k["reportDate"], k["reportDate"][:4])
         rep = work(f"filing_{k['accessionNumber']}",
                    lambda k=k, i=i: filing_reports(cik, k["accessionNumber"], want_details=(i <= 1)))
+        if i == 0 and rep.get("registrant_name"):
+            registrant = rep["registrant_name"]
         if i == 0 and rep.get("cover"):
             latest_cover = dict(rep["cover"])
             ok_sh = sane_shares(latest_cover, (cover_shares or {}).get("shares"))
@@ -960,6 +1216,28 @@ def assemble(a, t, years, work, snapshot):
                 for page in list(rep["statements"].values()) + rep["details"]:
                     fh.write(page_markdown(page) + "\n")
             notes.append(f"notes_10-K_FY{fy}.md")
+        if i == 0:
+            # v2.1: the latest 10-K's risk factors, market risk and legal proceedings, for the risk sheets
+            import risk_text
+            try:
+                rk = work(f"risk_{k['accessionNumber']}", lambda k=k: risk_unit(cik, k))
+            except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException) as err:
+                rk = {"error": str(err), "url": archive(cik, k["accessionNumber"], k["primaryDocument"])}
+            if "error" in rk:
+                missing.append(f"10-K FY{fy}: the risk sections could not be read ({rk['error']}); read Item 1A, "
+                               f"Item 7A and Item 3 at {rk.get('url')}")
+            else:
+                name = f"risk_10-K_FY{fy}.md"
+                text, rf = risk_text.markdown(rk["sections"], sub["name"], fy, rk["url"])
+                with open(os.path.join(a.outdir, name), "w", encoding="utf-8") as fh:
+                    fh.write(text)
+                risk_file = dict(rf, file=name, url=rk["url"], notes=rk["sections"].get("notes") or [])
+                print(f"  10-K FY{fy}: risk sections {', '.join(rf['items']) or 'none found'}; {rf['captions']} risk "
+                      f"factors by caption -> {name} (the captions and Items 7A and 3 are its first "
+                      f"{rf['top_lines']} lines)")
+                if "1A" not in rf["items"]:
+                    missing.append(f"10-K FY{fy}: Item 1A (risk factors) was not found in the main document; read "
+                                   f"it at {rk['url']}")
 
     tenqs = sorted([f for f in filings if f["form"] == "10-Q" and f["reportDate"] > latest_k["reportDate"]],
                    key=lambda f: f["reportDate"], reverse=True)
@@ -1002,12 +1280,21 @@ def assemble(a, t, years, work, snapshot):
 
     # market data
     start = (today.replace(day=1) - dt.timedelta(days=int(365.25 * 5) + 62)).isoformat()
-    sp_url, sp = work("fred_SP500", lambda: fred_series("SP500", start))
-    rf_url, rf = work("fred_DGS10", lambda: fred_series("DGS10", (today - dt.timedelta(days=40)).isoformat()))
+    ix = work("index_SP500", lambda: index_unit(start), deps=[start])
+    ry = work("yield_10y", lambda: yield_unit(today), deps=[today.isoformat()])
+    sp_url, sp = ix.get("url"), ix.get("values") or {}
+    rf_url, rf = ry.get("url"), ry.get("values") or {}
+    if "error" in ix:
+        missing.append(ix["error"])
+        print(f"  {ix['error']}. Betas cannot be computed without the index; the filings and prices are saved.")
+    elif ix.get("tried"):
+        print(f"  S&P 500 closes from {ix['source']} after {'; '.join(ix['tried'])}")
     rf_date = max(rf) if rf else None
-    market = {"risk_free": {"series": "DGS10", "date": rf_date, "value": rf[rf_date] / 100 if rf_date else None,
-                            "url": rf_url},
-              "sp500": {"series": "SP500", "url": sp_url, "first": min(sp) if sp else None,
+    market = {"risk_free": {"series": ry.get("series", "DGS10"), "date": rf_date,
+                            "value": rf[rf_date] / 100 if rf_date else None, "url": rf_url,
+                            "source": ry.get("source"), "tried": ry.get("tried") or []},
+              "sp500": {"series": "SP500", "url": sp_url, "source": ix.get("source"),
+                        "first": min(sp) if sp else None,
                         "last": max(sp) if sp else None,
                         "monthly_closes": {k: v for k, v in sorted(month_ends(sp).values())} if sp else {}},
               "companies": {}}
@@ -1020,10 +1307,11 @@ def assemble(a, t, years, work, snapshot):
         market["erp_today"] = None
         print(f"Damodaran's page did not answer ({type(err).__name__}); look the premium up yourself")
     if not rf_date:
-        missing.append("10-year Treasury yield (FRED DGS10)")
+        missing.append(ry.get("error") or "10-year Treasury yield (FRED DGS10)")
     peers = [p.strip().upper() for p in a.peers.split(",") if p.strip()]
     for tk in [t] + peers:
-        px = work(f"prices_{tk}", lambda tk=tk: prices_unit(tk, start, snapshot))
+        px = work(f"prices_{tk}", lambda tk=tk: prices_unit(tk, start, snapshot),
+                  deps=[tk, start, snapshot_digest(snapshot)])
         if "error" in px:
             missing.append(f"{tk}: {px['error']}")
             continue
@@ -1033,7 +1321,8 @@ def assemble(a, t, years, work, snapshot):
                "last_date": last,
                "beta_60m": beta(closes, sp) if sp else None,
                "monthly_closes": {k: v for k, v in sorted(month_ends(closes).values())}}
-        cs = work(f"capital_{tk}", lambda tk=tk: capital_unit(tk, cik if tk == t else None, closes[last], last))
+        cs = work(f"capital_{tk}", lambda tk=tk: capital_unit(tk, cik if tk == t else None, closes[last], last),
+                  deps=[tk, cik if tk == t else None, closes[last], last])
         if "error" in cs:
             missing.append(f"{tk}: {cs['error']}")
         else:
@@ -1058,7 +1347,8 @@ def assemble(a, t, years, work, snapshot):
         print(f"  {tk}: close {closes[last]:.2f} on {last} from {rec['price_source']}{fell}; 60-month beta "
               f"{b['beta'] if b else 'n/a'}")
 
-    pull = {"ticker": t, "cik": cik, "name": sub["name"], "sec_title": title, "entity": entity,
+    pull = {"ticker": t, "cik": cik, "name": sub["name"], "registrant_name": registrant, "sec_title": title,
+            "entity": entity,
             "sic": sub.get("sic"), "sic_description": sub.get("sicDescription"), "exchanges": sub.get("exchanges"),
             "fiscal_year_end": f"{sub['fiscalYearEnd'][:2]}-{sub['fiscalYearEnd'][2:]}" if sub.get("fiscalYearEnd")
             else None, "pulled": dt.datetime.now().isoformat(timespec="minutes"), "history_years": hist_years,
@@ -1070,7 +1360,7 @@ def assemble(a, t, years, work, snapshot):
                         "url": archive(cik, k["accessionNumber"], k["primaryDocument"])} for k in tenks[:years + 1]],
             "statement_filings": {k: {x: v[x] for x in ("accession", "period_end", "filed", "url")}
                                   for k, v in statements.items()},
-            "releases": releases, "notes_files": notes,
+            "releases": releases, "notes_files": notes, "risk_file": risk_file,
             "facts_url": f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json",
             "cover_shares": cover_shares}
     missing += [f"{tk}: {m}" for tk, rec in market["companies"].items()
@@ -1082,18 +1372,24 @@ def assemble(a, t, years, work, snapshot):
             json.dump(obj, fh, indent=1, default=str)
     write_report(a.outdir, t, sub, cik, pull, hist_years, statements, releases, market, rf_date, missing)
     print(f"wrote {a.outdir}/pull_report.md; {len(missing)} item(s) missing")
-    if rf_date:
+    if rf_date and ry.get("source") == "FRED":
         print(f"FRED answered: 10-year Treasury {market['risk_free']['value']:.2%} on {rf_date}. Use it; do not look "
               f"the yield up again.")
+    elif rf_date:
+        print(f"FRED did not answer ({'; '.join(ry.get('tried') or [])}). The 10-year Treasury yield "
+              f"{market['risk_free']['value']:.2%} on {rf_date} comes from the U.S. Treasury's own daily yield curve "
+              f"feed, the series FRED republishes as DGS10. Use it; do not look the yield up again.")
     else:
-        print("FRED did not answer: cite the 10-year Treasury yield and its date from treasury.gov or a market data "
-              "page (one lookup).")
+        print(f"YIELD MISSING: {ry.get('error')}. Only the yield is missing: the SEC filings, facts and prices are "
+              f"saved and complete, so do not pull again and do not ask for 10-K uploads. Cite the 10-year Treasury "
+              f"yield and its date from treasury.gov or a market data page (one lookup) and write it under set: "
+              f"cost_of_equity.risk_free_rate and cost_of_equity.risk_free_source.")
     et = market.get("erp_today")
     if et:
         print(f"PREMIUM: Damodaran's implied premium {et['value']:.2%} as of {et['asof']} is in the draft "
               f"(erp_today, with its quote). Use it; do not look it up again.")
     elif a.source != "demo":
-        print("PREMIUM: Damodaran's page could not be read from here (allow pages.stern.nyu.edu, or look the figure "
+        print("PREMIUM: Damodaran's page could not be read from here (Settings > Capabilities > Allowed websites: \"Any website\", or add pages.stern.nyu.edu; or look the figure "
               "up with any web tool: the first of the five, 'Trailing 12 month, with adjusted payout').")
     print("DONE")
     return 0
@@ -1106,9 +1402,19 @@ def write_report(outdir, t, sub, cik, pull, hist_years, statements, releases, ma
     report += [f"- {k}: filed {v['filed']}, {', '.join(sorted(v['statements']))} — {v['url']}"
                for k, v in statements.items()]
     report += [f"- Earnings release filed {r['filed']} — {r['url']}" for r in releases]
+    rf = pull.get("risk_file")
+    if rf:                                   # v2.1
+        report += ["", "## Risk sections (for the risk sheets, SKILL.md step 5)", "",
+                   f"- `{rf['file']}`: 10-K items {', '.join(rf['items'])}; {rf['captions']} risk factors listed by "
+                   f"caption. Read its first {rf['top_lines']} lines (the captions, Item 7A and Item 3); the full "
+                   f"text of Item 1A follows, numbered the same way."]
+        report += [f"- Note: {n}" for n in rf.get("notes") or []]
     report += ["", "## Market data", "",
-               f"- 10-year Treasury (FRED DGS10): {market['risk_free']['value']:.2%} on {rf_date}" if rf_date
-               else "- 10-year Treasury: MISSING"]
+               f"- 10-year Treasury ({market['risk_free'].get('source') or 'FRED'} "
+               f"{market['risk_free'].get('series') or 'DGS10'}): {market['risk_free']['value']:.2%} on {rf_date}"
+               + (f" (tried first: {'; '.join(market['risk_free']['tried'])})" if market["risk_free"].get("tried")
+                  else "") if rf_date
+               else "- 10-year Treasury: MISSING (" + "; ".join(market["risk_free"].get("tried") or []) + ")"]
     if market.get("price_snapshot"):
         ps = market["price_snapshot"]
         report.append(f"- Prices: snapshot as of {ps.get('as_of')} — {ps.get('source')}")

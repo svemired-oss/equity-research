@@ -201,15 +201,17 @@ cost_of_equity:
   historical_beta: {value: 1.0, source: S1}
   erp: 0.065
   erp_source: S1
-  weights: auto        # rule 0.2 applied in the workbook (the draft default); or numbers, e.g.
+  weights: auto        # rule 0.2b applied in the workbook (the draft default: lead 60%, other 30%, forward 10%;
+                       # half weight beyond 2 points from the median); or numbers, e.g.
                        # {forward: 0, comparable: 0.5, historical: 0.5}, to drop an estimate, with weights_reason
-  weights_reason: "equal weights; no estimate more than 2 points from the median"
+  weights_reason: "auto: rule 0.2b"
 
 dcf:
   terminal_return_on_equity: {value: 0.15, reason: "15%: mature return on new investment ...", source: S1}   # rule 0.15a
   # terminal_method: cash_flow   # with terminal_method_reason, keeps the rule 0.15 bridge instead
   # stock_comp_policy: cost      # rule 0.15b (default); add_back only for replays
-  # terminal_capex_reason: why final-year capex stays above 1.3x depreciation (optional; the checker warns without it)
+  # terminal_capex_reason: why final-year capex stays above 1.3x depreciation (the checker warns without it when
+  #                        terminal_method is cash_flow; shown beside the final-year figures otherwise)
   terminal_growth: 0.025
   terminal_growth_reason: "2.5% — long-run nominal GDP"
 

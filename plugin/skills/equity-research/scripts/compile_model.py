@@ -32,6 +32,28 @@ decisions.yaml:
     revenue.segment_change_reason: "..."   # required only if a reported segment line is removed or replaced
     dcf.terminal_growth_reason: "..."
     equity.repurchase_value: {base: [...], reason: ..., source: ...}
+  corrections:                   # v1.21: a figure the draft read from the filings that is wrong (never retyped
+    - {line: "BS:Total current assets", year: 2025, value: 25392, reason: "...", source: S1}   # under lines:)
+    - {field: equity.last_share_count, value: 713.4, reason: "...", source: S1}
+  risk:                          # v2.1: the risk profile (report only; it changes no number of the model)
+    register:                    # 8 to 20 risks over at least 4 of: strategic, operational, financial, market, legal
+      - {area: operational, risk: "...", detail: "...", source: S1, where: "Item 1A, risk 12", likelihood: 3,
+         likelihood_reason: "...", driver: "AWS growth", mitigant: "...", warning_sign: "..."}
+      # driver: a switch label, a list of them, all_bear, cost_of_equity, terminal_growth, or none (then impact: 1-5
+      # and impact_reason)
+    credit_ratings: [{agency: "S&P", rating: "AA", outlook: Stable, as_of: "2026-10", source: S21}]
+    debt_maturities: {source: S1, as_of: "2025-12-31", years: {2026: 500, 2027: 1250, thereafter: 9000}}
+    undrawn_credit: {amount: 5000, source: S1, note: "..."}
+    market_exposures: [{exposure: "Interest rates", what: "...", source: S1, where: "Item 7A"}]
+  scenarios:                     # v2.2: how likely the bull, base and bear cases are (report only: the Scenarios
+    probabilities: {bull: 0.25, base: 0.50, bear: 0.25}     # sheet weights the three values with them)
+    reason: "..."                # what makes the bear or the bull case more or less likely for this company today
+
+v1.21 (Dec 13 2026, independent review): three ways a decision used to be lost or changed in silence now stop the
+compile with the line to fix. A key written twice (YAML kept the last and dropped the first, so a second `set:`
+block lost the first). A field that does not exist (terminal_growht for terminal_growth): the closest real field is named. A
+filing figure retyped under `lines:`, `params:` or `set:`: it is compared with the draft's own figure and changes
+only under `corrections:`, which the model, the checker and the workbook then show.
 
 v1.12 (Dec 8 2026, from the retries in the two AAPL v1.11 runs): the compiler prevents the format slips that cost
 reruns, without changing any check. It quotes text values that break YAML, takes a missing `section` from the anchor
@@ -109,18 +131,33 @@ def quote_text_values(text):
     return "\n".join(out), fixed
 
 
+class DuplicateKeys(DecisionError):
+    pass
+
+
+def load_unique(text, name="decisions.yaml"):
+    """v1.21: YAML keeps the last of two equal keys and drops the first without a word, so a second `set:` block
+    lost every entry of the first (a 3% growth call stayed at the draft's 2% beside its own 3% reason). A key
+    written twice in one mapping, at any depth, now stops the compile with both line numbers."""
+    import rules
+    data, dups = rules.load_yaml_unique(text)
+    if dups:
+        raise DuplicateKeys(rules.duplicate_key_message(dups, name))
+    return data
+
+
 def load_decisions(dec_p):
     """Read decisions.yaml; on a YAML error try the quoting repair once and write the repaired file back."""
     with open(dec_p, "rb") as fh:
         raw = fh.read()
     try:
-        return yaml.safe_load(raw) or {}, raw, []
+        return load_unique(raw.decode("utf-8")) or {}, raw, []
     except yaml.YAMLError as err:
         text, fixed = quote_text_values(raw.decode("utf-8"))
         if not fixed:
             raise
         try:
-            dec = yaml.safe_load(text) or {}
+            dec = load_unique(text) or {}
         except yaml.YAMLError:
             raise err
         with open(dec_p, "w", encoding="utf-8", newline="\n") as fh:
@@ -185,6 +222,182 @@ def merge(dst, src):
             dst[k] = copy.deepcopy(v)
 
 
+def field_errors(path, value, present=None):
+    """v1.21: every key of a decision must be a field the model has. A misspelt key (terminal_growht) used to compile without
+    a word and the model kept the draft's growth rate. Returns messages naming the closest real field; walks into
+    mappings and lists so a misspelt key inside `{base: ..., reson: ...}` is caught too."""
+    import rules
+    out = []
+    if isinstance(value, dict):
+        have = present if isinstance(present, dict) else {}
+        for k, v in value.items():
+            msg = rules.unknown_field(path, k, have.keys())
+            if msg:
+                out.append(msg)
+            else:
+                out += field_errors(f"{path}.{k}" if path else str(k), v, have.get(k))
+    elif isinstance(value, list):
+        for v in value:
+            out += field_errors(path + "[]", v, None)
+    return out
+
+
+def line_field_errors(where, d, present=(), param_keys=True):
+    """The same test for a line written under `params:` or `lines:`: its keys are assumption keys (base, bull,
+    bear, reason, source, switch...) or fields of a line (forecast, label, format, history...)."""
+    import rules
+    f = rules.model_fields()
+    if not f["paths"]:
+        return []
+    known = set(f["paths"].get("LINE", [])) | {str(k) for k in present} \
+        | (set(PARAM_KEYS) | {"label", "format"} if param_keys else set())
+    out = []
+    for k in d:
+        if str(k) in known:
+            continue
+        near = rules.closest_field(k, known)
+        if near:
+            out.append(f"{where}: `{k}` is not a field of a line. Did you mean `{near}`?")
+        elif str(k) not in f["words"]:
+            out.append(f"{where}: `{k}` is not a field of a line, and no script reads it")
+    if isinstance(d.get("param"), dict):
+        pk = set(f["paths"].get("LINE.param", [])) | set(PARAM_KEYS)
+        for k in d["param"]:
+            if str(k) not in pk:
+                near = rules.closest_field(k, pk)
+                out.append(f"{where}: param `{k}` is not an assumption field"
+                           + (f". Did you mean `{near}`?" if near else f" ({', '.join(sorted(pk))})"))
+    return out
+
+
+def filing_figures(draft, m, dec, renamed, source_ids, notes):
+    """v1.21 (review, Dec 13 2026): a figure the draft read from the filings changes only as a recorded correction.
+
+    The checker ties totals, so moving $100M of reported revenue from one segment to another through two
+    `replace:` entries passed every tie-out. Here every line's history and as-reported row, the last share count,
+    the last dividend per share and the 10-Q evidence are compared with the draft's own figures. A difference made
+    by `lines:`, `params:` or `set:` stops the compile and names the entry to write instead:
+
+        corrections:
+          - {line: "BS:Total current assets", year: 2025, value: 25392, reason: "...", source: S1}
+          - {line: "Rev:Services", history: [..], reason: "...", source: S1}      # a whole row
+          - {field: equity.last_share_count, value: 713.4, reason: "...", source: S1}
+
+    Each correction is applied here and written to the model's `corrections` list with the figure it replaced; the
+    checker prints them and the workbook marks the cells. Lines the run adds are not in the draft and are not
+    compared (their `history_source` names the filing). Returns the error messages."""
+    import rules
+    errs = []
+    ref = rules.filing_extract(draft)
+    years = ref["history_years"]
+    changed, _ = rules.extract_compare(m, ref, renamed)
+    if changed:
+        shown = "; ".join(rules.figure_text(c).replace("the filing extract", "the draft") for c in changed[:8])
+        more = f"; and {len(changed) - 8} more" if len(changed) > 8 else ""
+        eg = changed[0]
+        how = (f'- {{field: {eg["field"]}, value: {eg["now"]}, reason: "...", source: S1}}' if eg.get("field") else
+               f'- {{line: "{eg["line"]}", year: {eg["year"]}, value: {eg["now"]}, reason: "...", source: S1}}')
+        errs.append(f"{len(changed)} figure(s) the draft read from the filings were changed by lines:, params: or "
+                    f"set: ({shown}{more}). A filing figure is not retyped in passing. Leave the draft's figure in "
+                    f"place there; if the draft's figure is wrong, record it under `corrections:` with why and "
+                    f"where from, for example `{how}`")
+        return errs
+    done = []
+    for i, c in enumerate(dec.get("corrections") or []):
+        where = f"corrections[{i}]"
+        if not isinstance(c, dict):
+            errs.append(f"{where}: expected a mapping with line (or field), value, reason and source")
+            continue
+        extra = [k for k in c if k not in ("line", "field", "year", "series", "value", "history", "reported",
+                                           "reason", "source", "was")]
+        if extra:
+            errs.append(f"{where}: unknown key(s) {', '.join(map(str, extra))} (line, year, value, history, "
+                        f"reported, series, field, was, reason, source)")
+            continue
+        if rules.blank(c.get("reason")):
+            errs.append(f"{where}: needs a reason (what is wrong with the draft's figure)")
+        ids = rules.source_ids(c.get("source"))
+        if not ids:
+            errs.append(f"{where}: needs a source id (S1, S2...) for the page the corrected figure comes from")
+        elif [x for x in ids if x not in source_ids]:
+            errs.append(f"{where}: source {', '.join(x for x in ids if x not in source_ids)} is not in the "
+                        f"source list")
+        if c.get("field"):
+            path = str(c["field"])
+            if path not in ref["values"]:
+                errs.append(f"{where}: {path} is not a figure the draft read from the filings; set it under set: "
+                            f"(figures that take a correction: {', '.join(rules.EXTRACT_SCALARS)}, "
+                            f"company.year1_evidence...)")
+                continue
+            if not rules._is_num(c.get("value")):
+                errs.append(f"{where}: needs a number under value")
+                continue
+            node = m
+            for k in path.split(".")[:-1]:
+                node = node[k]
+            was = ref["values"][path]
+            if "was" in c and not rules.same_figure(c["was"], was):
+                errs.append(f"{where}: `was: {c['was']}` but the draft has {was} for {path}")
+                continue
+            node[path.split(".")[-1]] = c["value"]
+            done.append({"field": path, "was": was, "value": c["value"], "reason": c.get("reason"),
+                         "source": c.get("source")})
+            continue
+        if not c.get("line"):
+            errs.append(f"{where}: needs line: \"<sheet>:<line name>\" or field: <dotted path>")
+            continue
+        try:
+            ln, _ = find_line(m, str(c["line"]))
+        except DecisionError as err:
+            errs.append(f"{where}: {err}")
+            continue
+        sh = next(k for k, sec in SECTIONS.items() if any(x is ln for x in m.get(sec, {}).get("lines", [])))
+        key = f"{sh}:{ln['name']}"
+        old_name = next((o for o, n in renamed.items() if n == ln["name"]), ln["name"])
+        rec = ref["lines"].get(f"{sh}:{old_name}")
+        if rec is None:
+            errs.append(f"{where}: {key} is not a line the draft read from the filings (a line you add carries "
+                        f"its own history and history_source)")
+            continue
+        rows = [k for k in ("history", "reported") if isinstance(c.get(k), list)]
+        if rows:
+            for series in rows:
+                if series not in rec or len(c[series]) != len(rec[series]):
+                    errs.append(f"{where}: {key} {series} takes {len(rec.get(series, []))} years "
+                                f"({', '.join(map(str, years))})")
+                    continue
+                for j, (a, b) in enumerate(zip(rec[series], c[series])):
+                    if not rules.same_figure(a, b):
+                        ln[series][j] = b
+                        done.append({"line": key, "series": series, "year": years[j], "was": a, "value": b,
+                                     "reason": c.get("reason"), "source": c.get("source")})
+            continue
+        series = str(c.get("series") or ("history" if "history" in rec else "reported"))
+        if series not in rec or c.get("year") not in years or not rules._is_num(c.get("value")):
+            errs.append(f"{where}: {key} needs year (one of {', '.join(map(str, years))}) and value"
+                        + ("" if series in rec else f"; the draft has no {series} row for it"))
+            continue
+        j = years.index(c["year"])
+        was = rec[series][j]
+        if "was" in c and not rules.same_figure(c["was"], was):
+            errs.append(f"{where}: `was: {c['was']}` but the draft has {was} for {key} {c['year']}")
+            continue
+        if rules.same_figure(was, c["value"]):
+            notes.append(f"{where}: {key} {c['year']} is already {was}; nothing to correct")
+            continue
+        ln[series][j] = c["value"]
+        done.append({"line": key, "series": series, "year": c["year"], "was": was, "value": c["value"],
+                     "reason": c.get("reason"), "source": c.get("source")})
+    if done and not errs:
+        m["corrections"] = done
+        notes.append(f"{len(done)} filing figure(s) corrected and recorded in the model's `corrections` list: "
+                     + "; ".join((d.get("field") or f"{d['line']} {d['year']}") + f" {d['was']} -> {d['value']}"
+                                 for d in done[:6]))
+    if renamed:
+        m.setdefault("compiled_from", {})["renamed"] = dict(renamed)
+    return errs
+
+
 def apply(draft, dec, notes=None):
     notes = [] if notes is None else notes
     m = copy.deepcopy(draft)
@@ -206,7 +419,38 @@ def apply(draft, dec, notes=None):
     # v1.16 (CRM live, Dec 8 2026): a block such as `equity:` written at the top level was ignored without a word,
     # so the run's buyback call never reached the model. A block named after a section of the model is read as
     # `set:` entries; anything else is an error instead of silence.
-    for blk in [k for k in dec if k not in ("sources", "params", "lines", "remove", "set")]:
+    # v2.1: `risk:` is a block of its own (the draft has no risk section to merge into); entries written under
+    # set: as risk.<field> are read as part of it
+    risk_dec = copy.deepcopy(dec.pop("risk", None))
+    if isinstance(dec.get("set"), dict):
+        moved = {k: v for k, v in dec["set"].items() if str(k) == "risk" or str(k).startswith("risk.")}
+        if moved:
+            dec["set"] = {k: v for k, v in dec["set"].items() if k not in moved}
+            risk_dec = risk_dec if isinstance(risk_dec, dict) else {}
+            for k, v in moved.items():
+                if str(k) == "risk" and isinstance(v, dict):
+                    risk_dec.update(copy.deepcopy(v))
+                elif str(k) != "risk":
+                    risk_dec[str(k).split(".", 1)[1]] = copy.deepcopy(v)
+            notes.append("set: risk.* entries were read as the `risk:` block")
+    # v2.2: `scenarios:` (the probabilities of the three cases) is a block of its own in the same way
+    scen_dec = copy.deepcopy(dec.pop("scenarios", None))
+    if isinstance(dec.get("set"), dict):
+        moved = {k: v for k, v in dec["set"].items() if str(k) == "scenarios" or str(k).startswith("scenarios.")}
+        if moved:
+            dec["set"] = {k: v for k, v in dec["set"].items() if k not in moved}
+            scen_dec = scen_dec if isinstance(scen_dec, dict) else {}
+            for k, v in moved.items():
+                if str(k) == "scenarios" and isinstance(v, dict):
+                    scen_dec.update(copy.deepcopy(v))
+                elif str(k) != "scenarios":
+                    node = scen_dec
+                    *path, last = str(k).split(".")[1:]
+                    for part in path:
+                        node = node.setdefault(part, {})
+                    node[last] = copy.deepcopy(v)
+            notes.append("set: scenarios.* entries were read as the `scenarios:` block")
+    for blk in [k for k in dec if k not in ("sources", "params", "lines", "remove", "set", "corrections")]:
         v = dec[blk]
         if isinstance(m.get(blk), dict) and isinstance(v, dict):
             dec.setdefault("set", {})
@@ -215,8 +459,8 @@ def apply(draft, dec, notes=None):
                 dec["set"].setdefault(f"{blk}.{k2}", v2)
             notes.append(f"`{blk}:` at the top level was read as set: {', '.join(f'{blk}.{k2}' for k2 in v)}")
         elif v is not None:
-            errs.append(f"`{blk}:` is not a block of decisions.yaml (sources, params, lines, remove, set); put "
-                        f"model fields under set: with a dotted path")
+            errs.append(f"`{blk}:` is not a block of decisions.yaml (sources, params, lines, remove, set, "
+                        f"corrections); put model fields under set: with a dotted path")
     renamed = {}
     for i, op in enumerate(dec.get("lines") or []):
         if not isinstance(op, dict):
@@ -256,6 +500,28 @@ def apply(draft, dec, notes=None):
             notes.append(f"lines[{i}]: {old!r} renamed {new!r}; history and references kept")
             continue
         sec, line = op.get("section"), op.get("line")
+        _anc = op.get("replace") or op.get("after") or op.get("before")
+        _meta = ("section", "replace", "after", "before", "line")
+        if isinstance(line, str) and line.strip():
+            # v1.20 (PG a, MCD b, DE a live, v1.17 round: five entries each failed "needs line: with a name"):
+            # `line: Total assets` with the fields beside it is the line of that name
+            line = dict({k: v for k, v in op.items() if k not in _meta}, name=line.strip())
+            notes.append(f"lines[{i}]: `line: {line['name']}` read as the line's name, with the fields beside it")
+        elif isinstance(line, dict) and not line.get("name") and op.get("replace"):
+            line = dict(line, name=op["replace"])               # v1.20: a replacement with no name keeps the name
+            notes.append(f"lines[{i}]: no name given; the line keeps the name {op['replace']!r}")
+        elif line is None and not op.get("name") and op.get("replace") and any(k not in _meta for k in op):
+            line = dict({k: v for k, v in op.items() if k not in _meta}, name=op["replace"])
+            notes.append(f"lines[{i}]: fields read as the new {op['replace']!r} (no `line:` level, no name)")
+        if isinstance(line, dict) and line.get("name") and not _anc:
+            # v1.20: an entry naming a line the model already has, with no before/after/replace, changes that line
+            _secs = [s_ for s_ in SECTIONS.values()
+                     if line["name"] in [x.get("name") for x in m.get(s_, {}).get("lines", [])]]
+            _s0 = short.get(str(sec).lower(), sec)
+            if _s0 in _secs or (_s0 not in SECTIONS.values() and len(_secs) == 1):
+                op = dict(op, replace=line["name"], section=_s0 if _s0 in _secs else _secs[0])
+                sec = op["section"]
+                notes.append(f"lines[{i}]: {line['name']!r} is already a line of {sec}; read as replace:")
         if line is None and op.get("name"):                     # v1.16: the line's fields written on the entry itself
             line = {k: v for k, v in op.items() if k not in ("section", "replace", "after", "before")}
             notes.append(f"lines[{i}]: fields read as the line {op['name']!r} (no `line:` level given)")
@@ -271,7 +537,10 @@ def apply(draft, dec, notes=None):
                 errs.append(f"lines[{i}]: {anchor!r} is a line in {', '.join(found)}; add `section:` to say which")
                 continue
         if not isinstance(line, dict) or not line.get("name"):
-            errs.append(f"lines[{i}]: needs `line:` with a name")
+            errs.append(f"lines[{i}]: needs `line:` with a name. Shape: `- section: balance_sheet` / `after: <a line "
+                        f"of the Line map>` (or before: / replace:) / `line: {{name: <new line>, history: [...], "
+                        f"forecast: ...}}`. To change a line the model has, `replace: <its name>` keeps its history; "
+                        f"to rename one, `- {{rename: <old>, to: <new>}}`; to drop one, list it under `remove:`")
             continue
         if sec not in SECTIONS.values():
             errs.append(f"lines[{i}] ({line['name']}): needs section (one of {', '.join(SECTIONS.values())})"
@@ -286,6 +555,10 @@ def apply(draft, dec, notes=None):
             errs.append(f"lines[{i}]: no line {anchor!r} in {sec}" + (f" (did you mean {near}?)" if near else ""))
             continue
         line = copy.deepcopy(line)
+        bad = line_field_errors(f"lines[{i}] ({line['name']})", line, param_keys=False)
+        if bad:
+            errs += bad
+            continue
         if isinstance(line.get("param"), dict):                 # v1.12: short lists fill here too, as under params
             for k in FORECAST_KEYS:
                 if k in line["param"] and line["param"][k] != "ke":
@@ -320,6 +593,10 @@ def apply(draft, dec, notes=None):
             errs.append(str(err))
             continue
         d = dict(d)
+        bad = line_field_errors(f"params {key!r}", d, present=ln.keys())
+        if bad:
+            errs += bad
+            continue
         # v1.12: `switch: null` (or a null bull/bear) means "no scenario switch on this line"
         if any(k in d and d[k] is None for k in ("switch", "bull", "bear")):
             for k in ("switch", "bull", "bear", "switch_basis"):
@@ -374,13 +651,22 @@ def apply(draft, dec, notes=None):
         node, ok = m, True
         for k in parts[:-1]:
             if not isinstance(node.get(k), dict):
-                errs.append(f"set {path}: {k!r} is not a section of the model")
+                import rules as _rn
+                near = _rn.closest_field(k, [x for x, y in node.items() if isinstance(y, dict)])
+                errs.append(f"set {path}: {k!r} is not a section of the model"
+                            + (f". Did you mean `{near}`?" if near else ""))
                 ok = False
                 break
             node = node[k]
         if not ok:
             continue
         last = parts[-1]
+        import rules as _rf
+        bad = _rf.unknown_field(".".join(parts[:-1]), last, node.keys())
+        bad = [f"set {bad}"] if bad else [f"set {x}" for x in field_errors(str(path), v, node.get(last))]
+        if bad:
+            errs += bad
+            continue
         if last not in node and empty(v):       # v1.12: an unfilled template placeholder is not an input
             continue
         if isinstance(v, dict) and isinstance(node.get(last), dict):
@@ -396,6 +682,30 @@ def apply(draft, dec, notes=None):
             node[last] = {k: x for k, x in copy.deepcopy(v).items() if not empty(x)}
         else:
             node[last] = copy.deepcopy(v)
+    if risk_dec is not None:
+        # v2.1: the risk profile. Format errors stop here, with the line to fix; what is still missing is listed
+        # under STILL TO FILL and fails the checker. Nothing in it reaches a number of the model.
+        import risk as _risk
+        if isinstance(risk_dec, dict):
+            dm = risk_dec.get("debt_maturities")
+            if isinstance(dm, dict) and isinstance(dm.get("years"), dict):
+                dm["years"] = {str(k): v for k, v in dm["years"].items()}       # 2027 and "thereafter" side by side
+            errs += field_errors("risk", risk_dec, {})
+        m["risk"] = risk_dec
+        hard, _ = _risk.problems(m)
+        errs += hard
+    if scen_dec is not None:
+        # v2.2: the probabilities of the bull, base and bear cases. A format error stops here; what is missing is
+        # listed under STILL TO FILL and warned about by the checker. Nothing in it reaches a number of the model.
+        import analysis as _analysis
+        if isinstance(scen_dec, dict):
+            errs += field_errors("scenarios", scen_dec, {})
+        m["scenarios"] = scen_dec
+        hard, _ = _analysis.problems(m)
+        errs += hard
+    if errs:
+        raise DecisionError(("\n  " + "\n  ".join(errs)) if len(errs) > 1 else errs[0])
+    errs += filing_figures(draft, m, dec, renamed, have, notes)
     if errs:
         raise DecisionError(("\n  " + "\n  ".join(errs)) if len(errs) > 1 else errs[0])
     # v1.13: figures the draft computed from the filings are not Claude's to retype. Two CAT runs printed the
@@ -460,9 +770,13 @@ def missing(m):
             if isinstance(p, dict) and isinstance(p.get("base"), list):
                 if any(v is None for v in p["base"]):
                     out.append(f"{sh}:{ln['name']}: base has empty years")
+                import rules
                 for k in ("reason", "source"):
-                    if not str(p.get(k, "")).strip():
+                    # v1.21: a null or a placeholder (TBD, n/a) is not a reason, and a source names a source id
+                    if rules.blank(p.get(k)):
                         out.append(f"{sh}:{ln['name']}: no {k}")
+                    elif k == "source" and not rules.source_ids(p.get(k)) and ln.get("role") != "credit_line":
+                        out.append(f"{sh}:{ln['name']}: source {str(p.get(k))[:40]!r} names no source id (S1, S2...)")
     return out
 
 
@@ -475,7 +789,8 @@ def still_to_fill(m):
         sp, fw = k.get("sp500") or {}, k.get("forward_beta") or {}
 
         def has(d, f):
-            return str((d or {}).get(f, "") if (d or {}).get(f) is not None else "").strip() != ""
+            import rules as _rb                      # v1.21: TBD, n/a and the like are not answers
+            return not _rb.blank((d or {}).get(f))
         if str(sp.get("horizon", "")).lower() != "5y":
             out.append("cost_of_equity.sp500.horizon: 5y (with the 5-year consensus growth rate)")
         if str(sp.get("growth_basis", "")).lower() != "lteg" and not has(sp, "growth_basis_reason"):
@@ -596,9 +911,36 @@ def still_to_fill(m):
         unknown = sorted(cited - ids, key=lambda x: int(x[1:]))
         if unknown:
             out.append(f"sources: {', '.join(unknown)} cited but not in the source list (add under sources:)")
+        import rules as r251                 # v2.5.1: a payer's Cover dividend is the newest declaration
+        if (m.get("equity") or {}).get("last_dividend_per_share") and not r251.declared_dividend(m.get("cover")):
+            out.append("cover.dividend_declaration: {per_payment, payments_per_year, declared: YYYY-MM-DD, source} "
+                       "(the company's newest dividend announcement, from its own news page, newswire or an 8-K)")
     except Exception:                  # noqa: BLE001 - a hint list never stops a compile
         pass
     return out
+
+
+def risk_to_fill(m, rd):
+    """v2.1: what the risk profile still needs. The full check fails on each of these; a --check compile only
+    warns that the section is not written yet, so the model can be brought to PASSED first."""
+    import glob
+    import risk as _risk
+    if m.get("risk") is None:
+        texts = sorted(glob.glob(os.path.join(rd, "data", "risk_10-K_*.md"))
+                       + glob.glob(os.path.join(rd, "risk_10-K_*.md")))
+        if not texts:
+            return []
+        return [f"risk: the risk profile (SKILL.md step 5), from data/{os.path.basename(texts[-1])}; the full "
+                f"check (--full) requires it"]
+    _, soft = _risk.problems(m)
+    return soft
+
+
+def scenarios_to_fill(m):
+    """v2.2: the probabilities the Scenarios sheet still needs (the checker warns on each of these and the sheet
+    shows the starting weights until they are given)."""
+    import analysis as _analysis
+    return _analysis.problems(m)[1]
 
 
 def likely(m):
@@ -701,6 +1043,11 @@ def main(argv=None):
         if quoted:
             print(f"YAML FIXED: put quotes round {len(quoted)} text value(s) in decisions.yaml (line "
                   f"{', '.join(map(str, quoted[:12]))}); no figure changed. Quote reasons that hold ': ' yourself.")
+    except DuplicateKeys as err:
+        print(f"DUPLICATE KEY in {dec_p}:\n{err}")
+        print("  Nothing was compiled. Each key is written once; put all `set:` entries under one `set:`.")
+        _note(dec_p, "compile failed: a key is written twice in decisions.yaml")
+        return 2
     except yaml.YAMLError as err:
         mark = getattr(err, "problem_mark", None)
         print(f"YAML ERROR in {dec_p}" + (f" at line {mark.line + 1}" if mark else "") + f": {err}")
@@ -711,6 +1058,33 @@ def main(argv=None):
     except OSError as err:
         print(f"MISSING FILE: {err}")
         return 2
+    # v1.21: the draft itself is checked against the read-only extract written with it, so a figure edited in
+    # model.draft.yaml by hand is caught too
+    import rules
+    ex, ex_p = None, os.path.join(rd, rules.EXTRACT_FILE)
+    if os.path.exists(ex_p):
+        import json
+        try:
+            with open(ex_p, encoding="utf-8") as fh:
+                ex = json.load(fh)
+        except (OSError, ValueError) as err:
+            print(f"FILING EXTRACT unreadable ({err}); run scripts/draft_model.py again to rewrite it")
+            return 2
+        if ex.get("sha256") != rules.extract_digest(ex):
+            print(f"FILING EXTRACT CHANGED: {ex_p} is not as the draft wrote it (its figures no longer match its "
+                  f"own digest). It is read-only. Run scripts/draft_model.py again; correct a wrong filing figure "
+                  f"under `corrections:` in decisions.yaml.")
+            _note(dec_p, "compile failed: filing_extract.json was edited")
+            return 2
+        moved, _ = rules.extract_compare(draft, ex)
+        if moved:
+            print(f"DRAFT CHANGED: model.draft.yaml differs from {rules.EXTRACT_FILE} in {len(moved)} figure(s) the "
+                  f"draft read from the filings: " + "; ".join(rules.figure_text(c).replace("the model", "the draft")
+                                                               for c in moved[:8]))
+            print("  The draft is not edited by hand. Run scripts/draft_model.py again (decisions.yaml is kept), and "
+                  "correct a wrong filing figure under `corrections:` in decisions.yaml.")
+            _note(dec_p, "compile failed: model.draft.yaml was edited")
+            return 2
     try:
         notes = []
         m = apply(draft, dec, notes)
@@ -720,20 +1094,22 @@ def main(argv=None):
         _note(dec_p, "compile failed: " + str(err)[:200])
         return 2
     gaps = missing(m)
-    m["compiled_from"] = {"draft": "model.draft.yaml", "decisions": "decisions.yaml",
-                          "decisions_sha256": hashlib.sha256(raw).hexdigest()[:16]}
+    m["compiled_from"] = dict(m.get("compiled_from") or {}, draft="model.draft.yaml", decisions="decisions.yaml",
+                              decisions_sha256=hashlib.sha256(raw).hexdigest()[:16])
+    if ex is not None:
+        m["compiled_from"]["filing_extract_sha256"] = ex.get("sha256")
     with open(out_p, "w", encoding="utf-8") as fh:
         fh.write("# Compiled by scripts/compile_model.py from model.draft.yaml + decisions.yaml. Do not edit: change\n"
                  "# decisions.yaml and compile again. This file is the full audit trail the checker reads.\n")
         yaml.safe_dump(m, fh, sort_keys=False, width=140, allow_unicode=True)
-    n = sum(len(dec.get(k) or []) for k in ("params", "lines", "remove", "set", "sources"))
+    n = sum(len(dec.get(k) or []) for k in ("params", "lines", "remove", "set", "sources", "corrections"))
     progress(rd, m)
     print(f"compiled {out_p}: {n} decisions applied" + (f"; {len(gaps)} inputs still open" if gaps else ""))
     for g in gaps[:12]:
         print(f"  open: {g}")
     for x in notes:
         print(f"  note: {x}")
-    todo, hints = still_to_fill(m), likely(m)
+    todo, hints = still_to_fill(m) + risk_to_fill(m, rd) + scenarios_to_fill(m), likely(m)
     if todo:
         print(f"STILL TO FILL ({len(todo)}): the checker asks for every one of these; fill them all before --check")
         for x in todo:

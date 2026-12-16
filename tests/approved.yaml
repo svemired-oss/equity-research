@@ -1,0 +1,9 @@
+# The value the bundled General Dynamics example must rebuild to on every release (valuation date 2026-12-05).
+# A change to the skill that moves it needs a reason before it ships; the baseline is never edited to make a test pass.
+tolerance: 0.01          # 1% of value per share; in practice the rebuild is exact
+models:
+  - ticker: GD
+    kind: skill example (references/examples/GD.model.yaml)
+    value_per_share: 382.57
+    target_12m: 400.79
+    cost_of_equity: 0.0743

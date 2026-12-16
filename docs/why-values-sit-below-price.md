@@ -42,4 +42,5 @@ result of the main line using 6.5%; on the today's-premium line KO, UPS and CRM 
 From v1.14 the Cover shows the value and the 12-month target at both premiums as a range, and the rating reads
 the range: **BUY** when the stock clears the cost of equity at both ends, **DO NOT BUY** when it clears neither,
 and **BUY ONLY AT TODAY'S PREMIUM** when it clears only at the lower cost of equity. The inputs were not changed
-to move any value toward its price.
+to move any value toward its price. Version 2.5 returned to the two-label rule of the hand-built models: the
+rating reads the cost of equity the model uses, and the figures at today's premium are shown for information.

@@ -1,11 +1,14 @@
 # Install and run: the detail
 
-The four steps in the [README](README.md#try-it-4-steps-about-2-minutes) are all most people need. This page has
-the same steps with more detail, plus troubleshooting and Claude Code setup.
+The four steps in the [README](README.md#get-started-in-2-minutes) are all most people need. This page has
+the same steps with more detail, plus troubleshooting and Claude Code setup. To use the skill with ChatGPT,
+see [CHATGPT.md](CHATGPT.md).
 
 ## The four steps
 
-1. **Download** `equity-research.zip` from the top of this repository. Do not unzip it.
+1. **Download** `equity-research.zip` from the top of this repository (v2, everything). For v1, the DCF only,
+   take `v1-dcf-only/equity-research-v1.24.zip` instead. Do not unzip it. Both are named `equity-research`,
+   so have only one turned on at a time.
 2. **Add the skill.** Open [claude.ai/customize/skills](https://claude.ai/customize/skills/yours). In the desktop
    app: **Customize** in the sidebar, then **Skills** (or **Plugins**). Select **Add**, then **Upload skill**
    (or **Upload plugin**), drop in the zip, and turn **equity-research** on.
@@ -31,10 +34,12 @@ api.nasdaq.com
 query1.finance.yahoo.com
 pages.stern.nyu.edu
 upload.wikimedia.org
+home.treasury.gov
 ```
 
 The first two are SEC filings (add both; `sec.gov` alone did not work in testing). The next three are the
-Treasury yield and share prices. The last two are the market premium and the company logo, and are optional.
+Treasury yield and share prices. The last three are optional: the market premium, the company logo, and the
+Treasury's own yield feed, which is read only when FRED does not answer.
 
 ## What to expect
 
@@ -42,10 +47,12 @@ Treasury yield and share prices. The last two are the market premium and the com
   "Step 3 of 6: building revenue by segment" or "Checker: BLOCKED, 2 fixes needed in the balance sheet". A
   BLOCKED line is normal: Claude fixes the model and runs the checker again.
 - A live ticker takes about 15 to 35 minutes. Leave the chat open and do not send messages while it works.
-- At the end you get two files to download:
+- At the end you get three files to download:
   - `TICKER model.xlsx`, the workbook. Open it in Excel. The Cover has the value range, the rating and the
     bull / base / bear switches; change a switch and the whole model recalculates.
   - `TICKER model.checks.md`, the checker report: every check passed, warned or failed, with the headline numbers.
+  - `TICKER model.evidence.zip`, for anyone who wants to audit or rebuild the workbook: the data as pulled, the
+    decisions, the model file, the checker's own report and the build version. You can ignore it.
 - The run is good when the report's first lines say **PASSED** (warnings are fine and are listed for you to read).
 
 ## If something goes wrong

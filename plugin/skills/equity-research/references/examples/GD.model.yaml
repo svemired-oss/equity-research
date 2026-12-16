@@ -98,15 +98,21 @@ sources:
   date: '2026'
   url: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html
 - id: S18
-  title: 'Yahoo Finance quote page: GD declared a $1.59 quarterly dividend (ex-date Jul 2, 2026); secondary source'
-  date: 2026-07
-  url: https://finance.yahoo.com/quote/GD/
+  title: 'General Dynamics press release, General Dynamics Board Declares Dividend: $1.59 a share, payable Feb 5, 2027 to holders
+    of record Jan 15, 2027'
+  date: '2026-12-02'
+  url: https://investorrelations.gd.com/news/press-release-details/2026/General-Dynamics-Board-Declares-Dividend-a6a4883d5/default.aspx
 - id: S19
   title: 'SEC XBRL company facts for GD (CIK 40533): reported FY2021-2025 totals used as tie-out anchors (revenue, operating earnings, pretax
     and net earnings, total assets, current assets and liabilities, equity, weighted shares, diluted EPS); no restatements across the five 10-Ks'
   date: '2026-12-04'
   pages: us-gaap facts
   url: https://data.sec.gov/api/xbrl/companyfacts/CIK0000040533.json
+- id: S20
+  title: 'S&P Global Ratings research update: General Dynamics Corp. outlook revised to positive from stable, ''A'' rating affirmed (issuer
+    credit rating A/Positive/A-1; liquidity assessed as strong; undrawn $4 billion revolving credit facility as of April 5, 2026)'
+  date: '2026-05-28'
+  url: https://www.spglobal.com/ratings/en/regulatory/article/-/view/sourceId/101685417
 stop_1_approved: true
 stop_2_approved: true
 revenue:
@@ -3054,4 +3060,250 @@ cover:
     support the forecast, so the call turns on the cost of equity and the terminal assumptions more than on any one operating driver. The rating
     line compares the 12-month return with the cost of equity.'
   indicated_annual_dividend: 6.36
-  dividend_source: 4 x the $1.59 quarterly dividend declared (S18)
+  dividend_source: 4 x the $1.59 quarterly dividend declared December 2, 2026 (S18)
+  dividend_declaration:
+    per_payment: 1.59
+    payments_per_year: 4
+    declared: '2026-12-02'
+    source: S18
+risk:
+  register:
+  - area: strategic
+    risk: U.S. defense budget and priorities
+    detail: 68% of 2025 revenue came from the U.S. government. A lower defense budget or a shift in priorities would reduce, delay or
+      end programs in the three defense segments.
+    source: S1, S20
+    where: Item 1A, risk 1; Item 1 (customers)
+    likelihood: 2
+    likelihood_reason: '2: the 2027 budget proposal asks for more defense and shipbuilding money, though S&P calls the enacted size
+      uncertain (S20); a cut inside the forecast years is unlikely, not remote'
+    driver:
+    - Marine revenue
+    - Combat revenue
+    - Technologies revenue
+    mitigant: Total backlog of $118 billion at the end of 2025 and a defense book-to-bill of 1.6 in 2025; multi-year submarine contracts
+    warning_sign: A budget request that cuts Virginia- or Columbia-class funding, or the return of spending caps
+  - area: strategic
+    risk: Budget delays (continuing resolutions, shutdowns)
+    detail: Contracts are not fully funded at inception. When the fiscal year starts without appropriations, spending is held at the prior
+      year's level and new awards wait.
+    source: S1
+    where: Item 1A, risk 2
+    likelihood: 4
+    likelihood_reason: '4: the 10-K names delay of the annual budget as one of the two primary funding risks, and fiscal years have often
+      opened under a continuing resolution'
+    driver: Technologies revenue
+    mitigant: Shipbuilding and vehicle programs carry multi-year funded backlog; the short-cycle services work is what waits
+    warning_sign: A fiscal year that starts without appropriations; award delays named on a quarterly call
+  - area: strategic
+    risk: Business-jet demand cycle
+    detail: Aerospace was 25% of 2025 revenue. Orders fall with the economy, the cost of credit and corporate profits, and customers
+      can default on contracts.
+    source: S1, S20
+    where: Item 1A, risk 5
+    likelihood: 3
+    likelihood_reason: '3: business-jet orders have fallen in past recessions, and S&P says conflict in the Middle East puts pressure
+      on aircraft orders (S20); the backlog covers the near years, not the whole forecast'
+    driver: Gulfstream deliveries
+    mitigant: Aerospace backlog of $21.8 billion and a growing services business
+    warning_sign: Aerospace book-to-bill under 1 for two quarters; rising used-aircraft inventory
+  - area: strategic
+    risk: International customers and export rules
+    detail: 17% of 2025 revenue came from customers outside the United States. Sanctions, export controls or a change in an allied
+      government's budget can stop a program.
+    source: S1, S20
+    where: Item 1A, risk 9
+    likelihood: 2
+    likelihood_reason: '2: S&P expects broad support for allied defense budgets and rising European demand for combat vehicles (S20);
+      the 10-K still lists sanctions and export controls among the risks'
+    driver: Combat revenue
+    mitigant: Revenue spread over many allied governments; currency exposure hedged with forward contracts
+    warning_sign: An export licence refused, or a large European vehicle order cancelled
+  - area: operational
+    risk: Shipyard throughput (suppliers and skilled labor)
+    detail: The yards rely on suppliers that are sometimes the only one or two sources, and on a skilled workforce that is short. Late
+      material and new workers slow the boats and cut the margin.
+    source: S1, S20
+    where: Item 1A, risks 7 and 8
+    likelihood: 4
+    likelihood_reason: '4: S&P says supply chain and labor constraints have pressured shipbuilding since the pandemic and that the gains
+      must be held while capacity expands (S20)'
+    driver: Marine margin
+    mitigant: Navy funding for the submarine supplier base; 44% of U.S. government revenue is cost-reimbursement
+    warning_sign: Marine Systems margin below last year's; a Columbia- or Virginia-class schedule slip
+  - area: operational
+    risk: Cost estimates on fixed-price contracts
+    detail: 51% of U.S. government revenue is fixed-price. Cost growth beyond the estimate is the company's and is booked at once as a
+      cumulative adjustment.
+    source: S1
+    where: Item 1A, risk 6; Item 1 (contracts)
+    likelihood: 3
+    likelihood_reason: '3: production contracts are primarily fixed-price and estimates move every year; a large charge is possible,
+      not expected'
+    driver:
+    - Marine margin
+    - Combat margin
+    mitigant: Mature production programs; contract estimates reviewed every quarter
+    warning_sign: Unfavorable cumulative adjustments rising in the 10-Q revenue note
+  - area: operational
+    risk: New aircraft certification and production ramp
+    detail: New models must meet regulatory requirements outside the company's control. A late certification or a slow ramp holds
+      deliveries back and keeps the margin down.
+    source: S1, S20
+    where: Item 1A, risk 8
+    likelihood: 2
+    likelihood_reason: '2: S&P says the refreshed Gulfstream line gives order momentum (S20); later models still have to be certified'
+    driver: Aerospace margin
+    mitigant: The refreshed product line is in service; orders are backed by deposits
+    warning_sign: A certification or first-delivery date moved on a quarterly call
+  - area: operational
+    risk: Cyber attack on company or customer systems
+    detail: The company holds classified information and runs IT systems for customers. A breach could stop work, bring remediation
+      costs and penalties, and cost contracts.
+    source: S1
+    where: Item 1A, risk 12
+    likelihood: 2
+    likelihood_reason: '2: the 10-K describes constant and evolving threats; a material incident in any one year is unlikely'
+    driver: none
+    impact: 2
+    impact_reason: '2: a stoppage of some weeks at one business plus remediation would cost a few percent of one year''s cash flow,
+      under 5% of value; no model driver measures it'
+    mitigant: Information security staff, training and incident reporting described in Item 1C
+    warning_sign: A Form 8-K under Item 1.05
+  - area: legal
+    risk: Government audits, investigations and suspension
+    detail: Agencies audit contractors routinely. A finding can mean costs not reimbursed, fines, or suspension from doing business with
+      the U.S. government.
+    source: S1
+    where: Item 1A, risk 4; Note M (government contracts)
+    likelihood: 1
+    likelihood_reason: '1: Note M says ongoing audits and investigations are not expected to have a material impact'
+    driver: none
+    impact: 4
+    impact_reason: '4: even a short suspension from new awards would touch the 68% of revenue that comes from the U.S. government,
+      taken as 10% to 20% of value'
+    mitigant: Business systems reviewed by the government every year; no open matter the company calls material
+    warning_sign: A disclosed civil or criminal investigation, or a notice of proposed debarment
+  - area: legal
+    risk: Antitrust class action over naval engineers' pay
+    detail: A 2023 class action alleges shipbuilders agreed not to recruit each other's naval architects and engineers. The appeals
+      court revived it in May 2025; the plaintiffs seek treble damages.
+    source: S1
+    where: Item 3; Note M (litigation)
+    likelihood: 3
+    likelihood_reason: '3: the case was sent back for further proceedings and the company says it cannot express a view on the outcome'
+    driver: none
+    impact: 2
+    impact_reason: '2: the company cannot estimate a loss and says it could be material to results; a share of damages among several
+      defendants is taken as 2% to 5% of value'
+    mitigant: Several defendants share the claim; the defenses have not been tried
+    warning_sign: Class certification, or the Supreme Court declining to hear the case
+  - area: market
+    risk: Higher long-term interest rates
+    detail: The cost of equity starts from the 10-year Treasury yield. A higher yield lowers the value of every future cash flow, and
+      most of this value lies beyond the forecast years.
+    source: S12
+    where: 10-year Treasury yield at the valuation date
+    likelihood: 3
+    likelihood_reason: '3: the 10-year yield has moved by a point within a year more than once since 2022'
+    driver: cost_of_equity
+    mitigant: None inside the company; the DCF sheet's grid shows the value at each cost of equity
+    warning_sign: The 10-year yield a point above its level at the valuation date
+  - area: market
+    risk: Long-run growth below the model's rate
+    detail: Competing demands for federal funds could hold defense spending growth below the economy's for many years, which the
+      terminal growth rate would have to follow.
+    source: S1
+    where: Item 1A, risk 1
+    likelihood: 3
+    likelihood_reason: '3: the 10-K itself names competing demands for federal funds; over decades this is as likely as not'
+    driver: terminal_growth
+    mitigant: A quarter of revenue is business aviation, and services grow with the installed fleet
+    warning_sign: Multi-year budget caps; defense outlays falling as a share of the economy
+  - area: market
+    risk: Foreign currency
+    detail: Forward contracts of $8.5 billion notional hedge Canadian dollar, euro and Swiss franc exposures. A 10% adverse move would
+      cost $566 million before tax on the contracts, offset by the hedged transactions.
+    source: S1
+    where: Item 7A
+    likelihood: 3
+    likelihood_reason: '3: a 10% move in a year is possible for any of the three currencies'
+    driver: none
+    impact: 1
+    impact_reason: '1: $566 million before tax is about half a percent of the equity value, and the hedged commitments offset it'
+    mitigant: Exposures are hedged against firm commitments, not traded
+    warning_sign: A large international contract signed without matching hedges
+  - area: financial
+    risk: Refinancing of maturing notes
+    detail: $1,006 million of debt falls due in 2026 and $1,257 million in 2027. The company refinances through the bond market and
+      commercial paper, backed by bank facilities.
+    source: S1, S20
+    where: Note K (debt), scheduled maturities
+    likelihood: 1
+    likelihood_reason: '1: S&P rates the company A with a positive outlook and calls its liquidity strong (S20)'
+    driver: none
+    impact: 1
+    impact_reason: '1: each year''s maturities are a fraction of one year''s free cash flow and less than the undrawn bank facility'
+    mitigant: $4 billion undrawn committed facility; no commercial paper outstanding at year end
+    warning_sign: A rating below A-; a year in which maturing notes are not replaced and cash falls
+  - area: financial
+    risk: Goodwill and acquisitions
+    detail: Goodwill is tested every year at each reporting unit. A lasting downturn in one business, or an acquisition that falls short,
+      would bring a write-off.
+    source: S1
+    where: Item 1A, risks 10 and 11
+    likelihood: 2
+    likelihood_reason: '2: no reporting unit is described as close to impairment in the risk factors'
+    driver: none
+    impact: 1
+    impact_reason: '1: an impairment is not a cash cost, so it leaves free cash flow to equity and this value unchanged'
+    mitigant: Annual impairment tests; S&P assumes no material acquisitions (S20)
+    warning_sign: A reporting unit's margin well below plan for a year
+  credit_ratings:
+  - agency: S&P Global Ratings
+    rating: A
+    outlook: Positive
+    as_of: '2026-05-28'
+    source: S20
+  credit_ratings_note: Moody's and Fitch were not looked up for this example; S&P's research update is the one page read.
+  debt_maturities:
+    source: S1
+    as_of: '2025-12-31'
+    basis: principal
+    years:
+      '2026': 1006
+      '2027': 1257
+      '2028': 1007
+      '2029': 7
+      '2030': 1007
+      thereafter: 3790
+  undrawn_credit:
+    amount: 4000
+    source: S1, S20
+    note: 10-K, a $4 billion committed facility to March 2027 plus a $1 billion 364-day facility from April 2025; S&P counts an undrawn
+      $4 billion facility as of April 5, 2026, which is used here
+  market_exposures:
+  - exposure: Foreign currency
+    what: Forward contracts of $8.5 billion notional (Canadian dollar, euro, Swiss franc). A 10% unfavorable move would bring hypothetical
+      pretax losses of $68 million recognized and $498 million unrecognized, offset by gains on the hedged transactions.
+    source: S1
+    where: Item 7A
+  - exposure: Interest rates
+    what: $8 billion of fixed-rate debt that cannot be put back to the company. A 10% unfavorable move in rates would not have a material
+      impact on its fair value.
+    source: S1
+    where: Item 7A
+  - exposure: Commodity prices and investments
+    what: Item 7A refers to Note Q; it gives no sensitivity for either.
+    source: S1
+    where: Item 7A; Note Q
+scenarios:
+  probabilities:
+    bull: 0.2
+    base: 0.55
+    bear: 0.25
+  reason: '20 / 55 / 25. The bull and bear ends of every switched driver sit the same distance from its base (rule 0.10), so the weights start
+    at 25 / 50 / 25. Five points move from the bull case to the base: the bull case needs the Gulfstream ramp to reach 200 deliveries a year
+    early and all four segments to beat on revenue and margin together, while the two likeliest risks in the register sit on the bear side
+    of switched drivers (shipyard throughput on the Marine margin, budget delays on Technologies revenue, both scored 4). The bear case stays
+    at 25%: a record backlog (S7) and a positive rating outlook (S20) argue against more.'

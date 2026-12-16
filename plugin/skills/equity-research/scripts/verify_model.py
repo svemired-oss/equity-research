@@ -42,6 +42,8 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_workbook import (COVER_VALUE, HISTORY_ONLY, KE_VALUE, SW_COL, TITLES, Builder, ModelError, expr_sheet_keys,  # noqa: E402
                             key_section)
+import analysis  # noqa: E402
+import risk  # noqa: E402
 
 RECALC_DEFAULT = "/mnt/skills/public/xlsx/scripts/recalc.py"
 ERRORS = ("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!", "#NULL!")
@@ -163,35 +165,549 @@ def operating_income_link(m):
     return hit, ""
 
 
+def debt_bridge_check(m, rep):
+    """v1.21 (outside review of v1.18, Deere and Adobe). One debt figure, tied to the balance sheet, behind every
+    calculation that uses debt. Deere's published model treated 13.8 of 63.9 billion of borrowings as debt: the rest
+    was forecast like a payable and carried no interest, while the leverage ratio used a third figure. Adobe's ratio
+    left out the current part of its notes. The lines are named and totalled here; a borrowing line that is not
+    flagged, or a ratio that does not tie, fails until the model says why."""
+    import rules
+    try:
+        bs = (m.get("balance_sheet") or {}).get("lines", [])
+        yr = (m.get("company") or {}).get("history_years") or [""]
+
+        def lastv(ln):
+            return next((v for v in reversed(ln.get("history") or []) if isinstance(v, (int, float))), None)
+        debt = [ln for ln in bs if ln.get("debt") and ln.get("role") != "credit_line"]
+        loose = [ln for ln in bs if ln.get("kind") == "liability" and "history" in ln and not ln.get("debt")
+                 and rules.is_borrowing(ln.get("concept"), ln.get("label") or ln.get("name"))]
+        said = [ln for ln in loose if not rules.blank(ln.get("debt_reason"))]
+        loose = [ln for ln in loose if ln not in said]
+        total = sum(lastv(ln) or 0 for ln in debt)
+        txt = " + ".join(f"{ln['name']} {lastv(ln) or 0:,.0f}" for ln in debt) or "no debt line"
+        if loose:
+            rep.fail("Every borrowing line counts as debt", "0.15",
+                     "; ".join(f"{ln['name']} {lastv(ln) or 0:,.0f}" for ln in loose[:6]) +
+                     f": borrowed money by its name or tag, but not flagged `debt: true` ({yr[-1]} debt lines: {txt} "
+                     f"= {total:,.0f}). Interest, the terminal bridge, the debt checks and the leverage ratio read "
+                     f"the flag, and an unflagged line is forecast like a payable. Flag it, or give the line a "
+                     f"`debt_reason` saying why it is not a borrowing")
+        else:
+            rep.passed("Every borrowing line counts as debt", "0.15",
+                       f"{yr[-1]}: {txt}" + (f" = {total:,.0f}" if len(debt) > 1 else "") +
+                       ("; not debt, with a reason: " + "; ".join(f"{ln['name']} ({str(ln['debt_reason'])[:80]})"
+                                                                   for ln in said) if said else ""))
+        # which debt lines the forecast charges interest on
+        names = [ln["name"] for ln in debt]
+        charged = set()
+        for sec in ("income_statement", "schedules"):
+            for ln in (m.get(sec) or {}).get("lines", []):
+                f = str(ln.get("forecast", ""))
+                if "{param}" in f or re.search(r"interest", str(ln.get("name", "")), re.I):
+                    charged.update(n for n in names if "{BS:" + n + "}" in f or "{BS:" + n + "@prev}" in f)
+        live = [ln["name"] for ln in debt if (lastv(ln) or 0) > 0]
+        left = [n for n in live if n not in charged]
+        if charged and left:
+            arm = bool(((m.get("cost_of_equity") or {}).get("company_capital_structure") or {}).get("finance_arm"))
+            rep.warn("Interest is charged on every debt line", "0.15",
+                     f"the interest forecast uses {', '.join(sorted(charged))} and not {', '.join(left)}. A rate "
+                     f"worked out on part of the debt is too high for that part and charges nothing on the rest; "
+                     f"use every debt line, or build the interest on the Schedules sheet and say so"
+                     + (". Finance arm: when pretax income is built from segment profit, the arm's profit is "
+                        "already after its own interest; do not take that interest off a second time, and say in "
+                        "the interest line's reason which borrowings the line covers" if arm else ""))
+        elif charged:
+            rep.passed("Interest is charged on every debt line", "0.15", f"{len(charged)} of {len(names)} "
+                       f"debt lines in the interest forecast")
+        ccs = (m.get("cost_of_equity") or {}).get("company_capital_structure") or {}
+        d, mc, de = ccs.get("debt_musd"), ccs.get("market_cap_musd"), ccs.get("debt_to_equity")
+        lines = ccs.get("debt_lines") or []
+        if not lines and not num(d):
+            return                                   # a model written before v1.21 carries no bridge
+        lt = sum((x.get("value") or 0) for x in lines if isinstance(x, dict))
+        why = ccs.get("debt_basis_reason")
+        stated = not rules.blank(why) and bool(rules.source_ids(why))
+        probs = []
+        if num(d) and num(mc) and mc and num(de) and abs(de - d / mc) > 0.0006:
+            probs.append(f"the ratio {de:.4f} is not the bridge's {d:,.0f} / {mc:,.0f} = {d / mc:.4f}")
+        if lines and num(d) and abs(d - lt) > max(1.0, 0.01 * max(abs(d), abs(lt))):
+            probs.append(f"the debt behind the ratio, {d:,.0f}, is not the {ccs.get('debt_as_of', '')} balance "
+                         f"sheet's borrowing lines, {lt:,.0f} ("
+                         + " + ".join(f"{x.get('line')} {x.get('value') or 0:,.0f}" for x in lines[:6]) + ")")
+        rep.facts["Debt bridge"] = (
+            f"{yr[-1]} balance sheet: {txt}" + (f" = {total:,.0f}" if len(debt) > 1 else "") + "; interest on "
+            + (f"{len(charged)} of {len(names)} debt lines" if charged else "a schedule or a typed line")
+            + (f"; leverage ratio {de:.2%} = {d:,.0f} at {ccs.get('debt_as_of', '')} ({ccs.get('debt_basis', '')}) / "
+               f"market value {mc:,.0f}" if num(d) and num(mc) and num(de) else ""))
+        if probs and not stated:
+            rep.fail("Leverage ratio ties to the balance sheet", "0.2",
+                     "; ".join(probs) + ". Use the balance-sheet total, or state in cost_of_equity."
+                     "company_capital_structure.debt_basis_reason which lines are left out and on what basis, with "
+                     "a source id (for a finance arm: the lines, the note that splits them, and the same basis for "
+                     "the peers)")
+        elif ccs.get("finance_arm") and not stated:
+            rep.warn("Leverage ratio ties to the balance sheet", "0.2",
+                     f"{d:,.0f} of consolidated borrowings for a company with a finance arm"
+                     + (" (" + ", ".join(str(x.get("line")) for x in lines if x.get("arm"))[:160] + " name the arm)"
+                        if any(x.get("arm") for x in lines) else "")
+                     + "; the basis is not stated. Say in debt_basis_reason, with a source id, whether the ratio "
+                       "keeps the finance arm's borrowings (and the peers' likewise) or leaves them out")
+        else:
+            rep.passed("Leverage ratio ties to the balance sheet", "0.2",
+                       (f"{d:,.0f} at {ccs.get('debt_as_of', '')}: {ccs.get('debt_basis', '')}" if num(d) else "")
+                       + (f"; basis: {str(why)[:200]}" if stated else ""))
+    except Exception:                  # noqa: BLE001 - a bridge that cannot be read never blocks the other checks
+        return
+
+
+def finance_arm_funding_check(rep, b, V, m):
+    """v1.21 (outside review of v1.18, Deere). A finance arm borrows to lend, so its borrowings and its lending
+    move together. Deere's published model held the lending flat (59.0 billion of financing receivables and leased
+    equipment) while two borrowing lines grew with sales like a payable: 8.0 billion of new borrowing with no asset
+    behind it went to owners' cash flow, 9.5% of the value (dev/deere_debt_diagnostic.py). The opposite pair,
+    lending that grows beside flat borrowings, takes the growth out of owners' cash flow. Nothing is set here: the
+    two changes are shown, and a gap above a tenth of the larger of the two asks for the run's reason (a tenth, so
+    that a bond repaid or issued by the industrial side does not raise it)."""
+    import rules
+    try:
+        bs = (m.get("balance_sheet") or {}).get("lines", [])
+        rows = b.rows.get("BS", {})
+        lend = [ln for ln in bs if ln.get("kind") == "asset" and ln.get("name") in rows
+                and rules.finance_arm_lending(ln.get("concept"), ln.get("label") or ln.get("name"))]
+        debt = [ln for ln in bs if ln.get("debt") and ln.get("role") != "credit_line" and ln.get("name") in rows]
+        if not lend or not debt:
+            return
+        cols = [b.hcols[-1]] + list(b.fcols)
+
+        def tot(lines):
+            return [sum(v for v in col if num(v)) for col in zip(*(V.line("BS", ln["name"], cols) for ln in lines))]
+        L, D = tot(lend), tot(debt)
+        ta_n = (m.get("balance_sheet") or {}).get("total_assets_line")
+        ta = V.line("BS", ta_n, cols[:1])[0] if ta_n in rows else None
+        ccs = (m.get("cost_of_equity") or {}).get("company_capital_structure") or {}
+        if not L[0] or not (ccs.get("finance_arm") or (num(ta) and ta and L[0] >= rules.CAPTIVE_SHARE * ta)):
+            return
+        dl, dd = L[-1] - L[0], D[-1] - D[0]
+        gap = dd - dl
+        y0, y1 = (m.get("company") or {}).get("history_years", [""])[-1], b.fcst[-1]
+        detail = (f"lending ({', '.join(ln['name'] for ln in lend)[:140]}) goes from {L[0]:,.0f} in {y0} to "
+                  f"{L[-1]:,.0f} in {y1} ({dl:+,.0f}); borrowings from {D[0]:,.0f} to {D[-1]:,.0f} ({dd:+,.0f})")
+        if abs(gap) <= rules.FUNDING_GAP * max(L[0], D[0]):
+            rep.passed("Finance arm: borrowings move with the lending they fund", "0.15", detail)
+            return
+        detail += (f": borrowings rise {gap:,.0f} more than the lending, and borrowing with no lending behind it "
+                   f"reaches owners' cash flow" if gap > 0 else
+                   f": borrowings fall {-gap:,.0f} behind the lending, and owners' cash flow pays the difference")
+        why = (m.get("dcf") or {}).get("finance_arm_funding_reason")
+        if not rules.blank(why):
+            rep.warn("Finance arm: borrowings move with the lending they fund", "0.15",
+                     f"{detail}; your call, because: {str(why)[:200]}")
+        else:
+            rep.warn("Finance arm: borrowings move with the lending they fund", "0.15",
+                     f"{detail}. Forecast the finance arm's borrowings and the lending they fund on one basis (both "
+                     f"held, or borrowings as a share of the lending), or give the cited reason in "
+                     f"`dcf.finance_arm_funding_reason`")
+    except Exception:                  # noqa: BLE001 - a line that cannot be read never blocks the other checks
+        return
+
+
+def filing_extract_check(m, rep, run_dir):
+    """v1.21 (review, Dec 13 2026): every figure read from the filings is compared with the read-only extract the
+    draft wrote (`filing_extract.json`), one figure at a time. Tie-outs test totals, so $100M moved from one
+    reported segment to another passed all of them. A figure may differ only where the model's `corrections` list
+    records it with a reason and a source; those are printed as a warning so a reader sees each one."""
+    import rules
+    corr = [c for c in m.get("corrections") or [] if isinstance(c, dict)]
+    ids = {str(s_.get("id")) for s_ in m.get("sources") or []}
+    bad = []
+    for c in corr:
+        what = c.get("field") or f"{c.get('line')} {c.get('year')}"
+        if rules.blank(c.get("reason")):
+            bad.append(f"{what}: no reason")
+        got = rules.source_ids(c.get("source"))
+        if not got or [x for x in got if x not in ids]:
+            bad.append(f"{what}: source {str(c.get('source'))[:30]!r} names no source in the list")
+    if corr:
+        rep.verdict("Corrections carry a reason and a source", "0.12", bad,
+                    f"{len(corr)} corrected filing figure(s), each with a reason and a source id")
+    path = os.path.join(run_dir, rules.EXTRACT_FILE)
+    ex = None
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                ex = json.load(fh)
+        except (OSError, ValueError):
+            ex = {}
+        if not ex or ex.get("sha256") != rules.extract_digest(ex):
+            rep.fail("Filing extract is as the draft wrote it", "0.12",
+                     f"{rules.EXTRACT_FILE} was changed after the draft wrote it (its figures no longer match its "
+                     f"digest); run scripts/draft_model.py again")
+            ex = None
+    if ex:
+        renamed = (m.get("compiled_from") or {}).get("renamed") or {}
+        changed, st = rules.extract_compare(m, ex, renamed, corr)
+        typed = []
+        back = {v: k for k, v in renamed.items()}
+        for sec, sh in rules.SHEET_OF.items():
+            for ln in (m.get(sec) or {}).get("lines") or []:
+                if isinstance(ln.get("history"), list) \
+                        and f"{sh}:{back.get(ln.get('name'), ln.get('name'))}" not in ex.get("lines", {}):
+                    typed.append((f"{sh}:{ln.get('name')}", ln.get("history_source")))
+        rep.verdict("Filing figures match the filing extract", "0.12", [rules.figure_text(c) for c in changed],
+                    f"{st['figures']} figures on {st['lines']} lines are as read from the filings"
+                    + (f"; {len(corr)} corrected (listed under warnings)" if corr else "")
+                    + (f"; {len(typed)} line(s) typed by this run are not in the extract" if typed else ""))
+        loose = [f"{k}: {str(src)[:40]!r}" for k, src in typed
+                 if not rules.source_ids(src) and not str(src or "").lower().startswith("model")]
+        if typed:
+            rep.verdict("History typed by this run names its filing", "0.12", loose,
+                        f"{len(typed)} line(s) typed by this run, each with a source id: "
+                        + ", ".join(k for k, _ in typed[:8]), "WARN")
+        rep.facts["Filing extract"] = (f"{st['figures']} figures on {st['lines']} lines match; {len(corr)} corrected; "
+                                       f"{len(typed)} line(s) typed by this run")
+    if corr:
+        def one(c):
+            what = c.get("field") or f"{c.get('line')} {c.get('year')}" + \
+                ("" if c.get("series", "history") == "history" else f" ({c.get('series')} row)")
+            return f"{what}: {fmt(c.get('was'))} -> {fmt(c.get('value'))} ({c.get('reason')}; {c.get('source')})"
+        rep.warn("Filing figures corrected by this run", "0.12",
+                 f"{len(corr)} figure(s) differ from the filing data on purpose: " + "; ".join(one(c) for c in corr[:12])
+                 + (f"; and {len(corr) - 12} more" if len(corr) > 12 else ""))
+
+
+KE_RANGE_ALLOWANCE = 0.005     # the analyst-range alert fires only beyond 50 basis points outside the range
+
+
+def dividend_problems(m):
+    """v2.5.1 (Stryker, Dec 15 2026: three runs passed the v2.4 check with $3.52 or $3.60 a year, a 10-Q figure and a
+    year-old declaration, when $0.92 a quarter had been declared a week earlier). A payer's Cover dividend is the
+    newest declaration: cover.dividend_declaration {per_payment, payments_per_year, declared, source}, cited to a
+    primary source (the company's site, its newswire release or an SEC filing), no older than one payment interval
+    and a few weeks, and the indicated annual dividend equal to it."""
+    import rules
+    cv, last_dps = m.get("cover") or {}, (m.get("equity") or {}).get("last_dividend_per_share")
+    ind = cv.get("indicated_annual_dividend")
+    num_ = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)        # noqa: E731
+    payer = (num_(ind) and ind > 0) or (num_(last_dps) and last_dps > 0)
+    if not payer:
+        return []
+    dd = cv.get("dividend_declaration")
+    how = ("give cover.dividend_declaration {per_payment, payments_per_year, declared: YYYY-MM-DD, source} from the "
+           "company's newest dividend announcement (its investor relations news page, its newswire release or an "
+           "8-K), not a 10-Q, a 10-K or a market data page")
+    got = rules.declared_dividend(cv)
+    if not isinstance(dd, dict) or got is None:
+        return [f"no complete dividend declaration: {how}"]
+    annual, per, n, declared = got
+    out = []
+    if num_(ind) and abs(ind - annual) > 0.006:
+        out.append(f"indicated annual dividend {ind:,.2f} is not {per:,.4g} x {n:g} = {annual:,.2f} (the declaration)")
+    try:
+        d0 = dt.date.fromisoformat(declared[:10])
+    except ValueError:
+        return out + [f"declared {declared!r}: write the declaration date as YYYY-MM-DD"]
+    vd = str((m.get("company") or {}).get("valuation_date", "today"))
+    try:
+        v0 = dt.date.fromisoformat(vd[:10])
+    except ValueError:
+        v0 = dt.date.today()
+    limit = round(365 / n) + rules.DECLARATION_SLACK
+    if (d0 - v0).days > 1:
+        out.append(f"declared {d0} is after the valuation date {v0}")
+    elif (v0 - d0).days > limit:
+        out.append(f"declared {d0}, {(v0 - d0).days} days before the valuation date {v0}: a company paying {n:g} "
+                   f"times a year declares again within about {round(365 / n)} days, so a newer declaration is "
+                   f"likely; take the newest one from the company's news page")
+    out += filing_dividend_problems(m, per, n, dd)
+    sid = str(dd.get("source") or "").strip()
+    src = next((x for x in m.get("sources") or [] if str(x.get("id")) == sid), None)
+    co = m.get("company") or {}
+    if not src:
+        out.append(f"declaration source {sid or '(none)'} is not in the sources list")
+    elif not rules.primary_host(src.get("url"), co.get("name", ""), co.get("ticker", "")):
+        out.append(f"declaration source {sid} ({src.get('url') or 'no url'}) is not a primary source: cite the "
+                   f"company's own release (its site or a newswire) or an SEC filing")
+    return out
+
+
+DIVIDEND_FILING_GAP = 0.05     # the Cover's payment may sit this far below the 10-Q quarter's own figure
+DIVIDEND_CUT_WORDS = re.compile(r"\bcut\b|reduc|lower|suspend|equivalent|unvested|award|rsu", re.I)
+
+
+def filing_dividend(m, n):
+    """v2.5.3: (per-payment dividend the latest 10-Q quarter shows, how it was read) from
+    company.year1_evidence.dividends_quarter, or (None, "") when the draft found none. A quarter's total is put on a
+    per-share basis with the quarter's diluted share count, else today's; a quarter that holds two declarations of
+    a quarterly payer (declared early) counts as two."""
+    dq = ((m.get("company") or {}).get("year1_evidence") or {}).get("dividends_quarter")
+    num_ = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0      # noqa: E731
+    if not isinstance(dq, dict):
+        return None, ""
+    k = max(1.0, round((n or 4) / 4))                    # declarations in a quarter: 1 for quarterly, 3 for monthly
+    if num_(dq.get("per_share")):
+        return dq["per_share"] / k, f"{dq['per_share']:,.4g} a share declared in the quarter to {dq.get('end', '')}"
+    sh = dq.get("shares")
+    if not num_(sh):
+        sh = (m.get("equity") or {}).get("current_share_count")
+        sh = sh.get("value") if isinstance(sh, dict) else sh
+    if not (num_(dq.get("value")) and num_(sh)):
+        return None, ""
+    return dq["value"] / sh / k, (f"{dq['value']:,.0f} declared in the quarter to {dq.get('end', '')} on {sh:,.0f}M "
+                                  f"shares = {dq['value'] / sh:,.4g} a share")
+
+
+def filing_dividend_problems(m, per, n, dd):
+    """v2.5.3 (outside review of the v2.5.2 runs: Delta's run had no web, typed 0.20 a quarter as the latest
+    declaration, and the check passed it; Delta had declared 0.215, and its 10-Q shows 142 declared in the quarter
+    on about 659 million shares). A declaration below what the latest 10-Q quarter already declared is a cut, and a
+    cut needs its own note; a payment twice the quarter's would be an annual figure typed as one payment."""
+    fd, how = filing_dividend(m, n)
+    if not fd:
+        return []
+    note = str(dd.get("note") or "")
+    if per < fd * (1 - DIVIDEND_FILING_GAP):
+        if fd > 1.7 * per and per >= fd / 2 * (1 - DIVIDEND_FILING_GAP):
+            return []                                    # the quarter held two declarations (one paid early)
+        if DIVIDEND_CUT_WORDS.search(note):
+            return []
+        return [f"{per:,.4g} a payment is below the latest 10-Q quarter ({how}): take the newest declaration from "
+                f"the company's dividend announcement; if it is right (a cut after the quarter, or dividend "
+                f"equivalents on unvested awards in the 10-Q's total), say which in cover.dividend_declaration.note"]
+    return []
+
+
+def dividend_ok(m):
+    import rules
+    got = rules.declared_dividend(m.get("cover") or {})
+    if not got:
+        return "not a dividend payer"
+    annual, per, n, declared = got
+    fd, how = filing_dividend(m, n)
+    return f"{per:,.4g} x {n:g} = {annual:,.2f} a share, declared {declared} " \
+           f"({(m['cover']['dividend_declaration'] or {}).get('source', '')})" + \
+        (f"; the latest 10-Q quarter: {how}" if fd else "")
+
+
+CAPEX_NAME = re.compile(r"(purchases?|additions?|acquisitions?|payments?|expenditures?) (of|to|for) (property|plant|"
+                        r"pp&e|capital assets|premises)|capital expenditures|capital spending", re.I)
+
+
+def required_schedules(m):
+    """v2.5.1 (Stryker, Dec 15 2026: two of three runs passed with an empty Schedules sheet, so forecast investing
+    cash flow was zero and forecast EBITDA blank). What the reported statements say the Schedules sheet must carry,
+    and what is missing: capital spending and depreciation when the company reports capex and property, and the
+    run-off of intangibles when the cash flow statement adds back their amortization on its own line. Also any main
+    sheet left without a forecast."""
+    import skeleton as SK
+    miss = []
+    for sec, title in (("revenue", "Revenue Model"), ("income_statement", "Income Statement"),
+                       ("balance_sheet", "Balance Sheet")):
+        if not any(ln.get("forecast") or ln.get("sum") or ln.get("formula")
+                   for ln in (m.get(sec) or {}).get("lines") or []):
+            miss.append(f"the {title} sheet has no forecast lines")
+    cf = (m.get("cash_flow_history") or {}).get("lines") or []
+    bs = (m.get("balance_sheet") or {}).get("lines") or []
+    sch = (m.get("schedules") or {}).get("lines") or []
+    names = {ln["name"] for ln in sch}
+
+    def reads(f):
+        return re.findall(r"\{Sch:([^{}@]+)(?:@prev)?\}", str(f or ""))
+
+    reach = {x for ln in bs for x in reads(ln.get("forecast"))}
+    reach |= {x for ln in bs for sp in ln.get("cf_split") or [] for x in reads(sp[2] if len(sp) > 2 else "")}
+    grew = True
+    while grew:
+        grew = False
+        for ln in sch:
+            if ln["name"] in reach:
+                for x in re.findall(r"\{([^{}@:]+)(?:@prev)?\}", str(ln.get("forecast") or "")):
+                    if x in names and x not in reach:
+                        reach.add(x)
+                        grew = True
+
+    def recent(d):
+        return [v for v in (d.get("history") or [])[-3:] if isinstance(v, (int, float)) and v]
+
+    caps = SK.capex_lines(cf) or [d for d in cf if CAPEX_NAME.search(d.get("name", "")) and recent(d)
+                                  and all(v < 0 for v in recent(d))]
+    ppe = any(SK.PPE_NAME.search(ln["name"]) and (recent(ln) or ln.get("formula") or ln.get("sum")) for ln in bs)
+    if ppe and any(recent(c) for c in caps):
+        for role, what in (("capex", "capital expenditures"), ("depreciation", "depreciation")):
+            ln = next((d for d in sch if d.get("role") == role), None)
+            if not ln:
+                miss.append(f"capital expenditures: the cash flow statement reports {caps[0]['name']} but no "
+                            f"Schedules line has role capex, so forecast investing cash flow is missing"
+                            if role == "capex" else
+                            "depreciation: no Schedules line has role depreciation, so forecast EBITDA is blank")
+            elif ln["name"] not in reach:
+                miss.append(f"{what}: Sch:{ln['name']} is not read by any balance sheet line")
+    am, it = SK.amortization_line(cf), SK.intangibles_line(bs)
+    last_it = next((v for v in reversed((it or {}).get("history") or []) if isinstance(v, (int, float))), 0)
+    if am and it and last_it > 0 and not reads(it.get("forecast")):
+        a = next((abs(v) for v in reversed(am["history"]) if isinstance(v, (int, float))), 0)
+        miss.append(f"amortization of intangibles: the cash flow statement adds back {a:,.0f} a year "
+                    f"({am['name']}) but BS:{it['name']} does not read a Schedules line, so it is never added back")
+    return miss
+
+
+def da_problems(m):
+    """v2.5.2 (Home Depot live, Dec 15 2026: the Schedules sheet showed depreciation 3,514 and amortization of
+    intangibles 3,514 for the same year, when the 10-K's amortization was 607, so historical EBITDA counted
+    depreciation twice). Two checks: amortization of intangibles never carries the depreciation figure, and the
+    schedule's amortization history is no more than the cash flow statement's own amortization line where there is one."""
+    import skeleton as SK
+    years = m["company"].get("history_years") or []
+    out = []
+
+    def typed(d):
+        return [v if isinstance(v, (int, float)) else None for v in (d.get("history") or [])]
+
+    lines = [(sec, d) for sec in ("schedules", "income_statement") for d in (m.get(sec) or {}).get("lines") or []
+             if d.get("history") and not d.get("header") and not d.get("member")]
+    amort = [(s, d) for s, d in lines if SK.is_amortization(d) or d["name"] == SK.SCH_AMORT]
+    dep = [(s, d) for s, d in lines if (d.get("role") == "depreciation" or re.search(r"depreciation", d["name"], re.I))
+           and (s, d) not in amort]
+    tag = {"schedules": "Sch", "income_statement": "IS"}
+    for sa, a in amort:
+        for sd, d in dep:
+            same = [(y, x) for y, x, z in zip(years, typed(a), typed(d))
+                    if x is not None and z is not None and abs(x) > 1 and abs(abs(x) - abs(z)) < 0.5]
+            if len(same) >= 2:
+                out.append(f"{tag[sa]}:{a['name']} carries the same history as {tag[sd]}:{d['name']} "
+                           f"({', '.join(f'{y} {abs(x):,.0f}' for y, x in same[-2:])}): one figure counted twice")
+    # the cash flow statement's amortization line can hold more than intangibles (GD: "Amortization of intangibles
+    # and finance lease assets", 244 against the schedule's 174), never less, so the schedule may not exceed it
+    am = SK.amortization_line((m.get("cash_flow_history") or {}).get("lines") or [])
+    if am:
+        for sa, a in amort:
+            if sa != "schedules":
+                continue
+            off = [f"{y} {abs(x):,.0f} vs {abs(z):,.0f}" for y, x, z in zip(years, typed(a), typed(am))
+                   if x is not None and z is not None and abs(x) > abs(z) + 2 + 0.005 * abs(z)]
+            if off:
+                out.append(f"Sch:{a['name']} history is more than the cash flow statement's {am['name']} "
+                           f"({'; '.join(off[-2:])})")
+    return out
+
+
+BUYBACK_MATERIAL = 0.05
+
+
+def buyback_problems(m):
+    """v2.5.2 (Salesforce live, Dec 15 2026): the 25 billion accelerated buyback, completed before the valuation date
+    (133 million shares at 187.91, plus 11 million in the market), was re-priced at today's 164.50, so year 1 retired
+    194 million shares instead of the 144 million the 10-Q reports. A completed buyback keeps the shares it
+    actually retired; one this year worth 5% or more of the market value must be given as reported."""
+    import rules
+    e, out = m.get("equity") or {}, []
+    ev = ((m.get("company") or {}).get("year1_evidence") or {}).get("repurchases") or {}
+    ytd = ev.get("ytd")
+    price = (m.get("cost_of_equity") or {}).get("current_price")
+    cur = (e.get("current_share_count") or {}).get("value") if isinstance(e.get("current_share_count"), dict) else None
+    d = e.get("repurchased_to_date")
+    if isinstance(d, dict):
+        v, n = d.get("value"), d.get("shares")
+        if not (isinstance(v, (int, float)) and v > 0 and isinstance(n, (int, float)) and n > 0):
+            out.append("equity.repurchased_to_date needs the cash paid (value) and the shares retired (shares), "
+                       "both above zero, as the latest 10-Q reports them")
+            return out
+        if not rules.source_ids(d.get("source")) or rules.blank(d.get("reason")):
+            out.append("equity.repurchased_to_date needs a reason and a source id (the 10-Q)")
+        if isinstance(price, (int, float)) and price > 0 and not 0.5 <= (v / n) / price <= 2.0:
+            out.append(f"equity.repurchased_to_date: {v:,.0f} for {n:,.1f}M shares is {v / n:,.2f} a share, "
+                       f"outside half to twice today's price {price:,.2f}; check the unit (millions of shares)")
+        if isinstance(ytd, (int, float)) and ytd and abs(v - ytd) > 1 + 0.01 * ytd:
+            out.append(f"equity.repurchased_to_date: {v:,.0f} paid, but the 10-Q's cash flow statement shows "
+                       f"{ytd:,.0f} for the {ev.get('months', '?')} months to {ev.get('period_end', '?')}")
+    elif isinstance(ytd, (int, float)) and isinstance(price, (int, float)) and isinstance(cur, (int, float)) \
+            and price > 0 and cur > 0 and ytd >= BUYBACK_MATERIAL * price * cur:
+        out.append(f"the 10-Q shows {ytd:,.0f} already paid for buybacks this year ({ytd / (price * cur):.0%} of "
+                   f"market value) but equity.repurchased_to_date is missing: give the cash and the shares retired "
+                   f"as the 10-Q reports them, so year 1 does not re-price a completed buyback at today's price")
+    return out
+
+
+def buyback_ok(m):
+    d = (m.get("equity") or {}).get("repurchased_to_date")
+    if isinstance(d, dict) and d.get("shares"):
+        return (f"{d['shares']:,.1f}M shares for {d['value']:,.0f} ({d['value'] / d['shares']:,.2f} a share) to "
+                f"{d.get('period_end', '?')} ({d.get('source', '')}), retired as reported in year 1")
+    return f"no buyback this year worth {BUYBACK_MATERIAL:.0%} of market value or more"
+
+
 def static_checks(m, rep):
     # 0.1: every input carries a reason and a source
+    # v1.21 (outside review of v1.18): a source of "TBD" and a reason of YAML null both passed, because any text
+    # counted, and `str(None)` is the text "None". A reason must say something (rules.blank), and a source must name
+    # at least one id of the source list.
+    import rules
+    ids = {str(s.get("id")) for s in m.get("sources", [])}
     missing = []
+
+    def src_problem(v):
+        if rules.blank(v):
+            return "no source"
+        named = rules.source_ids(v)
+        if not named:
+            return f"source {str(v)[:40]!r} names no source id (S1, S2...)"
+        return ""               # an id that is not in the list is reported by "Source ids resolve"
+
+    def need_both(where, p, fields=("reason", "source"), plain_source_ok=False):
+        for f in fields:
+            v = p.get(f)
+            if f == "source":
+                prob = "" if (plain_source_ok and not rules.blank(v)) else src_problem(v)
+                if prob:
+                    missing.append(f"{where}: {prob}")
+            elif rules.blank(v):
+                missing.append(f"{where}: no {f}" + (f" ({str(v)[:20]!r} is a placeholder)"
+                                                     if v is not None and str(v).strip() else ""))
     for key in expr_sheet_keys(m):
         for ln in m.get(key_section(key), {}).get("lines", []):
             p = ln.get("param")
             if p:
-                for f in ("reason", "source"):
-                    if not str(p.get(f, "")).strip():
-                        missing.append(f"{TITLES[key]} / {ln['name']}: no {f}")
+                # the credit line is model plumbing (zero unless cash runs short), not a sourced assumption
+                need_both(f"{TITLES[key]} / {ln['name']}", p, plain_source_ok=ln.get("role") == "credit_line")
     for field, p in m.get("equity", {}).items():
         if isinstance(p, dict):
             # base "ke" is a method rule (buyback price grows at the cost of equity), so it needs a reason only
-            for f in ("reason",) if p.get("base") == "ke" else ("reason", "source"):
-                if not str(p.get(f, "")).strip():
-                    missing.append(f"Changes in Equity / {field}: no {f}")
+            need_both(f"Changes in Equity / {field}", p, ("reason",) if p.get("base") == "ke" else ("reason", "source"))
     k = m.get("cost_of_equity", {})
     need = [("S&P 500 inputs", k.get("sp500", {}).get("source")), ("risk-free rate", k.get("risk_free_source")),
             ("current price", k.get("price_source")), ("historical beta", k.get("historical_beta", {}).get("source")),
             ("equity risk premium", k.get("erp_source")),
             ("company capital structure", k.get("company_capital_structure", {}).get("source"))]
     fw = k.get("forward_beta", {})
-    need.append(("forward beta", fw.get("source") if fw.get("available", True) else fw.get("reason")))
+    if fw.get("available", True):
+        need.append(("forward beta", fw.get("source")))
+    elif rules.blank(fw.get("reason")):
+        missing.append("Ke / forward beta: marked unavailable with no reason")
     need += [(f"peer {p.get('ticker')}", p.get("source")) for p in k.get("comparable_peers", [])]
-    missing += [f"Ke / {what}: no source" for what, v in need if not str(v or "").strip()]
-    if not str(m.get("dcf", {}).get("terminal_growth_reason", "")).strip():
+    missing += [f"Ke / {what}: {src_problem(v)}" for what, v in need if src_problem(v)]
+    if rules.blank(m.get("dcf", {}).get("terminal_growth_reason")):
         missing.append("DCF / terminal growth: no reason")
-    rep.verdict("Every input has a reason and a source", "0.1", missing, "all inputs carry both")
+    rep.verdict("Every input has a reason and a source", "0.1", missing, "all inputs carry both", limit=10)
     restated_segments_check(m, rep)
+    debt_bridge_check(m, rep)
+    # v1.21 (outside review, Deere): dividends declared per share were forecast as a percentage of revenue (4.77
+    # beside 6.48 on Changes in Equity). A per-share figure is never a share of sales.
+    try:
+        isl = (m.get("income_statement") or {}).get("lines", [])
+        revs = [ln["name"] for ln in isl if ln.get("role") == "revenue"]
+        per = [ln for ln in isl if not ln.get("header") and (
+            ln.get("format") == "num2" or re.search(r"per (common |ordinary |diluted |basic )?share", str(ln.get("name")),
+                                                    re.I))]
+        off = [ln["name"] for ln in per
+               if "{param}" in str(ln.get("forecast", "")) and (
+                   any("{" + r + "}" in str(ln.get("forecast", "")) for r in revs)
+                   or "% of revenue" in str((ln.get("param") or {}).get("label", "")))]
+        if per:
+            rep.verdict("Per-share lines are not a share of sales", "0.1",
+                        [f"{n}: forecast as a percentage of revenue. Link a dividend per share to "
+                         f"{{Eq:Dividend per share}}; hold or build any other per-share line from its own driver"
+                         for n in off], f"{len(per)} per-share line(s), none forecast from revenue")
+    except Exception:                  # noqa: BLE001
+        pass
     smoke = [t for t in walk_strings(m) if t.strip().lower() == "smoke"]
     if smoke:
         rep.fail("No smoke-test placeholders", "design",
@@ -313,6 +829,17 @@ def static_checks(m, rep):
     rep.passed("Lines on draft defaults", "0.7", f"{len(dflt)}: " + ", ".join(dflt[:12])
                + (f" (+{len(dflt) - 12} more)" if len(dflt) > 12 else "") if dflt else "none")
 
+    rep.verdict("Required schedules are built", "0.34", required_schedules(m),
+                "capital spending, depreciation and amortization run through the Schedules sheet")
+
+    rep.verdict("Cover dividend is the latest declaration", "0.34", dividend_problems(m),
+                dividend_ok(m))
+
+    rep.verdict("Depreciation and amortization are counted once", "0.35", da_problems(m),
+                "amortization of intangibles has its own history, within the cash flow statement's line where it has one")
+
+    rep.verdict("Completed buybacks keep their reported shares", "0.35", buyback_problems(m), buyback_ok(m))
+
     c = m["company"]
     vd = str(c.get("valuation_date", "today")).lower()
     why = str(c.get("valuation_date_reason", ""))
@@ -342,8 +869,85 @@ def static_checks(m, rep):
 
 
 # ---------------------------------------------------------------- workbook formula checks (before recalculation)
+_REF = re.compile(r"(?:'((?:[^']|'')+)'|([A-Za-z_][\w.]*))!(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)"
+                  r"|(?<![A-Za-z_!$'\d.])(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)(?![\w(!])")
+
+
+def precedents(wb, start):
+    """Every cell the start cells' formulas read, directly or through other cells: (sheet title, row, col)."""
+    from openpyxl.utils.cell import range_boundaries
+    seen, todo = set(), list(start)
+    while todo:
+        key = todo.pop()
+        if key in seen:
+            continue
+        seen.add(key)
+        sh, r, c = key
+        if sh not in wb.sheetnames:
+            continue
+        v = wb[sh].cell(r, c).value
+        if not (isinstance(v, str) and v.startswith("=")):
+            continue
+        f = re.sub(r'"[^"]*"', '""', v)
+        for mo in _REF.finditer(f):
+            sheet = (mo.group(1) or "").replace("''", "'") or mo.group(2) or sh
+            rng = mo.group(3) or mo.group(4)
+            try:
+                c1, r1, c2, r2 = range_boundaries(rng.replace("$", ""))
+            except ValueError:
+                continue
+            if (r2 - r1 + 1) * (c2 - c1 + 1) > 20000:
+                continue
+            for rr in range(r1, r2 + 1):
+                for cc in range(c1, c2 + 1):
+                    if (sheet, rr, cc) not in seen:
+                        todo.append((sheet, rr, cc))
+    return seen
+
+
+def value_path_check(b, wb, rep):
+    """v2.5 (outside review of the v2.4 runs: Philip Morris's capex assumption moved from 3.4% to 4.4% of revenue and
+    the value did not move, because the balance-sheet-derived FCFE never read that schedule): every forecast
+    assumption feeds the value per share, or says it is kept for reference. A warning, so the reader knows which
+    inputs are display only."""
+    D = b.rows["DCF"]
+    start = [(TITLES["DCF"], D[k], 2) for k in ("Value per share", "12-month target") if k in D]
+    seen = precedents(wb, start)
+    # display by design: with operating income built on the Revenue sheet (rule 0.17a) the income statement's cost
+    # lines above it only split that figure into costs, and diluted shares serve earnings per share
+    oi = role_line(b.m, "income_statement", "operating_income")
+    oi_row = b.rows["IS"].get(oi) if oi else None
+    oi_built = bool(oi_row) and bool(operating_income_link(b.m)[0])
+    idle, kept, shown = [], [], []
+    for key in b.expr_sheets:
+        for ln in b.m.get(key_section(key), {}).get("lines", []):
+            p = ln.get("param")
+            if not p or ("param", ln["name"]) not in b.rows[key]:
+                continue
+            r = b.rows[key][("param", ln["name"])]
+            if any((TITLES[key], r, c) in seen for c in b.fcols):
+                continue
+            label = f"{TITLES[key]} / {ln['name']} ({p.get('label', 'assumption')})"
+            if ln.get("reference") or p.get("reference"):
+                kept.append(label)
+            elif key == "IS" and ((oi_built and b.rows["IS"][ln["name"]] < oi_row)
+                                  or re.search(r"dilut|per share|\bEPS\b", ln["name"], re.I)):
+                shown.append(ln["name"])
+            else:
+                idle.append(label)
+    ok = ("every forecast assumption feeds the value per share"
+          + (f"; display only by design: {', '.join(shown[:6])} (cost lines split operating income built on the "
+             f"Revenue sheet; diluted shares serve earnings per share)" if shown else "")
+          + (f"; kept for reference, moving nothing: {', '.join(kept[:6])}" if kept else ""))
+    rep.verdict("Every assumption moves the value", "0.1",
+                [f"{x}: no cell on the way to the value per share reads it, so changing it changes nothing. Make "
+                 f"the model use it, remove it, or mark the line `reference: true` if it is only there to show "
+                 f"something" for x in idle], ok, level="WARN", limit=4)
+
+
 def formula_checks(b, path, rep):
     wb = openpyxl.load_workbook(path)
+    value_path_check(b, wb, rep)
     typed = []
     for key in b.expr_sheets:
         ws = wb[TITLES[key]]
@@ -444,7 +1048,9 @@ def steady_checks(rep, b, V, m):
         if not off:
             rep.passed(check, rule, detail)
         elif why(key):
-            rep.passed(check, rule, f"{detail}; kept, because: {why(key)[:200]}")
+            # v1.20 (NFLX b live, v1.17 round: cash at 6.4% of revenue against a 16.3% minimum sat under Passed):
+            # a departure with its reason is a judgment to review, so it shows under Warnings, as rule 0.26's do
+            rep.warn(check, rule, f"{detail}; your call, because: {why(key)[:200]}")
         else:
             rep.warn(check, rule, f"{detail}. {fix}, or give the cited reason in `dcf.{key}`")
     # v1.11 (Sravan, Dec 8 2026): revenue is built from operating drivers, as in the professor's AAPL model
@@ -629,8 +1235,15 @@ def run_consistency_checks(rep, b, V, m):
             if len(hist) >= 3 and mg[-1] is not None:
                 lo, hi = min(hist), max(hist)
                 off = mg[-1] > hi + R16.MARGIN_BAND or mg[-1] < lo - R16.MARGIN_BAND
+                # v1.20 (MCD a 47.0% vs 46.1%, DAL b 10.5% vs 9.7%): a margin past the range but inside the
+                # 1-point allowance passed with a line that read as if it were inside; the line now says which
+                edge = ""
+                if not off and (mg[-1] > hi or mg[-1] < lo):
+                    edge = (f" ({abs(mg[-1] - (hi if mg[-1] > hi else lo)) * 100:.1f} points "
+                            f"{'above' if mg[-1] > hi else 'below'} the range, inside the "
+                            f"{R16.MARGIN_BAND * 100:.0f}-point allowance)")
                 gate("Final-year operating margin inside the 5-year range", off,
-                     f"{b.fcst[-1]} {mg[-1]:.1%}; the last {len(hist)} years ran {lo:.1%} to {hi:.1%}",
+                     f"{b.fcst[-1]} {mg[-1]:.1%}; the last {len(hist)} years ran {lo:.1%} to {hi:.1%}{edge}",
                      "margin_path_reason",
                      "A margin the company has not earned in five years needs a named cause (mix, a cost programme "
                      "with a stated target, guidance)")
@@ -728,24 +1341,214 @@ def run_consistency_checks(rep, b, V, m):
         pass
 
 
+def dcf_timing_check(rep, b, V, D, m, ke):
+    """v1.21 (outside review of v1.18, Dec 13 2026). The DCF dated Home Depot's and Johnson & Johnson's forecast
+    years a year early, and counted in full a year that was partly over (Deere). Nothing checked the dates. Here the
+    period ends are read back from the recalculated sheet and tested against the last reported year end, and the
+    present value of the forecast years is rebuilt from the dates and the raw FCFE row alone (the sheet's own
+    weighted rows are not used) for both the value today and the 12-month target."""
+    import datetime as _dt
+    if "cv_date" not in D or not num(ke):
+        return
+    c = m.get("company") or {}
+    cols = list(range(3, 3 + len(b.fcst)))
+
+    def d_(v):
+        return v.date() if isinstance(v, _dt.datetime) else v if isinstance(v, _dt.date) else None
+    ends = [d_(V.get("DCF", D["cv_date"], col)) for col in cols]
+    val = d_(V.get("DCF", D["Valuation date"], 2))
+    tgt = d_(V.get("DCF", 4, 7))
+    if not val or not all(ends):
+        rep.fail("Forecast years are dated after the last reported year", "0.12",
+                 "the DCF sheet's period ends or valuation date could not be read as dates")
+        return
+    bad = []
+    la = None
+    try:
+        la = _dt.date.fromisoformat(str(c.get("last_actual_period_end"))[:10])
+    except (TypeError, ValueError):
+        pass
+    if la:
+        gap0 = (ends[0] - la).days
+        if not 357 <= gap0 <= 378:
+            bad.append(f"{b.fcst[0]} ends {ends[0]}, {gap0} days after the last reported year end {la} (a fiscal "
+                       f"year is 52 or 53 weeks)")
+    for (y0, e0), (y1, e1) in zip(zip(b.fcst, ends), zip(b.fcst[1:], ends[1:])):
+        if not 357 <= (e1 - e0).days <= 378:
+            bad.append(f"{y1} ends {e1}, {(e1 - e0).days} days after {y0} ({e0})")
+    shown = ", ".join(e.isoformat() for e in ends)
+    basis = str(c.get("forecast_period_ends_basis", "")).strip()
+    if bad:
+        rep.fail("Forecast years are dated after the last reported year", "0.12", "; ".join(bad[:4])
+                 + ". Set company.forecast_period_ends: one date per forecast year, each one fiscal year after "
+                   "the one before, starting from company.last_actual_period_end")
+    elif la:
+        rep.passed("Forecast years are dated after the last reported year", "0.12",
+                   f"last reported year ended {la}; forecast years end {shown}" + (f" ({basis[:140]})" if basis else ""))
+    elif str(c.get("fiscal_year_end", "")) == "12-31" and all((e.month, e.day) == (12, 31) for e in ends) \
+            and b.hist and str(b.hist[-1])[:4].isdigit() and ends[0].year == int(str(b.hist[-1])[:4]) + 1:
+        rep.passed("Forecast years are dated after the last reported year", "0.12",
+                   f"calendar fiscal year: {b.hist[-1]} ended December 31; forecast years end {shown}")
+    else:
+        rep.warn("Forecast years are dated after the last reported year", "0.12",
+                 f"forecast years end {shown}, built from the year labels and company.fiscal_year_end; the model "
+                 f"does not give company.last_actual_period_end, so this could not be checked against the last "
+                 f"reported year end. A company whose fiscal year label differs from the calendar year of its "
+                 f"year end (January year ends, 52/53-week years) needs company.forecast_period_ends")
+    hz = (ends[-1] - val).days / 365.0
+    if hz < 4.5:
+        (rep.fail if la else rep.warn)(
+            "Forecast horizon of at least 4.5 years", "0.16",
+            f"the last forecast year ends {ends[-1]}, {hz:.2f} years after the valuation date {val}: add a forecast "
+            f"year")
+    else:
+        rep.passed("Forecast horizon of at least 4.5 years", "0.16",
+                   f"the last forecast year ends {ends[-1]}, {hz:.2f} years after the valuation date {val}")
+    out, worst = [], 0.0
+    for name, date, kf, kpv in (("value today", val, "cv_f", "cv_pv"), ("12-month target", tgt, "tm_f", "tm_pv")):
+        if not date or kf not in D:
+            continue
+        f = [V.get("DCF", D[kf], col) for col in cols]
+        pv = [V.get("DCF", D[kpv], col) for col in cols]
+        if not all(num(x) for x in f + pv):
+            continue
+        ts = [max((e - date).days / 365.0, 0.0) for e in ends]
+        mine = sum(x * min(t, 1.0) / (1 + ke) ** t for x, t in zip(f, ts))
+        got = sum(pv)
+        worst = max(worst, abs(mine - got) / max(abs(got), 1.0))
+        counted = ", ".join(f"{y} {min(t, 1.0):.3f}" for y, t in zip(b.fcst, ts) if t < 1.0) or "every year in full"
+        out.append(f"{name} at {date}: PV of the forecast years {fmt(got)} on the sheet, {fmt(mine)} rebuilt from "
+                   f"the dates and raw FCFE (part of the year counted: {counted})")
+    if out:
+        rep.verdict("DCF timing rebuilt from dates and raw FCFE", "0.16",
+                    [] if worst <= 0.0005 else ["the sheet's discounted cash flows do not match a rebuild from its "
+                                                "own dates: " + "; ".join(out)], "; ".join(out))
+    if ends[0] < val:
+        rep.warn("Share count date for the 12-month target", "0.16",
+                 f"the 12-month target divides by the share count at the end of {b.fcst[0]} ({ends[0]}), a date "
+                 f"that had passed on the valuation date {val} (the hand models' convention, kept). That year is an "
+                 f"estimate until its 10-K arrives: check its closing share count against the latest reported "
+                 f"count")
+
+
+def terminal_figures(b, V, m, g):
+    """v2.5: the terminal year is the last column of the Derived Cash Flow. Its figures, read from the recalculated
+    workbook: the terminal FCFE in use and the cells behind it, and the cash-flow bridge of rule 0.15 (final FCFE less
+    its net borrowing, grown at g, plus debt x g) worked out here for reference, as the DCF sheet showed it before."""
+    t = getattr(b, "terminal", None)
+    tc = getattr(b, "cf_terminal_col", None)
+    if not t or not tc:
+        return None
+    cf, last, prev = b.rows["CF"], b.fcols[-1], b.fcols[-2]
+    out = {"tf": V.get("CF", cf["FCFE"], tc), "ni_t": V.get("CF", cf["Net income"], tc),
+           "ff": V.get("CF", cf["FCFE"], last), "roe_on": t["roe_on"], "policy": t["policy"]}
+    ni_name = m["income_statement"]["net_income_line"]
+    out["ni"] = V.get("IS", b.rows["IS"][ni_name], last)
+    dl = [V.get("BS", r, last) for r in t["debt_rows"]]
+    dp = [V.get("BS", r, prev) for r in t["debt_rows"]]
+    dl = sum(x for x in dl if num(x)) if t["debt_rows"] else 0.0
+    dp = sum(x for x in dp if num(x)) if t["debt_rows"] else 0.0
+    out["debt"], out["nb"] = dl, dl - dp
+    lev = 1.0 if t["policy"] == "constant_leverage" else 0.0
+    if num(out["ff"]) and num(g):
+        out["base"] = out["ff"] - (out["nb"] if t["policy"] != "as_is" else 0.0)
+        out["ref"] = out["base"] * (1 + g) + dl * g * lev
+    if t["roe_on"]:
+        out["roe"] = V.get("DCF", b.rows["DCF"]["Return on new equity"], 2)
+        out["rr"] = g / out["roe"] if num(g) and num(out["roe"]) and out["roe"] else None
+    cap = [ln["name"] for ln in m.get("schedules", {}).get("lines", []) if ln.get("role") == "capex"]
+    dep = [ln["name"] for ln in m.get("schedules", {}).get("lines", []) if ln.get("role") == "depreciation"]
+    if cap and dep:
+        c_, d_ = V.get("Sch", b.rows["Sch"][cap[0]], last), V.get("Sch", b.rows["Sch"][dep[0]], last)
+        out["reinvest"] = c_ / d_ if num(c_) and num(d_) and d_ else None
+    return out
+
+
+_SUBJ = r"(?:valuation|value|base case|base-case|target|fair value|dcf|model|estimate)"
+_PRICE = r"(?:price|market|stock|shares?)"
+_UP = r"(?:above|over|exceeds?|higher than|ahead of|a premium to)"
+_DOWN = r"(?:below|under|lower than|short of|beneath|a discount to)"
+_SIDE = re.compile(r"\b(?:bull|bear|upside case|downside case|today'?s (?:market )?premium|severe|stress)", re.I)
+_KE_QUOTE = re.compile(r"\b(?:cost of equity|ke|coe|required return)\b[^.%\d]{0,40}?(\d{1,2}(?:\.\d+)?)\s*%"
+                       r"|(\d{1,2}(?:\.\d+)?)\s*%\s*(?:cost of equity|ke\b|coe\b|required return)", re.I)
+
+
+def rationale_claims(text):
+    """What a rationale says about value against price, sentence by sentence: [(sentence, 'value above' or 'value
+    below', subject)]. Clauses about the bull or bear case or today's premium are left out."""
+    out = []
+    for sent in re.split(r"(?<=[.;!?])\s+", str(text or "")):
+        if _SIDE.search(sent):
+            continue
+        w60, w40 = r"(?:[^.;]|\.(?=\d)){0,60}?", r"(?:[^.;]|\.(?=\d)){0,40}?"     # a decimal point is no full stop
+        for pat, claim in ((rf"\b({_SUBJ})\b{w60}\b{_UP}\b{w40}\b{_PRICE}\b", "value above"),
+                           (rf"\b({_SUBJ})\b{w60}\b{_DOWN}\b{w40}\b{_PRICE}\b", "value below"),
+                           (rf"\b{_PRICE}\b{w60}\b{_UP}\b{w40}\b({_SUBJ}|range)\b", "value below"),
+                           (rf"\b{_PRICE}\b{w60}\b{_DOWN}\b{w40}\b({_SUBJ}|range)\b", "value above")):
+            mo = re.search(pat, sent, re.I)
+            if mo:
+                out.append((sent.strip(), claim, mo.group(1).lower()))
+                break
+    return out
+
+
+def rationale_check(rep, m, ke, ke_t, estimates, analyst, vps, tgt, price):
+    """v2.5: the rationale's words against the Cover's cells. A sentence that puts the value above the price when the
+    model's value is below it (or the other way round), by more than 2%, or a cost of equity quoted at a figure the
+    model does not have (the one it uses, the one at today's premium, an estimate on the Ke sheet or the analysts'
+    range), blocks the run until the words are fixed. The words are the run's; the figures are the workbook's."""
+    text = str((m.get("cover") or {}).get("rating_rationale") or "")
+    if not text.strip() or not all(num(x) for x in (vps, price)) or price <= 0:
+        rep.passed("Rationale agrees with the Cover", "0.6", "no rationale to read" if not text.strip() else
+                   "no value or price to compare")
+        return
+    bad = []
+    for sent, claim, subj in rationale_claims(text):
+        ref = tgt if subj == "target" and num(tgt) else vps
+        gap = ref / price - 1
+        if (claim == "value above" and gap < -0.02) or (claim == "value below" and gap > 0.02):
+            bad.append(f"\"{sent[:140]}\" says the {'12-month target' if ref is tgt else 'value'} is "
+                       f"{claim.split()[1]} the price, but the Cover shows {ref:,.2f} against {price:,.2f} "
+                       f"({gap:+.0%})")
+    allowed = [x for x in [ke, ke_t] + list(estimates) if num(x)]
+    lo, hi = analyst if all(num(x) for x in analyst) else (None, None)
+    for mo in _KE_QUOTE.finditer(text):
+        fig = mo.group(1) or mo.group(2)
+        if re.search(r"impl|peer|analyst|publish|consensus", text[max(0, mo.start() - 60):mo.end()], re.I):
+            continue                    # the price's implied rate or another's figure, not this model's
+        q = float(fig) / 100
+        dec = len(fig.split(".")[1]) if "." in fig else 0
+        tol = max(0.5 * 10 ** (-dec) / 100, 0.0005) + 1e-9
+        if not allowed or any(abs(q - a) <= tol for a in allowed) or (lo is not None and lo - tol <= q <= hi + tol):
+            continue
+        bad.append(f"the rationale quotes a cost of equity of {fig}%, which is not a figure of this model (it uses "
+                   f"{ke:.2%}" + (f", and {ke_t:.2%} at today's premium" if num(ke_t) else "") + ")")
+    rep.verdict("Rationale agrees with the Cover", "0.6",
+                [x + ". Rewrite `cover.rating_rationale` from the Cover's figures" for x in bad],
+                f"{len(rationale_claims(text))} statement(s) of value against price and "
+                f"{len(_KE_QUOTE.findall(text))} cost of equity figure(s) agree with the Cover")
+
+
 def reverse_dcf(rep, b, V, D, m, ke, g, price, vps):
     """v1.5: what the market price implies, shown beside the value (display only; it changes no number). The model's
     own discounting is rebuilt from the recalculated DCF sheet, checked against its value per share, then solved for
     the terminal growth that gives today's price (Ke held) and the Ke that gives it (g held)."""
     try:
-        if not all(num(x) for x in (ke, g, price, vps)) or "cv_t" not in D or "tb_tfcfe" not in D:
-            return
+        tfig = terminal_figures(b, V, m, g)
+        if not all(num(x) for x in (ke, g, price, vps)) or "cv_t" not in D or not tfig:
+            return None
         cols = range(3, 3 + len(b.fcst))
         ts = [V.get("DCF", D["cv_t"], c) for c in cols]
         ws = [V.get("DCF", D["cv_w"], c) for c in cols]
         shares = V.get("DCF", D["Shares, current (millions)"], 2)
         if not all(num(x) for x in ts + ws + [shares]) or shares <= 0:
-            return
-        if "tb_roe" in D:
-            ni, roe = V.get("DCF", D["tb_ni"], 2), V.get("DCF", D["tb_roe"], 2)
+            return None
+        if tfig["roe_on"]:
+            ni, roe = tfig["ni"], tfig["roe"]
             tf = lambda gg: ni * (1 + gg) * (1 - gg / roe)                       # noqa: E731
         else:
-            base, debt, lev = (V.get("DCF", D[k], 2) for k in ("tb_base", "tb_debt", "tb_lev"))
+            base, debt = tfig["base"], tfig["debt"]
+            lev = 1.0 if tfig["policy"] == "constant_leverage" else 0.0
             tf = lambda gg: base * (1 + gg) + debt * gg * lev                     # noqa: E731
 
         def value(k, gg):
@@ -758,7 +1561,8 @@ def reverse_dcf(rep, b, V, D, m, ke, g, price, vps):
             plain = (pv_ + ws[-1] * (1 + g) / (ke - g) / (1 + ke) ** ts[-1] + noa) / shares
             rep.facts["Value with the plain terminal formula"] = (
                 f"{plain:,.2f} a share (final-year FCFE x (1+g) / (Ke - g)); the model's {vps:,.2f} uses "
-                + ("net income x (1+g) x (1 - g / return on new equity)" if "tb_roe" in D else "the terminal bridge"))
+                + ("net income x (1+g) x (1 - g / return on new equity)" if tfig["roe_on"] else
+                   "the terminal year on the Derived Cash Flow"))
         except Exception:              # noqa: BLE001
             pass
         if noa:
@@ -767,7 +1571,7 @@ def reverse_dcf(rep, b, V, D, m, ke, g, price, vps):
         base_value = value
         value = lambda k, gg: base_value(k, gg) + noa / shares                   # noqa: E731
         if abs(value(ke, g) - vps) > max(0.01, 0.001 * abs(vps)):
-            return                                                               # layout changed: say nothing
+            return None                                                          # layout changed: say nothing
 
         def solve(f, lo, hi):
             flo = f(lo)
@@ -780,14 +1584,41 @@ def reverse_dcf(rep, b, V, D, m, ke, g, price, vps):
                 else:
                     hi = mid
             return (lo + hi) / 2
-        g_imp = solve(lambda gg: value(ke, gg) - price, -0.10, ke - 0.0005)
-        k_imp = solve(lambda k: value(k, g) - price, g + 0.0005, 0.60)
+        # v2.2: the Price Implied sheet makes the same two solves in cells, over the same ranges
+        g_imp = solve(lambda gg: value(ke, gg) - price, analysis.G_LOW, ke - analysis.G_GAP)
+        k_imp = solve(lambda k: value(k, g) - price, g + analysis.KE_GAP, analysis.KE_HIGH)
         rep.facts["Reverse DCF (what the price implies)"] = (
             f"at {price:,.2f}: terminal growth {'n/a' if g_imp is None else f'{g_imp:.2%}'} with Ke held at {ke:.2%}, "
             f"or Ke {'n/a' if k_imp is None else f'{k_imp:.2%}'} with g held at {g:.2%}; the model uses {g:.2%} and "
             f"{ke:.2%}")
+        return {"g": g_imp, "ke": k_imp}
     except Exception:                  # noqa: BLE001 - a display line never blocks the check
+        return None
+
+
+def implied_check(rep, b, V, solved):
+    """v2.2: the Price Implied sheet solves the same two questions in cells (a bisection worked beside the sheet).
+    Its answers are compared with the checker's own solve above: two workings of one question, so a slip in either
+    shows."""
+    cells = getattr(b, "implied", None)
+    if not cells or solved is None or "Implied" not in b.ws:
         return
+    off = []
+    for key, what in (("g", "terminal growth"), ("ke", "cost of equity")):
+        sheet, mine = V.get("Implied", cells[key], 2), solved.get(key)
+        if mine is None and not num(sheet):
+            continue                                                             # both say there is no answer
+        if not (num(sheet) and num(mine) and abs(sheet - mine) <= 1e-5):
+            off.append(f"implied {what}: the sheet says {fmt(sheet, 5) if num(sheet) else repr(sheet)}, the checker "
+                       f"{fmt(mine, 5) if num(mine) else 'no answer'}")
+    tie = V.get("Implied", cells["tie"], 2)
+    vps = V.get("DCF", b.rows["DCF"]["Value per share"], 2)
+    if not (num(tie) and num(vps) and abs(tie - vps) <= 0.005):
+        off.append(f"the sheet's value formula gives {fmt(tie, 2) if num(tie) else repr(tie)} at the model's own "
+                   f"inputs, the DCF sheet {fmt(vps, 2)}")
+    rep.verdict("Price Implied agrees with the checker's own solve", "0.31", off,
+                "implied terminal growth and implied cost of equity match to 0.001 point; the sheet's value formula "
+                "returns the DCF value")
 
 
 class Values:
@@ -830,6 +1661,120 @@ def role_line(m, section, role):
 
 
 # ---------------------------------------------------------------- value checks (base case)
+def sp500_growth_source(sp_, rep):
+    """S&P 500 growth is quoted, dated and read from the one fixed series (v2.4, item 30: on Dec 14 2026 two runs
+    used 20.2% and a third 13% from another publisher on the same day, so their costs of equity differed)."""
+    if str(sp_.get("growth_basis", "")).lower() != "lteg":
+        return
+    miss = [f for f in ("growth_quote", "growth_asof") if not str(sp_.get(f, "")).strip()]
+    rep.verdict("S&P 500 growth is quoted and dated", "0.3",
+                [f"sp500.{f} is missing: copy the line that states the figure, and its date" for f in miss],
+                f"as of {sp_.get('growth_asof')}: {str(sp_.get('growth_quote'))[:120]}")
+    if miss:
+        return
+    import rules as _rules
+    pub = _rules.standard_sources([sp_.get("growth_quote"), sp_.get("growth_publisher"), sp_.get("source")],
+                                  _rules.GROWTH_SOURCES)
+    if pub:
+        rep.passed("S&P 500 growth comes from the one fixed source", "0.3", pub[0])
+    else:
+        rep.warn("S&P 500 growth comes from the one fixed source", "0.3",
+                 "every run reads S&P 500 growth from one series, the LSEG I/B/E/S long-term growth (LTEG) that "
+                 "Yardeni Research charts; name it in `growth_quote` or `growth_publisher`. Other publishers "
+                 "(FactSet's calendar-year growth, a bank's forecast) give figures several points apart, so same-day "
+                 "runs would get different costs of equity")
+
+
+def parts_problems(m, b, V):
+    """v2.5.2 (Delta live, Dec 15 2026): lines that split a reported total by member (passenger, cargo, other
+    revenue) added up to 88.67 billion against total revenue of 73.13 billion. Where the parts add up to their
+    total in the reported years, they must add up in every forecast year too."""
+    is_lines = m["income_statement"]["lines"]
+    groups = {}
+    for ln in is_lines:
+        if ln.get("member") and not ln.get("header") and ln.get("concept") and ln["name"] in b.rows["IS"]:
+            groups.setdefault(ln["concept"], []).append(ln["name"])
+    cols, years = b.hcols + b.fcols, b.hist + b.fcst
+    out, n = [], 0
+    for c, names in groups.items():
+        face = next((x for x in is_lines if x.get("concept") == c and not x.get("member") and not x.get("header")
+                     and x["name"] in b.rows["IS"]), None)
+        if not face or len(names) < 2:
+            continue
+        tot = V.line("IS", face["name"], cols)
+        parts = [V.line("IS", nm, cols) for nm in names]
+
+        def gap(i):
+            vals = [p_[i] for p_ in parts]
+            return sum(vals) - tot[i] if all(num(v) for v in vals) and num(tot[i]) else None
+
+        def off(i):
+            g = gap(i)
+            return g is not None and abs(g) > 2 + 0.005 * abs(tot[i])
+
+        hist = [i for i in range(b.nh) if gap(i) is not None]
+        if not hist or any(off(i) for i in hist):
+            continue                    # the parts never added up to the total, so nothing to hold them to
+        n += 1
+        bad = [i for i in range(b.nh, len(cols)) if off(i)]
+        if bad:
+            i = bad[0]
+            out.append(f"{face['name']}: {', '.join(names[:3])}{'...' if len(names) > 3 else ''} add up to "
+                       f"{fmt(tot[i] + gap(i))} in {years[i]} against the total {fmt(tot[i])} "
+                       f"({len(bad)} forecast year(s) off; they add up in the reported years)")
+    return out, n
+
+
+GROSS_NAME = re.compile(r"^\s*gross (profit|margin)\b", re.I)
+
+
+def sign_problems(m, b, V):
+    """v2.5.2 (Salesforce live, Dec 15 2026: cost of revenues went negative in the forecast, gross margin came out at
+    122% and the balancing sales and marketing line grew larger than revenue; the value did not move because the
+    operating margin sets operating income). Every cost line between revenue and operating income keeps the sign it
+    has in every reported year, no cost line grows larger than revenue when it never was, and gross margin stays at
+    or below 100%."""
+    is_lines = m["income_statement"]["lines"]
+    rev, oi = role_line(m, "income_statement", "revenue"), role_line(m, "income_statement", "operating_income")
+    names = [ln["name"] for ln in is_lines]
+    if not rev or not oi or rev not in names or oi not in names:
+        return [], 0
+    rh, rf = V.line("IS", rev, b.hcols), V.line("IS", rev, b.fcols)
+    out, n = [], 0
+    for ln in is_lines[names.index(rev) + 1:names.index(oi)]:
+        if ln.get("header") or ln.get("member") or "sum" in ln or "formula" in ln or not ln.get("history") \
+                or ln["name"] not in b.rows["IS"]:
+            continue
+        h = V.line("IS", ln["name"], b.hcols)
+        nz = [v for v in h if num(v) and abs(v) > 0.5]
+        if len(nz) < 3 or not (all(v > 0 for v in nz) or all(v < 0 for v in nz)):
+            continue
+        n += 1
+        pos = nz[0] > 0
+        f = V.line("IS", ln["name"], b.fcols)
+        flip = [(y, v) for y, v in zip(b.fcst, f) if num(v) and abs(v) > 0.5 and (v > 0) != pos]
+        if flip:
+            out.append(f"{ln['name']}: {'positive' if pos else 'negative'} in every reported year, "
+                       f"{fmt(flip[0][1])} in {flip[0][0]} ({len(flip)} forecast year(s) with the other sign)")
+            continue
+        under = all(abs(v) < abs(r) for v, r in zip(h, rh) if num(v) and num(r) and r)
+        big = [(y, v, r) for y, v, r in zip(b.fcst, f, rf) if num(v) and num(r) and r and abs(v) > abs(r)]
+        if under and big:
+            y, v, r = big[0]
+            out.append(f"{ln['name']}: {fmt(v)} in {y} is more than revenue {fmt(r)} (below revenue in every "
+                       f"reported year)")
+    gp = next((ln for ln in is_lines if ln["name"] in b.rows["IS"] and not ln.get("member") and not ln.get("header")
+               and (ln.get("concept") == "us-gaap:GrossProfit" or GROSS_NAME.search(ln["name"]))), None)
+    if gp:
+        n += 1
+        g = V.line("IS", gp["name"], b.fcols)
+        hi = [(y, v / r) for y, v, r in zip(b.fcst, g, rf) if num(v) and num(r) and r > 0 and v / r > 1.0 + 1e-6]
+        if hi:
+            out.append(f"{gp['name']}: gross margin {hi[0][1]:.0%} in {hi[0][0]}, above 100% of revenue "
+                       f"({len(hi)} forecast year(s)); a cost line has the wrong sign")
+    return out, n
+
+
 def value_checks(b, V, rep):
     m = b.m
     allc, years = b.hcols + b.fcols, b.hist + b.fcst
@@ -909,6 +1854,16 @@ def value_checks(b, V, rep):
         rep.warn("Revenue build sums to income statement revenue", "3",
                  "tag the income statement line `role: revenue` and the revenue total `role: total_revenue`")
 
+    # v2.5.2: parts add up to their reported totals; costs keep their reported signs (rule 0.35)
+    bad, n = parts_problems(m, b, V)
+    if n or bad:
+        rep.verdict("Revenue parts add up to the total", "0.35", bad,
+                    f"{n} split(s) of a reported total add up to it in every forecast year")
+    bad, n = sign_problems(m, b, V)
+    rep.verdict("Costs keep their reported signs", "0.35", bad,
+                f"{n} cost line(s) keep the sign they have in every reported year; no cost line above revenue; "
+                f"gross margin at most 100%")
+
     # 0.17a: income statement operating income equals the Revenue sheet's operating income, every forecast year
     is_oi = role_line(m, "income_statement", "operating_income")
     oi_names, _ = operating_income_link(m)
@@ -944,6 +1899,9 @@ def value_checks(b, V, rep):
                 "sheet cash, every forecast year")
     neg = [f"{y}: {fmt(c_)}" for y, c_ in zip(b.fcst, closing) if not num(c_) or c_ < 0]
     rep.verdict("Cash never negative", "5", neg, f"lowest closing cash {fmt(min(x for x in closing if num(x)))}")
+    na = negative_assets(b, V)              # v2.5: no asset line below zero in the base case either
+    rep.verdict("No asset below zero", "5", [x + ": an asset cannot be negative" for x in na],
+                "every balance-sheet asset line stays at or above zero in every forecast year")
     # v1.5: the credit line is a bear-case safety valve with no interest (it would make the workbook circular). A
     # base case that draws on it borrows for free, which overstates FCFE (AMZN v1.4 run c: 2026 FCFE -122.6B and
     # cash at zero, passed with warnings). The base case must fund itself: debt issued at a rate, lower buybacks,
@@ -951,6 +1909,7 @@ def value_checks(b, V, rep):
     long_run_checks(rep, b, V, m)
     steady_checks(rep, b, V, m)
     run_consistency_checks(rep, b, V, m)
+    finance_arm_funding_check(rep, b, V, m)
     cl = next((ln["name"] for ln in m["balance_sheet"]["lines"] if ln.get("role") == "credit_line"), None)
     if cl:
         drawn = V.line("BS", cl, b.fcols)
@@ -1028,22 +1987,7 @@ def value_checks(b, V, rep):
                 "automatic (half weight more than 0.3 from the peer median)" if kk.get("peer_weights", "auto") == "auto"
                 else f"peer_weights: {kk.get('peer_weights')}")
     sp_ = kk.get("sp500") or {}
-    if str(sp_.get("growth_basis", "")).lower() == "lteg":
-        miss = [f for f in ("growth_quote", "growth_asof") if not str(sp_.get(f, "")).strip()]
-        rep.verdict("S&P 500 growth is quoted and dated", "0.3",
-                    [f"sp500.{f} is missing: copy the line that states the figure, and its date" for f in miss],
-                    f"as of {sp_.get('growth_asof')}: {str(sp_.get('growth_quote'))[:120]}")
-        if not miss and kk.get("weights") == "auto":
-            # v1.15: 11.0%, 12.5%, 12.9%, 13.0% and 20.2% were all cited as "the" figure in one test round
-            import rules as _rules
-            pub = _rules.standard_sources([sp_.get("growth_quote"), sp_.get("growth_publisher"), sp_.get("source")],
-                                          _rules.GROWTH_SOURCES)
-            if pub:
-                rep.passed("S&P 500 growth comes from a standard source", "0.3", pub[0])
-            else:
-                rep.warn("S&P 500 growth comes from a standard source", "0.3",
-                         "name the publisher in `growth_quote` or `growth_publisher`: Yardeni's S&P 500 LTEG first, "
-                         "then FactSet, then LSEG; other publishers give figures several points apart")
+    sp500_growth_source(sp_, rep)
     cap_ = sp_.get("growth_cap", 0.15)
     if isinstance(sp_.get("eps_growth"), (int, float)) and isinstance(cap_, (int, float)) \
             and not isinstance(cap_, bool) and sp_["eps_growth"] > cap_:
@@ -1199,22 +2143,44 @@ def value_checks(b, V, rep):
             dy = V.get("Cover", b.rows["Cover"]["Dividend Yield"], COVER_VALUE) if "Dividend Yield" in b.rows["Cover"] else 0
             dy = dy if num(dy) else 0
             r_main, r_today = tgt / price - 1 + dy, tgt_t / price - 1 + dy
+            # v2.5 (Sravan, Dec 15): the rating reads the cost of equity the model uses; today's premium is shown
             rep.facts["Rating test"] = (
-                f"expected 12-month return (value change plus dividend yield) against the cost of equity: "
-                f"{r_main:+.1%} vs {ke:.2%} at the 6.5% premium ({'clears' if r_main >= ke else 'falls short'}); "
-                f"{r_today:+.1%} vs {ke_t:.2%} at today's premium ({'clears' if r_today >= ke_t else 'falls short'}). "
-                f"The rating asks whether the stock earns its cost of equity, so a price inside the value range can "
-                f"still be DO NOT BUY")
+                f"expected 12-month return (value change plus dividend yield) against the cost of equity used: "
+                f"{r_main:+.1%} vs {ke:.2%} ({'clears: BUY' if r_main >= ke else 'falls short: DO NOT BUY'}). "
+                f"For information, at today's premium: {r_today:+.1%} vs {ke_t:.2%}. The rating asks whether the "
+                f"stock earns its cost of equity, so a price inside the value range can still be DO NOT BUY")
         except Exception:              # noqa: BLE001
             pass
     elif "tgt_today" in K:
         rep.fail("12-month value at today's premium computes", "0.2", f"value {tgt_t}")
+    # v2.5 (outside review of the v2.4 runs: Stryker's rationale said "the base case sits modestly above the current
+    # price" beside a Cover that showed the price 20% above the top of the value range, and quoted costs of equity
+    # of 9.6% and 8.2% for a model at 9.12% and 7.89%): the run's own words must agree with the Cover
+    try:
+        rationale_check(rep, m, ke, ke_t, [e for e, _ in est.values()], (lo_, hi_), vps, tgt, price)
+    except Exception as exc:          # noqa: BLE001
+        rep.warn("Rationale agrees with the Cover", "0.6", f"could not be checked: {exc}")
     if all(isinstance(x, (int, float)) for x in (lo_, hi_)) and num(ke) and str(ar.get("source", "")).strip():
+        # v1.21 (review, Dec 13 2026): 6.65% beside a 6.95%-8.01% range was printed as "inside", because the
+        # alert allows 50 basis points either side. The range and the allowance are now said apart: where the
+        # figure sits against the range itself, then whether that is within the allowance. The alert is unchanged.
+        def place(x):
+            if not num(x):
+                return "not computed", False
+            if lo_ <= x <= hi_:
+                return "inside the range", True
+            gap, side = (lo_ - x, "below") if x < lo_ else (x - hi_, "above")
+            bp = gap * 1e4
+            ok = gap <= KE_RANGE_ALLOWANCE + 1e-12
+            return (f"{'less than 1 basis point' if bp < 0.95 else f'{bp:.0f} basis points'} {side} the range, "
+                    + (f"within the {KE_RANGE_ALLOWANCE * 1e4:.0f} basis point allowance" if ok else
+                       f"outside the {KE_RANGE_ALLOWANCE * 1e4:.0f} basis point allowance")), ok
+
         def inside(x):
-            return num(x) and lo_ - 0.005 <= x <= hi_ + 0.005
-        txt = (f"analysts {lo_:.1%}-{hi_:.1%} ({str(ar.get('who', ''))[:120]}, as of {ar.get('asof', '?')}, "
-               f"{ar['source']}); main Ke {ke:.2%} {'inside' if inside(ke) else 'outside'}"
-               + (f"; at today's premium {ke_t:.2%} {'inside' if inside(ke_t) else 'outside'}" if num(ke_t) else ""))
+            return place(x)[1]
+        txt = (f"analysts {lo_:.2%}-{hi_:.2%} ({str(ar.get('who', ''))[:120]}, as of {ar.get('asof', '?')}, "
+               f"{ar['source']}); main Ke {ke:.2%} is {place(ke)[0]}"
+               + (f"; at today's premium {ke_t:.2%} is {place(ke_t)[0]}" if num(ke_t) else ""))
         why_ = str(ar.get("outside_reason", "")).strip()
         if inside(ke) or inside(ke_t):
             rep.passed("Cost of equity beside the analyst range", "0.2", txt)
@@ -1252,7 +2218,8 @@ def value_checks(b, V, rep):
     else:
         rep.passed("Valuation produces a positive value", "4", f"value {vps:.2f}, 12-month target {tgt:.2f}")
 
-    reverse_dcf(rep, b, V, D, m, ke, g, price, vps)
+    dcf_timing_check(rep, b, V, D, m, ke)
+    implied_check(rep, b, V, reverse_dcf(rep, b, V, D, m, ke, g, price, vps))
     noa = (m.get("dcf") or {}).get("non_operating_assets") or []
     if noa:
         bad = [str(x.get("name", "?")) for x in noa if not (isinstance(x.get("value_musd"), (int, float))
@@ -1331,8 +2298,9 @@ def value_checks(b, V, rep):
             import rules as _r16
             shares_ = V.get("DCF", D["Shares, current (millions)"], 2)
             listed = [x for x in noa if isinstance(x, dict)]
-            big = [c for c in cands if num(c.get("value_musd")) and num(shares_) and shares_
-                   and abs(c["value_musd"]) / shares_ / vps >= _r16.MATERIAL_STAKE]
+            # v1.21 (review): candidates below 2% each are judged together (rules.stakes_to_call), as the three
+            # tests judge listed stakes; repeated disclosures of one stake count once
+            big, how_s = (_r16.stakes_to_call(cands, shares_ * vps) if num(shares_) and shares_ else ([], ""))
             open_ = [c for c in big if not any(
                 str(x.get("name", "")).strip().lower() == str(c["name"]).strip().lower()
                 or (num(x.get("value_musd")) and abs(x["value_musd"] - c["value_musd"]) <= 0.01 * abs(c["value_musd"]))
@@ -1341,15 +2309,18 @@ def value_checks(b, V, rep):
             txt = "; ".join(f"{c['name']} {c['value_musd']:,.0f} ({abs(c['value_musd']) / shares_ / vps:.1%} of value)"
                             for c in open_[:4])
             if not big:
-                rep.passed("Stakes in the filing each have a call", "0.26", "none at 2% of value or more")
+                rep.passed("Stakes in the filing each have a call", "0.26",
+                           "none at 2% of value or more, alone or together")
             elif not open_:
                 rep.passed("Stakes in the filing each have a call", "0.26",
-                           f"{len(big)} at 2% of value or more, each listed under non-operating assets")
+                           f"{len(big)} at 2% of value or more" + (f" ({how_s})" if how_s else "")
+                           + ", each listed under non-operating assets")
             elif why_s:
                 rep.warn("Stakes in the filing each have a call", "0.26", f"not listed: {txt}; because: {why_s[:200]}")
             else:
                 rep.fail("Stakes in the filing each have a call", "0.26",
-                         f"not listed: {txt}. List each under `dcf.non_operating_assets` (include true or false by "
+                         f"not listed: {txt}" + (f"; {how_s}" if how_s else "")
+                         + ". List each under `dcf.non_operating_assets` (include true or false by "
                          f"the three tests), or say in `dcf.stakes_reason` why it is not a stake (it repeats another "
                          f"line, or it is an operating asset)")
     except Exception:                  # noqa: BLE001
@@ -1359,19 +2330,33 @@ def value_checks(b, V, rep):
     if num(tvs):
         (rep.warn if tvs > 0.75 else rep.passed)("Terminal value share of PV", "5", f"{tvs:.1%} (flag above 75%)")
     policy = m.get("dcf", {}).get("terminal_policy", "constant_leverage")
-    if "tb_tfcfe" in D:
-        tf, nb, ff = (V.get("DCF", D[k], 2) for k in ("tb_tfcfe", "tb_nb", "tb_fcfe"))
+    tfig = terminal_figures(b, V, m, g)
+    if tfig:
+        tf, nb, ff = tfig["tf"], tfig["nb"], tfig["ff"]
         rep.facts["Terminal bridge"] = (f"{b.fcst[-1]} FCFE {fmt(ff)}, net borrowing {fmt(nb)}; terminal-year FCFE "
-                                        f"{fmt(tf)} ({policy.replace('_', ' ')})")
+                                        f"{fmt(tf)} on the Derived Cash Flow's terminal year "
+                                        f"({policy.replace('_', ' ')})")
         if policy == "as_is" and num(nb) and num(ff) and abs(nb) > 0.01 * abs(ff):
             rep.warn("Terminal year financing is sustainable", "0.4",
                      f"{b.fcst[-1]} FCFE includes {fmt(nb)} of net borrowing, grown forever; set terminal_policy")
         else:
             rep.passed("Terminal year financing is sustainable", "0.4", policy.replace("_", " "))
         roe = (m.get("dcf") or {}).get("terminal_return_on_equity")
-        if "tb_roe" in D:
-            rv, rr = V.get("DCF", D["tb_roe"], 2), V.get("DCF", D["tb_rr"], 2)
-            ref = V.get("DCF", D["tb_ref"], 2)
+        if tfig["roe_on"]:
+            rv, rr = tfig["roe"], tfig["rr"]
+            ref = tfig.get("ref")
+            # v2.5: the terminal year is a column of the Derived Cash Flow, its capital expenditure set so equity
+            # reinvestment is g / return on new equity; its FCFE must be the rule's figure
+            want = tfig["ni"] * (1 + g) * (1 - g / rv) if all(num(x) for x in (tfig["ni"], g, rv)) and rv else None
+            if num(tf) and num(want):
+                ok_t = abs(tf - want) <= max(0.01, 1e-7 * abs(want))
+                (rep.passed if ok_t else rep.fail)(
+                    "Terminal year follows its rule", "0.15a",
+                    f"terminal-year FCFE {fmt(tf)} on the Derived Cash Flow; {b.fcst[-1]} net income {fmt(tfig['ni'])} "
+                    f"x (1+g) x (1 - g / return on new equity) = {fmt(want)}")
+            else:
+                rep.fail("Terminal year follows its rule", "0.15a",
+                         f"the Derived Cash Flow's terminal year did not compute (FCFE {tf}, rule {want})")
             rep.facts["Terminal FCFE"] = (f"net income x (1+g) x (1 - {fmt(rr * 100 if num(rr) else rr)}% reinvestment) "
                                           f"= {fmt(tf)}, at a {fmt(rv * 100 if num(rv) else rv)}% return on new equity; "
                                           f"cash-flow bridge for reference {fmt(ref)}")
@@ -1419,13 +2404,27 @@ def value_checks(b, V, rep):
                      "the terminal value is built from a cited return on new equity (Sravan, Dec 6 2026): add "
                      "`dcf.terminal_return_on_equity: {value, reason, source}` (e.g. the 5-year average ROE, or a "
                      "mature peer's), or set `terminal_method: cash_flow` with `terminal_method_reason`")
-        if "tb_reinvest" in D and "tb_roe" not in D:
-            ratio = V.get("DCF", D["tb_reinvest"], 2)
+        if "reinvest" in tfig:
+            ratio = tfig["reinvest"]
             # the other side (Sravan, Dec 6 2026, after two AMZN runs at 1.5-1.6x and g 2.5-3%): capex well above
             # depreciation pays for growth the terminal formula never credits, which undervalues the company.
             # The final forecast year should be near steady state, or the model says why not.
+            # v1.21 (review, Dec 13 2026): these lines were printed only with the cash-flow terminal, so a model
+            # on the return on new equity (the default) showed nothing about its final year: DAL ended at 1.64x
+            # depreciation with 2.5% growth and no line said so. The ratio and the terminal-year FCFE under both
+            # methods are now shown for every model. The steady-state warning itself (above 1.3x) still applies
+            # to the cash-flow terminal only: under the return on new equity it would fire on nearly every model
+            # (GD 1.66x, KO 1.59x), which is a call for Sravan, not for a checker fix.
+            roe_method = tfig["roe_on"]
             why = str((m.get("dcf") or {}).get("terminal_capex_reason", "")).strip()
-            if num(ratio) and ratio > 1.3 and num(g) and g <= 0.03:
+            t_used, t_ref = tfig["tf"], tfig.get("ref")
+            both = (f"; terminal-year FCFE {fmt(t_used)} on the return on new equity (in use), {fmt(t_ref)} on the "
+                    f"cash-flow bridge" if roe_method and num(t_used) and num(t_ref) else "")
+            if num(ratio):
+                rep.facts["Final-year reinvestment"] = (
+                    f"capex / depreciation {ratio:.2f}x in {b.fcst[-1]}; terminal method: "
+                    f"{'return on new equity' if roe_method else 'cash-flow bridge'}{both}")
+            if not roe_method and num(ratio) and ratio > 1.3 and num(g) and g <= 0.03:
                 (rep.passed if why else rep.warn)(
                     "Final-year capex near steady state", "0.4",
                     f"capex / depreciation {ratio:.2f}x in {b.fcst[-1]} with terminal growth {g:.1%}: "
@@ -1436,7 +2435,10 @@ def value_checks(b, V, rep):
             (rep.warn if num(ratio) and ratio < 1 else rep.passed)(
                 "Final-year capex covers depreciation", "0.4",
                 f"capex / depreciation {ratio:.2f}x in {b.fcst[-1]}" + (": the terminal year shrinks the asset base"
-                                                                        if num(ratio) and ratio < 1 else ""))
+                                                                        if num(ratio) and ratio < 1 else "")
+                + (both + (f". Reason given for the final year's capex: {why[:160]}" if why else "")
+                   + ". The steady-state test (above 1.3x with growth of 3% or less) applies to the cash-flow "
+                     "terminal only" if roe_method else ""))
     # depreciation must cost something: with operating income fixed by segment margins, a higher depreciation rate
     # only lowers PP&E and so raises FCFE (the AMZN run, Dec 2026: 10% vs 9% of gross PP&E was ~$20B a year)
     dep_name = role_line(m, "schedules", "depreciation")
@@ -1462,16 +2464,27 @@ def value_checks(b, V, rep):
     negf = [f"{y} {fmt(v)}" for y, v in zip(b.fcst, fcfe) if num(v) and v < 0]
     (rep.warn if negf else rep.passed)("FCFE positive every year", "5", "; ".join(negf) or "all positive")
     hist_fcfe = role_line(m, "cash_flow_history", "fcfe")
+    # v1.21 (outside review): the forecast's FCFE is after stock compensation and before cash from option
+    # exercises; the reported line is before both. Where the model carries the bridged line, like is compared
+    # with like, and both averages are shown.
+    like_fcfe = role_line(m, "cash_flow_history", "fcfe_comparable")
     if hist_fcfe:
         h = [x for x in V.line("RCF", hist_fcfe, b.hcols)[-3:] if num(x)]
         avg = sum(h) / len(h) if h else None
-        if avg and avg > 0 and num(fcfe[0]):
-            ratio = fcfe[0] / avg
+        h2 = [x for x in V.line("RCF", like_fcfe, b.hcols)[-3:] if num(x)] if like_fcfe else []
+        avg2 = sum(h2) / len(h2) if h2 else None
+        ref = avg2 if avg2 is not None else avg
+        if ref and ref > 0 and num(fcfe[0]):
+            ratio = fcfe[0] / ref
             (rep.warn if not 0.67 <= ratio <= 1.5 else rep.passed)(
                 "Forecast FCFE in line with reported history", "0.7",
                 f"{b.fcst[0]} derived FCFE {fmt(fcfe[0])} is {ratio:.2f}x the {b.hist[-3]}-{b.hist[-1]} reported "
-                f"average {fmt(avg)} (flag outside 0.67-1.5x)")
-            rep.facts["FCFE: reported 3-yr avg / first forecast year"] = f"{fmt(avg)} / {fmt(fcfe[0])}"
+                f"average {fmt(ref)}" + (f" on the forecast's definition (before stock compensation and cash from "
+                                         f"stock plans the average is {fmt(avg)})" if avg2 is not None and avg else "")
+                + " (flag outside 0.67-1.5x)")
+            rep.facts["FCFE: reported 3-yr avg / first forecast year"] = (
+                f"{fmt(ref)} / {fmt(fcfe[0])}" + (f" (reported before stock compensation and stock-plan cash: "
+                                                  f"{fmt(avg)})" if avg2 is not None and avg else ""))
         steps = []
         for ln in m["cash_flow_history"]["lines"]:
             if not ln.get("forecast") or ln.get("step_check") is False:
@@ -1486,6 +2499,28 @@ def value_checks(b, V, rep):
     else:
         rep.warn("Forecast FCFE in line with reported history", "0.12",
                  "no cash_flow_history section with a `role: fcfe` line; add the 10-K cash flow statement")
+    try:    # v1.21: the dividend per share is one figure on every sheet that shows it
+        dps_eq = V.line("Eq", "Dividend per share", b.fcols)
+        rows = [ln for ln in m["income_statement"]["lines"] if not ln.get("header")
+                and re.search(r"dividend", str(ln.get("name")), re.I)
+                and (ln.get("format") == "num2" or re.search(r"per (common |ordinary )?share", str(ln.get("name")), re.I))]
+        diff = []
+        for ln in rows:
+            if "{Eq:Dividend per share" in str(ln.get("forecast", "")):
+                continue                              # built from the equity schedule's figure (a timing bridge counts)
+            vals = V.line("IS", ln["name"], b.fcols)
+            gap = [(y, a, e) for y, a, e in zip(b.fcst, vals, dps_eq) if num(a) and num(e)
+                   and abs(a - e) > max(0.011, 0.01 * abs(e))]
+            if gap:
+                y, a, e = gap[0]
+                diff.append(f"{ln['name']}: {y} {a:,.2f} against {e:,.2f} on Changes in Equity")
+        if rows:
+            rep.verdict("Dividend per share is one figure across sheets", "0.1",
+                        [d + ". Set the line's forecast to {Eq:Dividend per share}, or build it from that figure "
+                             "if paid and declared differ in timing" for d in diff],
+                        f"{len(rows)} income statement line(s) agree with Changes in Equity")
+    except Exception:                  # noqa: BLE001
+        pass
     if ok_val and num(price) and price > 0:
         ratio = vps / price
         (rep.warn if not 0.5 <= ratio <= 2 else rep.passed)("Value / price within 0.5-2x", "5", f"{ratio:.2f}x")
@@ -1828,26 +2863,311 @@ def python_tieouts(m, rep):
              "the workbook computes them when opened in Excel")
 
 
-def mark_unverified(path):
-    """Say on the Cover that no one has recalculated this workbook, and ask Excel to calculate it on open."""
-    from openpyxl.styles import Font
+def chart_files(path):
+    """The chart parts inside a saved workbook."""
+    import zipfile
+    with zipfile.ZipFile(path) as z:
+        return [n for n in z.namelist() if re.match(r"xl/charts/chart\d+\.xml$", n)]
+
+
+def sheet_facts(b, path, rep):
+    """v2.4 (v2.2 and v2.3 runs said "all 21 sheets" and "four analysis sheets"): the number of sheets a reader sees
+    as tabs, and the parts that sit below another sheet's, for the run's summary to quote."""
+    import openpyxl
+    wb = openpyxl.load_workbook(path, read_only=True)
+    names = [ws.title for ws in wb.worksheets]
+    wb.close()
+    stacked = getattr(sys.modules.get(type(b).__module__), "STACKED", {}) or {}
+    titles = getattr(sys.modules.get(type(b).__module__), "PART_BELOW", {})
+    parts = [f"{titles.get(k, k)} (below {b.ws[v].title})" for k, v in stacked.items()
+             if k in b.ws and v in b.ws and b.ws[k].title in names]
+    rep.facts["Sheets"] = f"{len(names)} tabs" + (f"; parts on a shared sheet: {', '.join(parts)}" if parts else "")
+
+
+def text_fit_check(path, rep, recalculated=True):
+    """v2.4 (look review: 111 to 138 cells of each live v2.2 workbook had text cut off by the cell beside it): no
+    label, note or sentence in the delivered workbook is cut off. A warning: no number depends on it."""
+    import openpyxl
+    import house_style
     wb = openpyxl.load_workbook(path)
-    ws = wb["Cover"]
-    ws.cell(10, 4).value = ("UNVERIFIED: built without LibreOffice, so the checker could not recalculate it. History "
-                           "ties were checked in Python; forecast checks were not run.")
-    ws.cell(10, 4).font = Font(bold=True, color="C00000")
-    wb.calculation.fullCalcOnLoad = True
-    wb.save(path)
+    wv = openpyxl.load_workbook(path, data_only=True) if recalculated else None
+    cut = []
+    for ws in wb.worksheets:
+        for cell, need, avail in house_style.clipped_cells(ws, wv[ws.title] if wv is not None else None):
+            v = cell.value if not str(cell.value).startswith("=") else wv[ws.title][cell.coordinate].value
+            cut.append(f"{ws.title}!{cell.coordinate} ({str(v)[:40]!r})")
+    rep.verdict("No text is cut off", "design", cut, f"{len(wb.worksheets)} sheets: every label, note and "
+                "sentence shows in full or wraps", level="WARN")
+
+
+def charts_check(b, path, rep):
+    """v1.23: the charts the builder drew are still in the file that is delivered (a recalculation that saves the
+    workbook again could lose them). A warning, not a failure: no number depends on a chart, and nothing in the
+    model file can bring one back."""
+    want, have = getattr(b, "chart_count", 0), len(chart_files(path))
+    if have < want:
+        rep.warn("Charts are in the workbook", "charts",
+                 f"{have} of {want} charts are in the saved workbook: recalculating it dropped the rest. The numbers "
+                 f"are not affected; say in the reply that the charts are missing.")
+    else:
+        rep.passed("Charts are in the workbook", "charts",
+                   f"{have} charts after recalculation; scenario values "
+                   + ("written as of build" if b.scenarios else "not written (this check made no scenario runs)"))
+
+
+# sheets that carry the checker's own scenario values ("as of build"), or figures computed from them: they differ
+# between the checked build and the delivered one by design. v2.1 adds three of the five risk sheets; Credit and
+# Liquidity and Market Risk hold only live formulas and typed sources, so they stay in the comparison. v2.2 adds
+# Scenarios; Price Implied, Returns and Earnings Quality are live formulas throughout and stay in the comparison.
+# v2.3: Price Implied is written below the Scenarios on one sheet; only the rows above it are skipped, so its live
+# formulas stay in the comparison as before. The delivered Scenarios part is longer (it carries the runs), so the
+# part below starts lower there: each build's rows are counted from where its own part starts.
+AS_OF_BUILD_SHEETS = ("Charts", TITLES["RSum"], TITLES["RReg"], TITLES["Stress"], TITLES["Scen"])
+AS_OF_BUILD_KEYS = ("Charts", "RSum", "RReg", "Stress", "Scen")
+
+
+def as_of_build_rows(b):
+    """{sheet title: the last row the comparison skips, or None for the whole sheet}. A sheet that also holds a live
+    part below its as-of-build part is skipped only down to the row above that part."""
+    out, layout = {}, getattr(b, "risk_layout", {}) or {}
+    for key in AS_OF_BUILD_KEYS:
+        if key not in b.ws or b.ws[key].title not in b.wb.sheetnames:
+            continue
+        ws = b.ws[key]
+        live = [pg.r0 for k, pg in layout.items() if pg.ws is ws and pg.r0 and k not in AS_OF_BUILD_KEYS]
+        out[ws.title] = min(live) if live else None
+    return out
+
+
+def same_numbers(Va, Vb, skip=None, tol=1e-6):
+    """Cells whose recalculated values differ between two builds of the same model (the parts that carry the
+    scenario values aside)."""
+    def rows_of(V):
+        return as_of_build_rows(V.b) if getattr(V, "b", None) is not None else dict.fromkeys(AS_OF_BUILD_SHEETS)
+    skip_a = rows_of(Va) if skip is None else skip
+    skip_b = rows_of(Vb) if skip is None else skip
+    out = []
+    for ws in Va.wb.worksheets:
+        if ws.title in skip_a and skip_a[ws.title] is None:
+            continue
+        upto = skip_a.get(ws.title) or 0
+        shift = (skip_b.get(ws.title) or 0) - upto
+        other = Vb.wb[ws.title]
+        for row in ws.iter_rows(min_row=upto + 1):
+            for cell in row:
+                x, y = cell.value, other.cell(cell.row + shift, cell.column).value
+                if x == y:
+                    continue
+                if num(x) and num(y) and abs(x - y) <= tol * max(1.0, abs(x), abs(y)):
+                    continue
+                where = cell.coordinate if not shift else f"{cell.coordinate} (row {cell.row + shift} delivered)"
+                out.append(f"{ws.title}!{where}: {x!r} checked, {y!r} delivered")
+    return out
+
+
+def write_scenarios(m, sc, out, checked, rep):
+    """v1.23: build the workbook once more with the scenario runs typed onto the Charts sheet, recalculate it, and
+    confirm that every number on every other sheet is the one that was checked."""
+    b2 = Builder(m)
+    b2.scenarios = sc
+    b2.build(out)
+    info = recalc(out)
+    V2 = Values(b2, out)
+    problems = V2.errors() + same_numbers(checked, V2)
+    rep.verdict("The delivered workbook is the one that was checked", "charts", problems,
+                "rebuilt with the scenario values on the Charts sheet, the Scenarios sheet and the risk sheets: "
+                "every other number unchanged, 0 errors")
+    risk_values_check(b2, V2, sc, rep)
+    analysis_values_check(b2, V2, sc, rep)
+    return b2, info
+
+
+# ---------------------------------------------------------------- the analysis sheets (v2.2)
+def scenarios_section_check(m, rep):
+    """v2.2: the probabilities the Scenarios sheet weights the three cases with. A format error fails; probabilities
+    not given yet are a warning, because the sheet then shows the starting weights and says that they are not a
+    judgment. A model with no switched driver has no bear or bull case, so nothing is asked of it."""
+    if not risk.switch_labels(m):
+        return
+    hard, soft = analysis.problems(m)
+    w, _given = analysis.weights(m)
+    said = ", ".join(f"{k} {w[k]:.0%}" for k in ("bull", "base", "bear"))
+    if hard:
+        rep.fail("Scenario probabilities", "0.31", "; ".join(hard))
+    elif soft:
+        rep.warn("Scenario probabilities", "0.31", "; ".join(soft))
+    elif w["base"] < max(w["bull"], w["bear"]):
+        rep.warn("Scenario probabilities", "0.31",
+                 f"{said}: the base case is not the most likely of the three. If the bull or the bear case is the "
+                 f"likeliest outcome, it is the base case: move the base assumptions instead of the weights")
+    else:
+        rep.passed("Scenario probabilities", "0.31",
+                   f"{said}; reason: {str(analysis.scenario_section(m).get('reason'))[:200]}")
+
+
+def analysis_values_check(b, V, sc, rep):
+    """v2.2: what the analysis sheets of the workbook say, read back after recalculation. With the scenario runs
+    (sc) the Scenarios sheet is compared with them and its weighted value is recomputed here."""
+    if "Scen" not in b.ws or not getattr(b, "scen", None):
+        return
+    D = b.rows["DCF"]
+    price, vps = V.get("DCF", D["Current price"], 2), V.get("DCF", D["Value per share"], 2)
+    if sc:
+        st, bad = b.scen, []
+        want = {"bear": sc["all"]["bear"]["value"], "base": sc["base"]["value"], "bull": sc["all"]["bull"]["value"]}
+        got = {k: V.get("Scen", st["v"], 2 + j) for j, (k, _, _) in enumerate(analysis.CASES)}
+        for k in want:
+            if not (num(got[k]) and num(want[k]) and abs(got[k] - want[k]) <= 0.005):
+                bad.append(f"{k} value {got[k]!r} on the sheet, {fmt(want[k], 2)} in the checker's run")
+        if not (num(vps) and num(got["base"]) and abs(got["base"] - vps) <= 0.005):
+            bad.append(f"base value {got['base']!r} is not the DCF value {fmt(vps, 2)}")
+        w, given = analysis.weights(b.m)
+        mine, sheet = analysis.expected(want, w), V.get("Scen", st["v"], 5)
+        if not (num(mine) and num(sheet) and abs(mine - sheet) <= 0.005):
+            bad.append(f"probability-weighted value {sheet!r} on the sheet, {fmt(mine, 2)} recomputed")
+        rep.verdict("Scenarios sheet reads the checked runs", "0.31", bad,
+                    f"bear {fmt(want['bear'], 2)}, base {fmt(want['base'], 2)}, bull {fmt(want['bull'], 2)}; "
+                    f"weighted {fmt(mine, 2)}")
+        if num(mine):
+            rep.facts["Probability-weighted value"] = (
+                f"{fmt(mine, 2)} a share" + (f" ({mine / price - 1:+.1%} against the price {fmt(price, 2)})"
+                                             if num(price) and price > 0 else "")
+                + " at " + ", ".join(f"{k} {w[k]:.0%}" for k in ("bull", "base", "bear"))
+                + ("" if given else " (the starting weights: the model gives no probabilities)"))
+    q = getattr(b, "eq_scan", None)
+    if q and "EQ" in b.ws:
+        overall = V.get("EQ", *q["overall"])
+        found = {word: [] for word in ("Flag", "Watch")}
+        for _name, r in q["rows"].items():
+            word = V.get("EQ", r, 6)
+            if word in found:
+                found[word].append(str(V.get("EQ", r, 1)).split(",")[0].split(" (")[0])
+        rep.facts["Earnings quality scan (report only)"] = (
+            f"overall {overall}" + "".join(f"; {word.lower()}: {', '.join(v)}" for word, v in found.items() if v))
+
+
+# ---------------------------------------------------------------- the risk profile (v2.1)
+def risk_section_check(m, rep, run_dir, full=True):
+    """v2.1: the model's `risk:` section is complete. It is required when the data pull saved the 10-K's risk
+    sections for the run (`data/risk_10-K_*.md`): the run then had what it needed to write the register. A model
+    without those files (the bundled example, a pack pulled by an older version) builds without a register and
+    the risk sheets say so. Before the full check (a --check compile) a missing section is a warning, so the model
+    itself can be brought to PASSED first; once written, the section is checked in full either way."""
+    import glob
+    have_text = bool(glob.glob(os.path.join(run_dir, "data", "risk_10-K_*.md"))
+                     or glob.glob(os.path.join(run_dir, "risk_10-K_*.md")))
+    if m.get("risk") is None and not have_text:
+        rep.passed("Risk register", "0.30", "no `risk:` section in this model and no risk text from a pull: the "
+                   "risk sheets rate only what the model and the prices measure")
+        return
+    hard, soft = risk.problems(m)
+    if m.get("risk") is None:
+        (rep.fail if full else rep.warn)(
+            "Risk register", "0.30", "the pull saved the 10-K's risk factors (data/risk_10-K_*.md) but "
+            "decisions.yaml has no `risk:` section" + (": write it (SKILL.md step 5) and compile again" if full else
+                                                       " yet: write it before the full check (SKILL.md step 5)"))
+        return
+    reg = risk.register(m)
+    rep.verdict("Risk register", "0.30", hard + soft,
+                f"{len(reg)} risks over {len({str(x.get('area')).lower() for x in reg})} areas, each with a source, "
+                f"a likelihood and its reason, a driver or a typed impact, a mitigant and a warning sign")
+    tagged = None                               # v2.5: the 10-K's tagged maturities, from the pull's facts.json
+    try:
+        for fp in (os.path.join(run_dir, "facts.json"), os.path.join(run_dir, "data", "facts.json")):
+            if os.path.exists(fp):
+                with open(fp, encoding="utf-8") as fh:
+                    yr = re.search(r"\d{4}", str((m.get("company") or {}).get("history_years", [""])[-1]))
+                    tagged = risk.tagged_maturities(json.load(fh), yr.group(0) if yr else None)
+                break
+    except (OSError, ValueError):
+        tagged = None
+    lp, ld = risk.ladder_problems(m, tagged)   # v2.4: the typed maturity ladder adds up and says its basis
+    if ld:
+        rep.verdict("Debt maturity ladder is complete", "0.30", lp, ld, level="WARN")
+    cp, cn = risk.citation_problems(m)         # v2.4: a 10-K item is cited from a filing
+    if cn:
+        rep.verdict("Register risks cite the filing they were read in", "0.30", cp,
+                    f"{cn} risks name a 10-K item, each from a 10-K or 10-Q", level="WARN")
+    if reg and not hard:
+        loose = [x for x in reg if risk.drivers_of(x) in (risk.DRIVER_NONE, "")]
+        if len(loose) * 2 > len(reg):
+            rep.warn("Register risks are measured by the model", "0.30",
+                     f"{len(loose)} of {len(reg)} risks name no driver, so their impact is typed, not measured. "
+                     f"Tie a risk to the switch it would move wherever one fits")
+        else:
+            rep.passed("Register risks are measured by the model", "0.30",
+                       f"{len(reg) - len(loose)} of {len(reg)} risks name the driver they hit")
+
+
+def risk_values_check(b, V, sc, rep):
+    """v2.1: what the risk sheets of the delivered workbook say, read back after recalculation."""
+    if "Stress" not in b.ws or not getattr(b, "stress", None):
+        return
+    st, bad = b.stress, []
+    base = V.get("Stress", st["base"], 3)
+    vps = V.get("DCF", b.rows["DCF"]["Value per share"], 2)
+    if not (num(base) and num(vps) and abs(base - vps) <= 0.005):
+        bad.append(f"Stress Tests base value {fmt(base, 2)} is not the DCF value {fmt(vps, 2)}")
+    rr = getattr(b, "register_rows", None) or {}
+    unscored = []
+    for i in range(rr.get("n", 0)):
+        r = rr["first"] + i
+        if not num(V.get("RReg", r, risk.C_SCORE)):
+            unscored.append(str(i + 1))
+    if unscored:
+        bad.append(f"register risk(s) {', '.join(unscored)} have no score (a driver with no bear-case run?)")
+    rep.verdict("Risk sheets read the checked model", "0.30", bad,
+                f"stress base {fmt(base, 2)} = the DCF value; {rr.get('n', 0)} register risk(s) scored")
+    overall = V.get("RSum", 4, 2)
+    areas = []
+    for r in range(8, 8 + 8):
+        a, w = V.get("RSum", r, 1), V.get("RSum", r, 2)
+        if a and w:
+            areas.append(f"{str(a).split(' (')[0]} {w}")
+    rep.facts["Risk profile (report only)"] = f"overall {overall}: " + ", ".join(areas)
+    stress = (sc or {}).get("stress") or {}
+    parts = []
+    if num(base) and base > 0:
+        bear = sc["all"]["bear"]["value"]
+        parts.append(f"all bear {fmt(bear, 2)} ({bear / base - 1:+.1%})")
+        sv = (stress.get("severe") or {}).get("value")
+        if num(sv):
+            parts.append(f"severe {fmt(sv, 2)} ({sv / base - 1:+.1%})")
+        ke = V.get("Stress", st["ke"], 3)
+        if num(ke):
+            parts.append(f"cost of equity +1 point {fmt(ke, 2)} ({ke / base - 1:+.1%})")
+    if parts:
+        rep.facts["Stress tests"] = "; ".join(parts)
 
 
 # ---------------------------------------------------------------- scenarios
+def negative_assets(b, V):
+    """v2.5 (outside review of the v2.4 runs: Stryker's bull case ran its intangible assets to about -52 by 2031): the
+    balance-sheet asset lines that fall below zero in a forecast year, as "line year value". Cash is checked on its
+    own; a line the company itself reports below zero in its history is left out."""
+    out = []
+    for ln in b.m["balance_sheet"]["lines"]:
+        if ln.get("kind") != "asset" or ln.get("role") == "cash" or ln["name"] not in b.rows["BS"]:
+            continue
+        hist = [x for x in (ln.get("history") or []) if isinstance(x, (int, float))]
+        if hist and min(hist) < 0:
+            continue
+        for y, v in zip(b.fcst, V.line("BS", ln["name"], b.fcols)):
+            if num(v) and v < -0.5:
+                out.append(f"{ln['name']} {y} {v:,.0f}")
+                break
+    return out
+
+
 def scenario_run(b, src, tmp, name, setting):
     path = os.path.join(tmp, f"{name}.xlsx")
     wb = openpyxl.load_workbook(src)
     ws = wb["Cover"]
     for short, r in b.switch_label_row.items():
         ws.cell(r, SW_COL).value = setting.get(short, 2)
-    wb.save(path)
+    for sheet in wb.worksheets:         # v1.23: a scenario copy needs the numbers, not the pictures. LibreOffice
+        sheet._charts = []              # takes about twice as long to open a workbook with twenty charts in it;
+    wb.save(path)                       # the tables the charts read stay, so their formulas are still checked
     recalc(path)
     V = Values(b, path)
     D, bs = b.rows["DCF"], b.m["balance_sheet"]
@@ -1857,7 +3177,18 @@ def scenario_run(b, src, tmp, name, setting):
     return {"value": V.get("DCF", D["Value per share"], 2), "target": V.get("DCF", D["12-month target"], 2),
             "balanced": all(num(a) and num(e) and abs(a - e) < BALANCE_TOL for a, e in zip(ta, tle)),
             "min_cash": (min(closing) if closing and all(num(c) for c in closing) else -1e18),
-            "errors": len(V.errors())}
+            "errors": len(V.errors()), "neg_assets": negative_assets(b, V), **stress_facts(b, V),
+            "case": analysis.case_figures(b, V.get)}
+
+
+def stress_facts(b, V):
+    """v2.1: what the Stress Tests sheet shows for one recalculated copy: the weakest forecast year's leverage and
+    cover (Credit and Liquidity sheet), and the value in the grid cell one point up in cost of equity and half a
+    point down in growth (the severe case, when the copy is the all-bear run)."""
+    out = {"facts": risk.scenario_facts(b, V.get)}
+    (r1, c1), (r2, c2) = risk.severe_cells(b)
+    out["severe"] = {"value": V.get("DCF", r1, c1), "target": V.get("DCF", r2, c2)}
+    return out
 
 
 TEXT_KEYS = ("reason", "source", "sources", "history_source", "reported_source", "rating_rationale", "depth")
@@ -1875,11 +3206,13 @@ def scenario_key(m):
     m = copy.deepcopy(m)                # Cover-only fields never change a number: editing them keeps the runs
     for k in ("sector", "industry", "exchange", "name"):
         (m.get("company") or {}).pop(k, None)
-    for k in ("brand", "compiled_from"):
-        m.pop(k, None)
+    for k in ("brand", "compiled_from", "risk", "scenarios"):    # v2.1: the risk section is report-only, so
+        m.pop(k, None)             # writing or editing the register keeps the finished scenario runs; v2.2: so
+        # are the probabilities of the Scenarios sheet
     code = hashlib.sha256()             # a changed builder or checker recalculates the scenarios
     here = os.path.dirname(os.path.abspath(__file__))
-    for f in ("build_workbook.py", "verify_model.py", "house_style.py", "runlog.py"):
+    for f in ("build_workbook.py", "verify_model.py", "house_style.py", "runlog.py", "charts.py", "risk.py",
+              "analysis.py"):
         try:
             with open(os.path.join(here, f), "rb") as fh:
                 code.update(fh.read())
@@ -1901,12 +3234,17 @@ class NotDone(Exception):
 def scenario_checks(b, src, base, rep, cache_path, model_key, deadline):
     if not b.switches:
         rep.warn("Scenario switches exist", "0.10", "no switched drivers; add one for each driver that moves value 5%+")
-        return
+        return None
     labels = list(b.switch_label_row)
     jobs = {"all bull": {s: 1 for s in labels}, "all bear": {s: 3 for s in labels}}
     for short in labels:
         jobs[f"{short} bull"] = {short: 1}
         jobs[f"{short} bear"] = {short: 3}
+    # v2.1: two more runs for the Stress Tests sheet, when the switches split into revenue drivers and the rest
+    groups = risk.driver_groups(b)
+    if groups["revenue"] and groups["other"]:
+        jobs["revenue drivers bear"] = {s_: 3 for s_ in groups["revenue"]}
+        jobs["other drivers bear"] = {s_: 3 for s_ in groups["other"]}
     cache = {}
     if os.path.exists(cache_path):
         with open(cache_path, encoding="utf-8") as fh:
@@ -1939,6 +3277,11 @@ def scenario_checks(b, src, base, rep, cache_path, model_key, deadline):
         if why:
             broken.append(f"{k}: {', '.join(why)}")
     rep.verdict("Every scenario balances, with no errors or negative cash", "5", broken, f"{len(res)} scenario runs")
+    neg = [f"{k}: {', '.join(r['neg_assets'][:2])}" for k, r in res.items() if r.get("neg_assets")]
+    rep.verdict("No asset below zero in any scenario", "5",
+                [x + ". An asset cannot be negative: hold the line at zero or let it run off more slowly in that "
+                     "case (a fixed amortization on a falling balance, a share of revenue that turns negative)"
+                 for x in neg], f"{len(res)} scenario runs: every asset line stays at or above zero", limit=4)
     order = []
     for item in ("value", "target"):
         bull, mid, bear = res["all bull"][item], base[item], res["all bear"][item]
@@ -1970,6 +3313,41 @@ def scenario_checks(b, src, base, rep, cache_path, model_key, deadline):
         if small else "bull-bear spread: " + ", ".join(moves))
     rep.facts["All bull / all bear value"] = f"{fmt(v[0], 2)} / {fmt(v[2], 2)}"
     rep.facts["Switch spreads (bull - bear)"] = ", ".join(moves)
+    # v1.23: what the Charts sheet shows "as of build" (the value range and "what moves the value" charts)
+    both = lambda r: {"value": r["value"], "target": r["target"]}
+    if not all(num(res[k][i]) for k in ("all bull", "all bear") for i in ("value", "target")):
+        return None
+
+    def facts(r):                       # v2.1: leverage, cover and cash of the weakest forecast year in a run
+        f = dict(r.get("facts") or {})
+        if num(r.get("min_cash")) and r["min_cash"] > -1e17:
+            f["min_cash"] = r["min_cash"]
+        return f
+    stress = {"groups": [], "facts": {"base": facts(base), "all bear": facts(res["all bear"])}}
+    for key, job, label, what in (
+            ("revenue", "revenue drivers bear", "Revenue drivers at bear, the rest at base",
+             "Bear for every switch that moves a revenue line"),
+            ("other", "other drivers bear", "Margin and cost drivers at bear, revenue at base",
+             "Bear for every switch that does not move revenue")):
+        if job in res and num(res[job]["value"]):
+            stress["groups"].append({"key": key, "label": label, "what": f"{what}: {', '.join(groups[key])}",
+                                     "value": res[job]["value"], "target": res[job]["target"],
+                                     "facts": facts(res[job])})
+    for short in labels:
+        stress["facts"][f"{short} bear"] = facts(res[f"{short} bear"])
+    sv = res["all bear"].get("severe") or {}
+    if num(sv.get("value")):
+        stress["severe"] = {"value": sv["value"], "target": sv.get("target") if num(sv.get("target")) else None}
+    return {"asof": str(b.m["company"].get("valuation_date", ""))[:10], "base": both(base),
+            "all": {"bull": both(res["all bull"]), "bear": both(res["all bear"])},
+            "switches": [{"label": short, "bull": res[f"{short} bull"]["value"], "bear": res[f"{short} bear"]["value"],
+                          "bear_target": res[f"{short} bear"]["target"]}
+                         for short in labels
+                         if num(res[f"{short} bull"]["value"]) and num(res[f"{short} bear"]["value"])],
+            "stress": stress,
+            # v2.2: revenue, operating income, net income and FCFE of each case, for the Scenarios sheet
+            "cases": {"bear": res["all bear"].get("case") or {}, "base": base.get("case") or {},
+                      "bull": res["all bull"].get("case") or {}}}
 
 
 # ---------------------------------------------------------------- main
@@ -1984,7 +3362,11 @@ def main(argv=None):
     with open(a.model, "rb") as fh:
         raw = fh.read()
     try:
-        m = yaml.safe_load(raw)
+        import rules as _ru
+        m, dups = _ru.load_yaml_unique(raw.decode("utf-8"))
+        if dups:                           # v1.21: YAML keeps the last of two equal keys and drops the first
+            print(f"DUPLICATE KEY in {a.model}:\n{_ru.duplicate_key_message(dups, os.path.basename(a.model))}")
+            return 2
     except yaml.YAMLError as err:          # a short message, not a traceback: fix the model file and run again
         mark = getattr(err, "problem_mark", None)
         where = f" at line {mark.line + 1}, column {mark.column + 1}" if mark else ""
@@ -1993,7 +3375,12 @@ def main(argv=None):
     model_key = scenario_key(m)
     rep = Report(a.model, a.out)
     static_checks(m, rep)
+    filing_extract_check(m, rep, os.path.dirname(os.path.abspath(a.model)))
+    risk_section_check(m, rep, os.path.dirname(os.path.abspath(a.model)), full=not a.no_scenarios)
+    scenarios_section_check(m, rep)
     b = Builder(m)
+    b.unverified = not can_recalc()        # v1.23: the builder writes the UNVERIFIED note (no reopening the file)
+    m_again = copy.deepcopy(m)             # the model as given, for the build that carries the scenario values
     try:
         b.build(a.out)
     except ModelError as err:
@@ -2004,19 +3391,35 @@ def main(argv=None):
     for ext in (".checks.md", ".checks.json"):       # never leave an earlier verdict next to a new workbook
         if os.path.exists(stem + ext):
             os.remove(stem + ext)
-    if not can_recalc():
+    if b.unverified:
         rep.unverified = True
         python_tieouts(m, rep)
-        mark_unverified(a.out)
+        charts_check(b, a.out, rep)
+        text_fit_check(a.out, rep, recalculated=False)
+        sheet_facts(b, a.out, rep)
     else:
         clean = a.out + ".formulas.tmp.xlsx"
         shutil.copyfile(a.out, clean)          # scenario runs start from the formulas, not cached values
         try:
             info = recalc(a.out)
             rep.facts["Formulas"] = info.get("total_formulas", "")
-            base = value_checks(b, Values(b, a.out), rep)
+            checked = Values(b, a.out)
+            base = value_checks(b, checked, rep)
+            closing = checked.line("CF", "Closing cash", b.fcols)        # v2.1: the base row of the stress table
+            base = dict(base, min_cash=(min(closing) if closing and all(num(c) for c in closing) else -1e18),
+                        **stress_facts(b, checked), case=analysis.case_figures(b, checked.get))
+            final = b
+            sc = None
             if not a.no_scenarios:
-                scenario_checks(b, clean, base, rep, stem + ".scenarios.json", model_key, deadline)
+                sc = scenario_checks(b, clean, base, rep, stem + ".scenarios.json", model_key, deadline)
+                if sc:                         # v1.23: the same model, built again with those runs on the Charts sheet
+                    final, info = write_scenarios(m_again, sc, a.out, checked, rep)
+                    rep.facts["Formulas"] = info.get("total_formulas", "")
+            if not sc:                         # v2.2: no scenario runs: the analysis sheets are read as checked
+                analysis_values_check(b, checked, None, rep)
+            charts_check(final, a.out, rep)
+            text_fit_check(a.out, rep)
+            sheet_facts(final, a.out, rep)
         except NotDone as nd:
             print(f"{nd}; saved in {stem}.scenarios.json")
             print("NOT DONE: run the same command again to continue")

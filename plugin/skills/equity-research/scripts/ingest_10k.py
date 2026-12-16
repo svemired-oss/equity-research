@@ -118,11 +118,13 @@ class Doc(HTMLParser):
 
 def contexts(raw):
     out = {}
-    for cid, body in re.findall(r'<xbrli:context id="([^"]+)">(.*?)</xbrli:context>', raw, re.S):
-        start = re.search(r"<xbrli:startDate>([^<]+)<", body)
-        end = re.search(r"<xbrli:endDate>([^<]+)<", body)
-        inst = re.search(r"<xbrli:instant>([^<]+)<", body)
-        dims = re.findall(r'dimension="([^"]+)"[^>]*>([^<]+)<', body)
+    # v2.1: tag names in any case. A page saved from a browser ("Webpage, complete") or fetched through a tool that
+    # writes the page back out carries <xbrli:startdate>, which read as no date at all and stopped the script.
+    for cid, body in re.findall(r'<xbrli:context\s[^>]*?\bid="([^"]+)"[^>]*>(.*?)</xbrli:context>', raw, re.S | re.I):
+        start = re.search(r"<xbrli:startDate>([^<]+)<", body, re.I)
+        end = re.search(r"<xbrli:endDate>([^<]+)<", body, re.I)
+        inst = re.search(r"<xbrli:instant>([^<]+)<", body, re.I)
+        dims = re.findall(r'dimension="([^"]+)"[^>]*>([^<]+)<', body, re.I)
         out[cid] = {"start": start.group(1).strip() if start else None,
                     "end": (end or inst).group(1).strip() if (end or inst) else None,
                     "instant": bool(inst), "dims": dims}
@@ -368,6 +370,25 @@ def main(argv=None):
         notes.append(nf)
         print(f"  10-K FY{d['fy']}: statements {sorted(pages)}; {len(body) - 1} other tables in {nf}")
 
+    # v2.1: the latest 10-K's risk factors, market risk and legal proceedings, for the risk sheets
+    risk_file = None
+    try:
+        import risk_text
+        with open(latest["path"], encoding="utf-8", errors="ignore") as fh:
+            sec = risk_text.sections(fh.read())
+        rname = f"risk_10-K_FY{latest['fy']}.md"
+        text, rf = risk_text.markdown(sec, name, latest["fy"], f"uploaded file: {latest['name']}")
+        with open(os.path.join(a.outdir, rname), "w", encoding="utf-8") as fh:
+            fh.write(text)
+        risk_file = dict(rf, file=rname, url=f"uploaded file: {latest['name']}", notes=sec.get("notes") or [])
+        print(f"  10-K FY{latest['fy']}: risk sections {', '.join(rf['items']) or 'none found'}; {rf['captions']} "
+              f"risk factors by caption -> {rname} (the captions and Items 7A and 3 are its first "
+              f"{rf['top_lines']} lines)")
+        if "1A" not in rf["items"]:
+            missing.append(f"10-K FY{latest['fy']}: Item 1A (risk factors) was not found in {latest['name']}")
+    except Exception as err:               # noqa: BLE001 - the risk text never stops the statements from loading
+        missing.append(f"10-K FY{latest['fy']}: the risk sections could not be read ({err})")
+
     covered = sorted({fy for d in docs for k, pg in statements[f"10-K FY{d['fy']}"]["statements"].items()
                       if k == "IS" for c in pg["columns"]
                       for e, fy in fy_by_end.items() if label_date(e) == c["date"]})
@@ -441,7 +462,8 @@ def main(argv=None):
                         "accession": f"upload:{d['name']}", "url": f"uploaded file: {d['name']}"} for d in docs],
             "statement_filings": {k: {x: v[x] for x in ("accession", "period_end", "filed", "url")}
                                   for k, v in statements.items()},
-            "releases": [], "notes_files": notes, "facts_url": "uploaded 10-K inline XBRL facts",
+            "releases": [], "notes_files": notes, "risk_file": risk_file,
+            "facts_url": "uploaded 10-K inline XBRL facts",
             "cover_shares": cover_shares, "missing": missing}
     if a.market:
         with open(a.market, encoding="utf-8") as fh:
@@ -458,6 +480,12 @@ def main(argv=None):
     for d in docs:
         kinds = ", ".join(sorted(statements[f"10-K FY{d['fy']}"]["statements"]))
         report.append(f"- 10-K FY{d['fy']} (period ending {d['period_end']}): {d['name']}, statements {kinds}")
+    if risk_file:                            # v2.1
+        report += ["", "## Risk sections (for the risk sheets, SKILL.md step 5)", "",
+                   f"- `{risk_file['file']}`: 10-K items {', '.join(risk_file['items'])}; {risk_file['captions']} "
+                   f"risk factors listed by caption. Read its first {risk_file['top_lines']} lines (the captions, "
+                   f"Item 7A and Item 3); the full text of Item 1A follows, numbered the same way."]
+        report += [f"- Note: {n}" for n in risk_file.get("notes") or []]
     report += ["", "## Missing (find these, or leave them out with a reason)", ""] + [f"- {m}" for m in missing]
     with open(os.path.join(a.outdir, "pull_report.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(report) + "\n")

@@ -23,14 +23,79 @@ import sys
 import yaml
 from openpyxl import Workbook
 from openpyxl.comments import Comment
+from openpyxl.worksheet.hyperlink import Hyperlink
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter as L
 
+import analysis
+import charts
 import house_style
+import risk
+import rules
 
-TITLES = {"Cover": "Cover", "DCF": "DCF", "Ke": "Ke", "Rev": "Revenue Model", "IS": "Income Statement",
-          "BS": "Balance Sheet", "Eq": "Changes in Equity", "CF": "Derived Cash Flow", "RCF": "Reported Cash Flow",
-          "Sch": "Schedules", "Beta": "Beta Data", "Src": "Sources"}
+TITLES = {"Cover": "Cover", "Charts": "Charts", "DCF": "DCF", "Ke": "Ke", "Rev": "Revenue Model",
+          "IS": "Income Statement", "BS": "Balance Sheet", "Eq": "Changes in Equity", "CF": "Derived Cash Flow",
+          "RCF": "Reported Cash Flow", "Sch": "Schedules", "Beta": "Beta Data", "Src": "Sources",
+          "RSum": "Risk Summary", "RReg": "Risk Register", "Credit": "Credit and Market",
+          "MRisk": "Credit and Market", "Stress": "Stress Tests",
+          "Scen": "Scenarios", "Implied": "Scenarios", "Returns": "Returns and Quality", "EQ": "Returns and Quality"}
+# v2.1 (Sravan, December 14 2026): "cover, dcf, ke, revenue model, income statement, balance sheet, schedules,
+# changes in equity, derived cash flow, reported cash flow, beta data, charts, all new pages, sources". Schedules
+# moves up to follow the Balance Sheet; the five risk sheets (risk.py) sit between Charts and Sources.
+# v2.2: the four analysis sheets (analysis.py) follow Charts, ahead of the risk sheets, so each tab colour is one
+# unbroken run: the model, then the analysis, then the risk profile, then Sources.
+# v2.3 (Sravan, December 14 2026: "there are too many sheets to go through"; he chose "Fewer sheets plus a guide"):
+# three pairs of report sheets share one sheet each, the second part below the first (Price Implied under the
+# Scenarios, Earnings Quality under Returns, Market Risk under Credit and Liquidity). The keys stay, so every row and
+# reference still names its part; the second key is the first one's worksheet. 22 sheets become 19.
+STACKED = {"Implied": "Scen", "EQ": "Returns", "MRisk": "Credit"}
+ANALYSIS_SHEETS = ("Scen", "Implied", "Returns", "EQ")
+RISK_SHEETS = ("RSum", "RReg", "Credit", "MRisk", "Stress")
+SHEET_ORDER = ("Cover", "DCF", "Ke", "Rev", "IS", "BS", "Sch", "Eq", "CF", "RCF", "Beta", "Charts") \
+    + ANALYSIS_SHEETS + RISK_SHEETS + ("Src",)
+# one workbook, tabs in three colours (his choice on December 14): the model, the analysis drawn from it, the risk
+# profile. house_style.py picks the colours from the brand.
+TAB_GROUP = {"Charts": "analysis", **{k: "analysis" for k in ANALYSIS_SHEETS}, **{k: "risk" for k in RISK_SHEETS}}
+# v2.3 (Sravan, December 14 2026, "Fewer sheets plus a guide"): the Start here guide on the Cover. One line per
+# sheet, or per part of a shared sheet, on the question it answers; each name links to its sheet. Only the sheets
+# a workbook holds are listed (Reported Cash Flow and Beta Data are optional). Three reading levels, as the look
+# review of the same day put it: the Cover answers, five sheets carry the case, the rest is backup. Kept here so the
+# wording and order can change without touching the layout code.
+GUIDE = (
+    ("1. The answer, on one screen", (
+        ("Cover", "The value, the 12-month target, the rating, and the switches that set each scenario."),
+    )),
+    ("2. The case, in five sheets", (
+        ("DCF", "How the forecast becomes a value per share, and the value at other costs of equity "
+                "and growth."),
+        ("Ke", "The cost of equity: risk-free rate, beta and market premium, each with its source."),
+        ("Scen", "Bear, base and bull values, weighted by probability."),
+        ("Implied", "What today's price assumes: the growth or the cost of equity it implies."),
+        ("RSum", "The risk profile on one page: each area's rating, the top risks and the stress results."),
+        ("Charts", "The history and the forecast in charts."),
+    )),
+    ("3. The backup: open these to check a number", (
+        ("Rev", "Where revenue comes from, and the driver behind each forecast line."),
+        ("IS", "The income statement, history and forecast, each line with its reason and source."),
+        ("BS", "The balance sheet, history and forecast."),
+        ("Sch", "The schedules behind the statements, such as capital spending, depreciation and debt."),
+        ("Eq", "How equity moves each year: income, dividends and buybacks."),
+        ("CF", "Free cash flow to equity, derived from the balance sheet, and the balance check."),
+        ("RCF", "The company's reported cash flow, to compare the derived one with."),
+        ("Beta", "Five years of monthly prices behind the betas."),
+        ("Returns", "Returns on equity and capital, margins, and where the earnings go."),
+        ("EQ", "Earnings quality: do earnings turn into cash? Ten tests with fixed thresholds."),
+        ("RReg", "Each risk from the 10-K: how likely it is, the driver it hits, and what it costs a share."),
+        ("Credit", "Debt, interest cover, ratings, maturities and liquidity."),
+        ("MRisk", "How the share price has behaved, and what a change in market pricing does to the value."),
+        ("Stress", "The value when things go wrong: all drivers at bear, a higher cost of equity, a severe case."),
+        ("Src", "Every filing and page the numbers come from. The checks report delivered with this workbook "
+                "lists every test the model passed."),
+    )),
+)
+PART_BELOW = {"Implied": "Price Implied", "EQ": "Earnings Quality", "MRisk": "Market Risk"}   # guide names
+GUIDE_LINE = 100            # characters that fit across E:I on one line of the guide (Calibri 10)
+GUIDE_PRINTS = False        # the guide is for clicking: the printed Cover stops at the Model Checks
 EXPR_SHEETS = ("Rev", "IS", "BS", "Sch")
 OPTIONAL_EXPR_SHEETS = ("RCF",)       # written only when the model file has the section
 HISTORY_ONLY = ("RCF",)               # lines on these sheets may have no forecast
@@ -42,17 +107,24 @@ def expr_sheet_keys(model):
 BLUE, BLACK, GREEN = Font(color="0000FF"), Font(color="000000"), Font(color="008000")
 BOLD, TITLE = Font(bold=True), Font(bold=True, size=13)
 RED_BOLD = Font(bold=True, color="C00000")
+UNVERIFIED_NOTE = ("UNVERIFIED: built without LibreOffice, so the checker could not recalculate it. History ties "
+                   "were checked in Python; forecast checks were not run.")
 YELLOW = PatternFill("solid", fgColor="FFF2A8")
+# v2.4 (Sravan: "very big numbers, no decimal and small numbers should have decimal"): amounts in millions with no
+# decimals; per-share figures, ratios, multiples and percentages with them; negatives in brackets everywhere
 FMT = {"num": '#,##0;(#,##0);"-"', "num1": '#,##0.0;(#,##0.0);"-"', "num2": '#,##0.00;(#,##0.00);"-"',
-       "pct": '0.0%;(0.0%);"-"', "pct2": '0.00%', "x": '0.0"x"', "date": "yyyy-mm-dd", "num3": '#,##0.000'}
+       "pct": '0.0%;(0.0%);"-"', "pct2": '0.00%;(0.00%);"-"', "x": '0.0"x";(0.0"x");"-"', "date": "yyyy-mm-dd", "num3": '#,##0.000'}
 TOKEN = re.compile(r"\{([^{}]+)\}")
 # Cover layout (GD V4 / FedEx final): dashboard labels in D, values in E; switchboard labels in H, switches in I
 COVER_LABEL, COVER_VALUE, SW_LABEL, SW_COL = 4, 5, 8, 9
 SW_FIRST_ROW = 13
 KE_VALUE = 4          # Ke sheet (GD V4): labels in C, values in D, weights in E, sources in F
-RATING_WORDS = ("BUY", "DO NOT BUY")    # rule 0.6; cover.rating_words can change the labels
-RANGE_WORD_MAIN = "BUY ONLY AT THE 6.5% PREMIUM"  # rare: today's premium is above 6.5% and only the main line clears
-RANGE_WORD = "BUY ONLY AT TODAY'S PREMIUM"   # v1.14: clears its hurdle at today's premium, not at 6.5%
+# rule 0.6; cover.rating_words can change the labels. v2.5 (Sravan, Dec 15: "its only a buy if the 12 month price
+# valaution or appreciation is greater than ke we used"): two labels only; v1.14's third label (BUY ONLY AT TODAY'S
+# PREMIUM) is gone and the figures at today's premium are shown for information
+RATING_WORDS = ("BUY", "DO NOT BUY")
+SOURCE_WIDTH = 12                            # v2.4: the Source column, now between the years and the reason
+RATING_FILL = {"buy": "CDE9CE", "sell": "F5B0AE", "none": "EEEFF1"}   # v2.4: the risk sheets' tones
 
 
 LEAD_W = (0.6, 0.3, 0.1)   # rule 0.2b: lead beta, the other beta, forward cross-check
@@ -74,8 +146,10 @@ class Builder:
         self.hcols = list(range(2, 2 + self.nh))
         self.fcols = list(range(2 + self.nh, 2 + self.nh + self.nf))
         self.last_h = self.hcols[-1]
-        self.reason_col = self.fcols[-1] + 1
-        self.source_col = self.reason_col + 1
+        # v2.4 (look review: reasons were cut off by the Source column beside them): Source comes first, then
+        # Reason, the last column, so a long reason reads on into the empty columns to its right
+        self.source_col = self.fcols[-1] + 1
+        self.reason_col = self.source_col + 1
         self.rows = {k: {} for k in TITLES}
         self.switches = []          # (sheet key, line name, short label)
         self.flags = {}
@@ -85,10 +159,17 @@ class Builder:
         self.beta = model.get("cost_of_equity", {}).get("beta_data")
         self.palette = house_style.Palette(model.get("brand"))
         self.base_dir = None        # set by build(): the folder of the output (and the model file), for the logo
-        for key in ("Cover", "DCF", "Ke", "Rev", "IS", "BS", "Eq", "CF", "RCF", "Sch", "Beta", "Src"):
+        # v1.23: the checker's scenario runs (all bull, all bear, each switch alone), set by verify_model before
+        # the final build so the Charts sheet can show them "as of build"; None until those runs exist
+        self.scenarios = None
+        self.unverified = False     # set by verify_model when nothing here can recalculate the workbook
+        for key in SHEET_ORDER:
             if key in OPTIONAL_EXPR_SHEETS and key not in self.expr_sheets:
                 continue
             if key == "Beta" and not self.beta:
+                continue
+            if key in STACKED:                   # v2.3: written below its partner, on the partner's sheet
+                self.ws[key] = self.ws[STACKED[key]]
                 continue
             ws = self.wb.active if key == "Cover" else self.wb.create_sheet()
             ws.title = TITLES[key]
@@ -139,14 +220,15 @@ class Builder:
             cell.fill = fill
         return cell
 
-    def years_row(self, sheet, row, history=True):
+    def years_row(self, sheet, row, history=True, notes=True):
         if history:
             for c, y in zip(self.hcols, self.hist):
                 self.put(sheet, row, c, y, bold=True).alignment = Alignment(horizontal="right")
         for c, y in zip(self.fcols, self.fcst):
             self.put(sheet, row, c, y, bold=True).alignment = Alignment(horizontal="right")
-        self.put(sheet, row, self.reason_col, "Reason", bold=True)
-        self.put(sheet, row, self.source_col, "Source", bold=True)
+        if notes:
+            self.put(sheet, row, self.reason_col, "Reason", bold=True)
+            self.put(sheet, row, self.source_col, "Source", bold=True)
 
     def check_len(self, values, what, n):
         if len(values) != n:
@@ -181,13 +263,24 @@ class Builder:
                 row += 1
         self.rows[key]["__end"] = row
 
+    def done_buyback(self):
+        """v2.5.2 (Salesforce live, Dec 15 2026): the buyback already made this year, as the latest 10-Q reports it
+        (cash paid and shares retired), or None. Year 1 retires those shares as reported and prices only the rest
+        of the year's buyback, so a completed transaction is not re-priced at today's price."""
+        d = (self.m.get("equity") or {}).get("repurchased_to_date")
+        if isinstance(d, dict) and all(isinstance(d.get(k), (int, float)) and d[k] > 0 for k in ("value", "shares")):
+            return d
+        return None
+
     def layout(self):
         for key in self.expr_sheets:
             self.layout_expr_sheet(key)
         eq = ["Opening retained earnings", "Net income", "Dividends", "Other changes in retained earnings",
               "Closing retained earnings", None,
               "Dividend per share", ("param", "Dividend per share"), None, "Repurchase value", "Price per share",
-              ("param", "Price per share"), "Shares repurchased", None, "Share count",
+              ("param", "Price per share")] + (["Repurchased to date", "Shares repurchased to date"]
+                                               if self.done_buyback() else []) + [
+              "Shares repurchased", None, "Share count",
               ("param", "Share count"), None, "Treasury stock", "Treasury shares reissued", None,
               "Additional paid-in capital", ("param", "Additional paid-in capital"), "Stock compensation",
               "Option exercise proceeds"]
@@ -273,19 +366,29 @@ class Builder:
             name, row = ln["name"], self.rows[key][ln["name"]]
             fmt = ln.get("format", "num")
             bold = bool(ln.get("bold"))
-            self.put(key, row, 1, ln.get("label", name), bold=bold)
+            self.put(key, row, 1, rules.tidy_label(ln.get("label", name)), bold=bold)    # v2.4: tidy captions
             if ln.get("header"):
                 continue
             both = ln.get("formula") or (" + ".join("{%s}" % n for n in ln["sum"]) if "sum" in ln else None)
             if "history" in ln:
                 vals = ln["history"]
                 self.check_len(vals, f"{TITLES[key]} {name} history", self.nh)
-                for c, v in zip(self.hcols, vals):
+                fixed = {x.get("year"): x for x in self.m.get("corrections") or []
+                         if isinstance(x, dict) and x.get("line") == f"{key}:{name}"
+                         and x.get("series", "history") == "history"}
+                for c, v, yr in zip(self.hcols, vals, self.m["company"]["history_years"]):
                     if v is None:
                         continue
                     cell = self.put(key, row, c, v, fmt=fmt, bold=bold)
+                    note = []
+                    if yr in fixed:                    # v1.21: a corrected filing figure says so in its cell
+                        x = fixed[yr]
+                        note.append(f"Corrected: the filing data read {x.get('was')}. {x.get('reason')} "
+                                    f"(source {x.get('source')})")
                     if ln.get("history_source") and c == self.last_h:
-                        cell.comment = Comment(f"Source: {ln['history_source']}", "model")
+                        note.append(f"Source: {ln['history_source']}")
+                    if note:
+                        cell.comment = Comment("\n".join(note), "model")
             elif both or ln.get("history_formula"):
                 h = ln.get("history_formula") or both
                 for c in self.hcols:
@@ -313,7 +416,7 @@ class Builder:
             name = ln["name"]
             fmt = p.get("format", "pct")
             row = self.rows[key][("param", name)]
-            self.put(key, row, 1, f"{ln.get('label', name)}: {p['label']}")
+            self.put(key, row, 1, f"{rules.tidy_label(ln.get('label', name))}: {p['label']}")
             if p.get("history"):
                 for c in self.hcols:
                     self.put(key, row, c, f"=IFERROR({self.expr(p['history'], key, name, c)[1:]},\"\")", fmt=fmt)
@@ -343,6 +446,7 @@ class Builder:
         for c in self.hcols + self.fcols:
             ws.column_dimensions[L(c)].width = 12
         ws.column_dimensions[L(self.reason_col)].width = 70
+        ws.column_dimensions[L(self.source_col)].width = SOURCE_WIDTH
         ws.freeze_panes = "B4"
 
     # ---------- changes in equity ----------
@@ -352,11 +456,17 @@ class Builder:
         for need in ("retained_earnings", "treasury_stock", "apic"):
             if need not in bs_role:
                 raise ModelError(f"Balance sheet needs a line with role: {need}")
+        # v2.4 (Philip Morris live, Dec 14): a company that shows treasury stock positive and subtracts it ("Less:
+        # cost of repurchased stock") keeps it that way here, so buybacks add to it (Sravan: "do as the company did")
+        tln = next(ln for ln in self.m["balance_sheet"]["lines"] if ln.get("role") == "treasury_stock")
+        self.treasury_contra = tln.get("kind") == "asset"
         self.put(key, 1, 1, "CHANGES IN EQUITY", font=TITLE)
         self.put(key, 2, 1, self.m["company"]["units"] + "; shares in millions, prices per share",
                  font=Font(italic=True))
         self.years_row(key, 3)
-        labels = {"Repurchase value": "Share repurchases (cash)",
+        labels = {"Treasury stock": "Treasury stock (shown positive and subtracted, as the company shows it)"
+                  if self.treasury_contra else "Treasury stock",
+                  "Repurchase value": "Share repurchases (cash)",
                   "Treasury shares reissued": "Treasury shares reissued for equity awards (at cost)",
                   "Stock compensation": "Stock compensation expense (non-cash, into APIC)",
                   "Option exercise proceeds": "Option exercise proceeds (cash, into APIC)",
@@ -386,18 +496,33 @@ class Builder:
             self.put(key, R["Price per share"], c,
                      f"={ke_price}" if first and price_start else
                      f"={p}{R['Price per share']}*(1+{col}{R[('param', 'Price per share')]})", fmt="num2")
-            self.put(key, R["Shares repurchased"], c, f"={col}{R['Repurchase value']}/{col}{R['Price per share']}",
-                     fmt="num2")
+            done = self.done_buyback() if first else None
+            self.put(key, R["Shares repurchased"], c,
+                     f"={col}{R['Shares repurchased to date']}+MAX(0,{col}{R['Repurchase value']}"
+                     f"-{col}{R['Repurchased to date']})/{col}{R['Price per share']}" if done else
+                     f"={col}{R['Repurchase value']}/{col}{R['Price per share']}", fmt="num2")
             self.put(key, R["Share count"], c,
                      f"={p}{R['Share count']}-{col}{R['Shares repurchased']}+{col}{R[('param', 'Share count')]}",
                      fmt="num2", bold=True)
+            buy, reissue = ("+", "-") if self.treasury_contra else ("-", "+")
             self.put(key, R["Treasury stock"], c,
-                     f"={p}{R['Treasury stock']}-{col}{R['Repurchase value']}+{col}{R['Treasury shares reissued']}",
-                     fmt="num")
+                     f"={p}{R['Treasury stock']}{buy}{col}{R['Repurchase value']}{reissue}"
+                     f"{col}{R['Treasury shares reissued']}", fmt="num")
             self.put(key, R["Additional paid-in capital"], c,
                      f"={p}{R['Additional paid-in capital']}+{col}{R[('param', 'Additional paid-in capital')]}"
                      f"+{col}{R['Stock compensation']}+{col}{R['Option exercise proceeds']}"
                      f"-{col}{R['Treasury shares reissued']}", fmt="num")
+        done = self.done_buyback()
+        if done:
+            c1 = self.fcols[0]
+            for row, lab, v, f_ in (("Repurchased to date", "Repurchases already made this year (cash, latest 10-Q)",
+                                     done["value"], "num"),
+                                    ("Shares repurchased to date", "Shares they retired (as the 10-Q reports)",
+                                     done["shares"], "num2")):
+                self.put(key, R[row], 1, f"    {lab}")
+                self.put(key, R[row], c1, v, fmt=f_, fill=YELLOW)
+                self.put(key, R[row], self.reason_col, done.get("reason", ""))
+                self.put(key, R[row], self.source_col, done.get("source", ""))
         h = self.last_h
         self.put(key, R["Dividend per share"], h, e["last_dividend_per_share"], fmt="num2")
         self.put(key, R["Price per share"], h, e["last_buyback_price"], fmt="num2")
@@ -431,6 +556,7 @@ class Builder:
             self.put(key, row, self.source_col, p.get("source", ""))
         self.ws[key].column_dimensions["A"].width = 48
         self.ws[key].column_dimensions[L(self.reason_col)].width = 70
+        self.ws[key].column_dimensions[L(self.source_col)].width = SOURCE_WIDTH
 
     # ---------- derived cash flow ----------
     def write_cash_flow(self):
@@ -438,7 +564,8 @@ class Builder:
         bs, bsr = self.m["balance_sheet"], self.rows["BS"]
         roles = {ln.get("role"): ln["name"] for ln in bs["lines"] if ln.get("role")}
         self.put(key, 1, 1, "DERIVED CASH FLOW (from balance sheet changes)", font=TITLE)
-        self.years_row(key, 2, history=False)
+        # v2.5: the column after the forecast is the terminal year (write_terminal_year), not Reason / Source
+        self.years_row(key, 2, history=False, notes=False)
         bsn, eqn = f"'{TITLES['BS']}'!", f"'{TITLES['Eq']}'!"
         titles = {"operating": "OPERATING ACTIVITIES", "investing": "INVESTING ACTIVITIES",
                   "financing": "FINANCING ACTIVITIES"}
@@ -511,6 +638,129 @@ class Builder:
             self.put(key, R["Net cash flow before the credit line"], 1,
                      "Net cash flow before the credit line (sets the draw)", font=Font(italic=True))
         self.ws[key].column_dimensions["A"].width = 58
+
+    # ---------- terminal year (v2.5) ----------
+    def terminal_plug(self):
+        """The Derived Cash Flow row that the terminal year sets so equity reinvestment is g / return on new equity:
+        the capital expenditure split when the model has one, else the change in PP&E, else the largest investing
+        line. Returns (row key, the balance-sheet line that owns it)."""
+        cap = [ln["name"] for ln in self.m.get("schedules", {}).get("lines", []) if ln.get("role") == "capex"]
+        for sec in ("investing", "operating", "financing"):
+            for rk, _, kind, payload in self.cf_items[sec]:
+                if kind == "split" and any(f"{{Sch:{c}}}" in str(payload) for c in cap):
+                    return rk, rk[0]
+        inv = [(rk, ln) for rk, _, kind, ln in self.cf_items["investing"] if kind == "rest" and ln["kind"] == "asset"]
+        for rk, ln in inv:
+            if re.search(r"propert|plant|equipment|pp&e|fixed asset", f"{ln['name']} {ln.get('label', '')}", re.I):
+                return rk, ln["name"]
+        if inv:
+            rk, ln = max(inv, key=lambda x: abs((x[1].get("history") or [0])[-1] or 0))
+            return rk, ln["name"]
+        raise ModelError("the terminal year needs an investing line on the balance sheet (property, plant and "
+                         "equipment) to carry its reinvestment")
+
+    def terminal_fcfe_expr(self, gq):
+        """Terminal-year FCFE at the growth rate gq, as a formula any sheet can use: the Derived Cash Flow's terminal
+        column worked out at that rate (rule 0.15a: final net income x (1+g) x (1 - g / return on new equity); with
+        `terminal_method: cash_flow`, rule 0.15: final FCFE less its net borrowing grown at g, plus debt x g)."""
+        t, last = self.terminal, L(self.fcols[-1])
+        isn, cfn, bsn = (f"'{TITLES[k]}'!" for k in ("IS", "CF", "BS"))
+        if t["roe_on"]:
+            ni = self.rows["IS"][self.m["income_statement"]["net_income_line"]]
+            return f"{isn}${last}${ni}*(1+{gq})*(1-{gq}/{t['roe']})"
+        dl = "+".join(f"{bsn}${last}${r}" for r in t["debt_rows"]) or "0"
+        dp = "+".join(f"{bsn}${L(self.fcols[-2])}${r}" for r in t["debt_rows"]) or "0"
+        base = f"{cfn}${last}${self.rows['CF']['FCFE']}" + (f"-(({dl})-({dp}))" if t["policy"] != "as_is" else "")
+        return f"({base})*(1+{gq})" + (f"+({dl})*{gq}" if t["policy"] == "constant_leverage" else "")
+
+    def write_terminal_year(self):
+        """v2.5 (Sravan, Dec 15 2026): the terminal year is a column of the Derived Cash Flow, the year after the
+        forecast, normalised: net income grows at g; every balance grows at g (debt too under constant leverage, so
+        leverage holds); equity accounts move only by their own parts (stock compensation, options); and capital
+        expenditure is set so equity reinvestment is g / return on new equity (rule 0.15a), so its FCFE is final net
+        income x (1+g) x (1 - g / return on new equity), the same figure the bridge on the DCF gave until v2.4. With
+        `terminal_method: cash_flow` each line is the final year's grown at g, and net borrowing is debt x g (rule
+        0.15). The DCF's terminal value reads this column's FCFE."""
+        key, R, t = "CF", self.rows["CF"], self.terminal
+        bs, bsr = self.m["balance_sheet"], self.rows["BS"]
+        tc = self.fcols[-1] + 1
+        T, last = L(tc), L(self.fcols[-1])
+        self.cf_terminal_col = tc
+        bsn, eqn, isn = (f"'{TITLES[k]}'!" for k in ("BS", "Eq", "IS"))
+        gq = t["g"]
+        sbc_cost = (self.m.get("dcf") or {}).get("stock_comp_policy", "cost") == "cost"
+        self.put(key, 2, tc, "Terminal year", bold=True).alignment = Alignment(horizontal="right")
+        titles = ("operating", "investing", "financing")
+        totals = {"operating": "Cash from operating activities", "investing": "Cash from investing activities",
+                  "financing": "Cash from financing activities"}
+        lev = t["policy"] == "constant_leverage"
+        plug = owner = None
+        if t["roe_on"]:
+            plug, owner = self.terminal_plug()
+        grown = lambda rk: f"={last}{R[rk]}*(1+{gq})"      # noqa: E731  (the final year's figure grown at g)
+        for sec in titles:
+            for rk, label, kind, payload in self.cf_items[sec]:
+                if kind == "ni":
+                    f = f"={isn}{last}{self.rows['IS'][self.m['income_statement']['net_income_line']]}*(1+{gq})"
+                elif rk == plug:
+                    continue                                 # written below, once the others are in place
+                elif kind == "rest" and payload.get("debt") and t["policy"] != "as_is":
+                    f = f"={bsn}{last}{bsr[payload['name']]}*{gq}" if lev else "=0"   # net borrowing: debt x g
+                elif not t["roe_on"]:
+                    f = grown(rk)
+                elif kind == "rest":
+                    ln = payload
+                    if ln["name"] == owner or ln["kind"] == "equity":
+                        f = "=0"          # the plug line's other changes; equity moves only by its own parts
+                    else:
+                        sign = "-" if ln["kind"] == "asset" else ""
+                        f = f"={sign}{bsn}{last}{bsr[ln['name']]}*{gq}"
+                        parts = [R[(ln["name"], lab)] for lab, *_ in self.cf_splits(ln)]
+                        if parts:
+                            f += "-(" + "+".join(f"{T}{x}" for x in parts) + ")"
+                elif kind == "reo":
+                    f = "=0"              # a one-off change in retained earnings does not recur
+                else:
+                    f = grown(rk)
+                self.put(key, R[rk], tc, f, fmt="num", bold=kind == "ni")
+        opt = f"{eqn}{last}{self.rows['Eq']['Option exercise proceeds']}*(1+{gq})"
+        sbc = f"{eqn}{last}{self.rows['Eq']['Stock compensation']}*(1+{gq})"
+        if plug is not None:
+            skip = {plug, "Net income", "Repurchases", "Dividends", self.credit_line}
+            others = [f"{T}{R[rk]}" for sec in titles for rk, *_ in self.cf_items[sec] if rk not in skip]
+            self.put(key, R[plug], tc, f"=-{T}{R['Net income']}*{gq}/{t['roe']}-({'+'.join(others) or '0'})+{opt}"
+                                       + (f"+{sbc}" if sbc_cost else ""), fmt="num")
+            self.ws[key].cell(R[plug], tc).comment = Comment(
+                "Terminal year: set so equity reinvestment (net income less FCFE) is g / return on new equity of net "
+                "income (rule 0.15a), so FCFE = net income x (1 - g / return on new equity).", "model")
+        for sec in titles:
+            empty = R[("last", sec)] < R[("first", sec)]
+            self.put(key, R[totals[sec]], tc, "=0" if empty else
+                     f"=SUM({T}{R[('first', sec)]}:{T}{R[('last', sec)]})", fmt="num", bold=True)
+        self.put(key, R["Net cash flow"], tc, "=" + "+".join(f"{T}{R[x]}" for x in totals.values()), fmt="num",
+                 bold=True)
+        self.put(key, R["FCFE"], tc, f"={T}{R['Net cash flow']}-{T}{R['Repurchases']}-{T}{R['Dividends']}-{opt}"
+                 + (f"-{sbc}" if sbc_cost else "") + (f"-{T}{R[self.credit_line]}" if self.credit_line else ""),
+                 fmt="num", bold=True)
+        note = max(R["Balance check"], R.get("Net cash flow before the credit line", 0)) + 2
+        R["Terminal note"] = note
+        debt_txt = {"constant_leverage": "debt grows at g too, so leverage holds",
+                    "flat_debt": "debt is held flat", "as_is": "debt moves as in the final year"}[t["policy"]]
+        # one short line each, so the note reads in print as well as on screen
+        lines = [f"Terminal year: the year after {self.fcst[-1]}, normalised. The DCF's terminal value is its FCFE / "
+                 f"(cost of equity - g).",
+                 f"Net income grows at g; every balance grows at g ({debt_txt}); equity accounts move only by stock "
+                 f"compensation and options." if t["roe_on"] else
+                 f"Each line is the final year's grown at g ({debt_txt}) (rule 0.15)."]
+        if t["roe_on"]:
+            lines.append("Capital expenditure is set so equity reinvestment is g / return on new equity, so FCFE = net "
+                         "income x (1 - g / return on new equity) (rule 0.15a).")
+        if self.m["dcf"].get("terminal_policy_reason"):
+            lines.append(str(self.m["dcf"]["terminal_policy_reason"]))
+        for i, text in enumerate(lines):
+            self.put(key, note + i, 1, text, font=Font(italic=True))
+        self.terminal["fcfe"] = f"'{TITLES['CF']}'!${T}${R['FCFE']}"
+        self.ws[key].column_dimensions[T].width = 14
 
     # ---------- cost of equity ----------
     def write_ke(self):
@@ -632,6 +882,11 @@ class Builder:
         self.put(key, co_row, PJ + 2, co["debt_to_equity"], fmt="num2", fill=YELLOW)
         self.put(key, co_row, PJ + 3, co["tax_rate"], fmt="pct", fill=YELLOW)
         self.put(key, co_row, PJ + 6, co.get("source", ""))
+        # v1.21: the debt behind the company's ratio, line by line, beside it (the bridge to the balance sheet)
+        note = "; ".join(str(x) for x in (co.get("debt_note"), co.get("debt_basis_reason") and
+                                          f"Basis: {co['debt_basis_reason']}") if x)
+        if note:
+            self.put(key, co_row, PJ + 7, note)
         self.put(key, r_bc_slot, VC, f"={O}{co_row - 1}", fmt="num3")
         R["beta_comparable"] = r_bc_slot
         state["r"] = max(state["r"], co_row + 1) + 1
@@ -713,7 +968,7 @@ class Builder:
     def write_dcf(self):
         """The DCF in the layout of GD V4 and FedEx final: key figures top left, share counts in G:I, then the
         current valuation and the 12-month target, each with its Ke x g sensitivity grid. Every figure the checker
-        reads sits in column B. The terminal-year bridge (rule 0.15) follows at the bottom."""
+        reads sits in column B. The terminal year is the last column of the Derived Cash Flow (v2.5)."""
         d, key, R = self.m["dcf"], "DCF", self.rows["DCF"]
         c0, e = self.m["company"], self.m["equity"]
         ws = self.ws[key]
@@ -741,6 +996,12 @@ class Builder:
                ("12-month target", "Model 12 Month Price Target", None, "num2"),
                ("Terminal growth rate", "Terminal Growth Rate", d["terminal_growth"], "pct2"),
                ("TV share", "Terminal value share of total PV", None, "pct")]
+        # terminal FCFE from a cited return on new equity (Sravan, Dec 6 2026, rule 0.15a). v2.5: the input sits
+        # here beside g, and the terminal year itself is a column of the Derived Cash Flow (write_terminal_year)
+        roe = d.get("terminal_return_on_equity")
+        roe_on = isinstance(roe, dict) and isinstance(roe.get("value"), (int, float))
+        if roe_on:
+            top.insert(-1, ("Return on new equity", "Return on New Equity (terminal)", roe["value"], "pct"))
         for i, (k, lab, val, fmt) in enumerate(top):
             r = 3 + i
             R[k] = r
@@ -748,75 +1009,38 @@ class Builder:
             if val is not None:
                 self.put(key, r, 2, val, fmt=fmt, fill=YELLOW if not str(val).startswith("=") else None)
         self.put(key, R["Terminal growth rate"], 3, d.get("terminal_growth_reason", ""))
+        if roe_on:
+            self.put(key, R["Return on new equity"], 3, f"{roe.get('reason', '')} ({roe.get('source', '')})")
         ke, g = f"$B${R['Cost of equity']}", f"$B${R['Terminal growth rate']}"
         cols = [L(c) for c in range(3, 3 + self.nf)]
         mm, dd = (int(x) for x in c0["fiscal_year_end"].split("-"))
 
-        # the terminal-year bridge sits at the bottom; its rows are fixed first because both blocks use them
+        # v2.5 (Sravan, Dec 15 2026: "we should have normalised the cash flows in the derived cash flows itself
+        # instead of creating a new calculation below it"): the terminal year is the last column of the Derived Cash
+        # Flow, and the terminal value reads its FCFE. The bridge rows that sat at the bottom of this sheet are gone.
         policy = d.get("terminal_policy", "constant_leverage")
         if policy not in ("constant_leverage", "flat_debt", "as_is"):
             raise ModelError("dcf.terminal_policy must be constant_leverage, flat_debt or as_is")
         debt = [self.rows["BS"][ln["name"]] for ln in self.m["balance_sheet"]["lines"] if ln.get("debt")]
         if policy != "as_is" and not debt:
             raise ModelError("terminal_policy needs the balance-sheet debt lines flagged `debt: true`")
-        last_f, prev_f = L(self.fcols[-1]), L(self.fcols[-2])
-        bsn, final = f"'{TITLES['BS']}'!", self.fcst[-1]
-        sum_debt = (lambda col: "+".join(f"{bsn}{col}{r}" for r in debt)) if debt else (lambda col: "0")
-        blk1, blk2 = 13, 37
+        final = self.fcst[-1]
+        n_top = len(top)
+        blk1 = 3 + n_top + 1
+        blk2 = blk1 + 24
         t0 = blk2 + 24
-        rows = [("tb_fcfe", f"FCFE, {final}", f"='{TITLES['CF']}'!{last_f}{self.rows['CF']['FCFE']}"),
-                ("tb_nb", f"Net borrowing in {final}", f"=({sum_debt(last_f)})-({sum_debt(prev_f)})"),
-                ("tb_base", "FCFE before net borrowing" if policy != "as_is" else "FCFE carried into the terminal year",
-                 None),
-                ("tb_debt", f"Debt at the end of {final}", f"={sum_debt(last_f)}"),
-                ("tb_lev", "Terminal borrowing: debt grows at g (1 = yes, 0 = no)", 1 if policy == "constant_leverage"
-                 else 0),
-                ("tb_tnb", "Terminal-year net borrowing", None)]
-        # terminal FCFE from a cited return on new equity (Sravan, Dec 6 2026): normalised net income less the
-        # equity reinvestment that terminal growth needs, g / ROE. The cash-flow bridge above stays for reference.
-        roe = d.get("terminal_return_on_equity")
-        roe_on = isinstance(roe, dict) and isinstance(roe.get("value"), (int, float))
-        if roe_on:
-            ni_name = self.m["income_statement"]["net_income_line"]
-            rows += [("tb_ref", "Reference: cash-flow terminal FCFE (bridge above, grown at g)", None),
-                     ("tb_ni", f"Net income, {final}", f"='{TITLES['IS']}'!{last_f}{self.rows['IS'][ni_name]}"),
-                     ("tb_roe", "Return on new equity in the terminal period (cited)", None),
-                     ("tb_rr", "Equity reinvestment rate = g / return on new equity", None)]
-        rows.append(("tb_tfcfe", "Terminal-year FCFE (year after the forecast)"
-                     + (": net income x (1+g) x (1 - reinvestment rate)" if roe_on else ""), None))
-        self.put(key, t0, 1, f"Terminal-year bridge (rule 0.15, policy: {policy.replace('_', ' ')})", bold=True)
-        self.put(key, t0 + 1, 1, d.get("terminal_policy_reason", ""), font=Font(italic=True))
-        for i, (k, lab, f) in enumerate(rows):
-            R[k] = t0 + 2 + i
-            self.put(key, R[k], 1, lab, bold=k == "tb_tfcfe")
-            if f is not None:
-                self.put(key, R[k], 2, f, fmt="num", font=BLACK if isinstance(f, int) else None)
-        self.put(key, R["tb_base"], 2, f"=B{R['tb_fcfe']}-B{R['tb_nb']}" if policy != "as_is"
-                 else f"=B{R['tb_fcfe']}", fmt="num")
-        self.put(key, R["tb_tnb"], 2, f"=B{R['tb_debt']}*{g}*B{R['tb_lev']}", fmt="num")
-        if roe_on:
-            self.put(key, R["tb_ref"], 2, f"=B{R['tb_base']}*(1+{g})+B{R['tb_tnb']}", fmt="num")
-            self.put(key, R["tb_roe"], 2, roe["value"], fmt="pct", fill=YELLOW)
-            self.put(key, R["tb_roe"], 3, f"{roe.get('reason', '')} ({roe.get('source', '')})")
-            self.put(key, R["tb_rr"], 2, f"={g}/B{R['tb_roe']}", fmt="pct")
-            self.put(key, R["tb_tfcfe"], 2, f"=B{R['tb_ni']}*(1+{g})*(1-B{R['tb_rr']})", fmt="num", bold=True)
-        else:
-            self.put(key, R["tb_tfcfe"], 2, f"=B{R['tb_base']}*(1+{g})+B{R['tb_tnb']}", fmt="num", bold=True)
-        cap = [ln["name"] for ln in self.m.get("schedules", {}).get("lines", []) if ln.get("role") == "capex"]
-        dep = [ln["name"] for ln in self.m.get("schedules", {}).get("lines", []) if ln.get("role") == "depreciation"]
-        if cap and dep:
-            R["tb_reinvest"] = R["tb_tfcfe"] + 1
-            self.put(key, R["tb_reinvest"], 1, f"Capex / depreciation, {final} (reinvestment check)")
-            self.put(key, R["tb_reinvest"], 2, f"='{TITLES['Sch']}'!{last_f}{self.rows['Sch'][cap[0]]}/"
-                                               f"'{TITLES['Sch']}'!{last_f}{self.rows['Sch'][dep[0]]}", fmt="num2")
-        tb = f"$B${R['tb_tfcfe']}"
+        self.terminal = {"policy": policy, "roe_on": roe_on, "debt_rows": debt,
+                         "g": f"'{TITLES['DCF']}'!{g}",
+                         "roe": f"'{TITLES['DCF']}'!$B${R['Return on new equity']}" if roe_on else None}
+        self.write_terminal_year()
+        tb = self.terminal["fcfe"]
         # v1.5 (Sravan, Dec 7 2026, replaces rule 0.19): non-operating assets (a stake such as Amazon's in Anthropic,
         # excess cash) are Claude's call on each run, each with a cited value and a reason, on their own lines so the
         # reader sees the value with and without them. Only items with include: true are added.
         noa = [x for x in (d.get("non_operating_assets") or []) if isinstance(x, dict)]
         noa_term = ""
         if noa:
-            r0 = max(v for k, v in R.items() if isinstance(v, int) and str(k).startswith("tb_")) + 2
+            r0 = t0
             self.put(key, r0, 1, "Non-operating assets (Claude's call each run; value in $ millions, added at "
                                  "today's value)", bold=True)
             for i, x in enumerate(noa):
@@ -834,23 +1058,36 @@ class Builder:
             self.put(key, top, 1, title, bold=True)
             r_date, r_t, r_f, r_w, r_pv = top + 1, top + 2, top + 3, top + 4, top + 5
             for lab, r in (("Fiscal year end", r_date), ("Time period (years)", r_t), ("Nominal FCFE", r_f),
-                           ("FCFE counted (first period partial)", r_w), ("PV FCFE", r_pv)):
+                           ("FCFE counted (the part of each year still to come)", r_w), ("PV FCFE", r_pv)):
                 self.put(key, r, 1, lab)
+            # v1.21 (outside review of v1.18): each forecast year's end date comes from the model
+            # (company.forecast_period_ends: one fiscal year after the last reported year end, on the company's own
+            # convention), not from the year label; a model written before v1.21 has no such list and keeps its
+            # dates. The cash flow counted is the part of each year still to come at the date of the block:
+            # FCFE x MIN(years left, 1), which is nothing for a year that has ended, all of it for a year wholly
+            # ahead and the remaining fraction for the year that contains the date (the hand models' convention,
+            # applied to every column instead of to a fixed one: Deere's second forecast year had 0.893 of a year
+            # left and was counted in full).
+            pe = c0.get("forecast_period_ends") or []
+            pe = [dt.date.fromisoformat(str(x)[:10]) for x in pe] if len(pe) == self.nf else None
+            if pe and c0.get("last_actual_period_end"):
+                la = dt.date.fromisoformat(str(c0["last_actual_period_end"])[:10])
+                if not all(b_ > a_ for a_, b_ in zip([la] + pe, pe)):
+                    raise ModelError("company.forecast_period_ends must each come after the one before, starting "
+                                     f"after the last reported year end {la.isoformat()}")
             for i, (c, y) in enumerate(zip(cols, self.fcst)):
                 year = int(re.match(r"\d{4}", y).group(0))
                 ci = ord(c) - 64
-                self.put(key, r_date, ci, f"=DATE({year},{mm},{dd})", fmt="date")
+                self.put(key, r_date, ci, f"=DATE({pe[i].year},{pe[i].month},{pe[i].day})" if pe
+                         else f"=DATE({year},{mm},{dd})", fmt="date")
                 self.put(key, r_t, ci, f"=MAX(({c}{r_date}-{date_cell})/365,0)", fmt="num3")
                 self.put(key, r_f, ci, f"='{TITLES['CF']}'!{L(self.fcols[i])}{self.rows['CF']['FCFE']}", fmt="num")
-                if twelve_month:
-                    w = "0" if i == 0 else (f"{c}{r_f}*{c}{r_t}" if i == 1 else f"{c}{r_f}")
-                else:
-                    w = f"{c}{r_f}*{c}{r_t}" if i == 0 else f"{c}{r_f}"
-                self.put(key, r_w, ci, "=" + w, fmt="num")
+                self.put(key, r_w, ci, f"={c}{r_f}*MIN({c}{r_t},1)", fmt="num")
                 self.put(key, r_pv, ci, f"={c}{r_w}/((1+{ke})^{c}{r_t})", fmt="num")
             last = cols[-1]
             r_tv, r_pvtv, r_tot, r_vps, r_share = top + 7, top + 8, top + 9, top + 10, top + 11
-            self.put(key, r_tv, 1, f"Terminal Value in {final} (Gordon growth on the terminal-year FCFE)")
+            self.put(key, r_tv, 1, f"Terminal Value in {final} (terminal-year FCFE on the Derived Cash Flow, "
+                                   f"Gordon growth)")
             self.put(key, r_tv, 2, f"={tb}/({ke}-{g})", fmt="num")
             self.put(key, r_pvtv, 1, "PV of Terminal Value")
             self.put(key, r_pvtv, 2, f"=B{r_tv}/(1+{ke})^{last}{r_t}", fmt="num")
@@ -860,6 +1097,13 @@ class Builder:
             self.put(key, r_vps, 2, f"=B{r_tot}/{shares_cell}", fmt="num2", bold=True)
             self.put(key, r_share, 1, "Terminal value share of total PV")
             self.put(key, r_share, 2, f"=B{r_pvtv}/B{r_tot}", fmt="pct")
+            R["tm_date" if twelve_month else "cv_date"] = r_date      # v1.21: rows the timing check rebuilds from
+            R["tm_f" if twelve_month else "cv_f"] = r_f
+            R["tm_pv" if twelve_month else "cv_pv"] = r_pv
+            R["tm_pvtv" if twelve_month else "cv_pvtv"] = r_pvtv      # v1.23: rows the Charts sheet reads
+            R["tm_grid" if twelve_month else "cv_grid"] = top + 13    # the title row of the sensitivity grid
+            if twelve_month:
+                R["tm_t"], R["tm_w"] = r_t, r_w
             if not twelve_month:            # v1.5: rows the checker reads for the reverse DCF
                 R["cv_t"], R["cv_w"] = r_t, r_w
                 kR_ = self.rows["Ke"]
@@ -867,8 +1111,7 @@ class Builder:
                     D_ = f"'{TITLES['DCF']}'!"
                     kt = f"${L(KE_VALUE)}${kR_['ke_today']}"
                     gq = D_ + g
-                    tfq = (f"{D_}$B${R['tb_ni']}*(1+{gq})*(1-{gq}/{D_}$B${R['tb_roe']})" if roe_on else
-                           f"{D_}$B${R['tb_base']}*(1+{gq})+{D_}$B${R['tb_debt']}*{gq}*{D_}$B${R['tb_lev']}")
+                    tfq = self.terminal_fcfe_expr(gq)
                     noa_q = f"+{D_}$B${R['noa_total']}" if noa_term else ""
                     self.put("Ke", kR_["vps_today"], KE_VALUE,
                              f"=IF({kt}<={gq},\"n/a\",(SUMPRODUCT({D_}${cols[0]}${r_w}:${last}${r_w}/(1+{kt})^"
@@ -881,14 +1124,14 @@ class Builder:
                 D_ = f"'{TITLES['DCF']}'!"
                 kt = f"${L(KE_VALUE)}${kR_['ke_today']}"
                 gq = D_ + g
-                tfq = (f"{D_}$B${R['tb_ni']}*(1+{gq})*(1-{gq}/{D_}$B${R['tb_roe']})" if roe_on else
-                       f"{D_}$B${R['tb_base']}*(1+{gq})+{D_}$B${R['tb_debt']}*{gq}*{D_}$B${R['tb_lev']}")
+                tfq = self.terminal_fcfe_expr(gq)
                 noa_q = f"+{D_}$B${R['noa_total']}" if noa_term else ""
                 self.put("Ke", kR_["tgt_today"], KE_VALUE,
                          f"=IF({kt}<={gq},\"n/a\",(SUMPRODUCT({D_}${cols[0]}${r_w}:${last}${r_w}/(1+{kt})^"
                          f"{D_}${cols[0]}${r_t}:${last}${r_t})+({tfq})/({kt}-{gq})/(1+{kt})^{D_}${last}${r_t}"
                          f"{noa_q})/{D_}{shares_cell})", fmt="num2", bold=True)
-            # sensitivity (GD V4): Ke rows and g columns, both +-0.5% steps; the bridge is recomputed at each g
+            # sensitivity (GD V4): Ke rows and g columns, both +-0.5% steps; the terminal year is recomputed at
+            # each g (terminal_fcfe_expr: the Derived Cash Flow's terminal column, worked out at that g)
             top_s = top + 13
             self.put(key, top_s, 1, "Sensitivity: value per share (rows = cost of equity, columns = terminal growth)")
             self.put(key, top_s, 6, "Terminal Growth Rate", bold=True)
@@ -896,15 +1139,13 @@ class Builder:
             for j in range(7):
                 self.put(key, top_s + 1, 3 + j, f"={g}+{(j - 3) * 0.005}", fmt="pct2", bold=True)
             self.put(key, top_s + 5, 1, "Cost of Equity (Ke)", bold=True)
-            base, dbt, lev = f"$B${R['tb_base']}", f"$B${R['tb_debt']}", f"$B${R['tb_lev']}"
             for i_ in range(7):
                 r = top_s + 2 + i_
                 self.put(key, r, 2, f"={ke}+{(i_ - 3) * 0.005}", fmt="pct2", bold=True)
                 for j in range(7):
                     gc = f"{L(3 + j)}${top_s + 1}"
                     kr = f"$B{r}"
-                    tf = (f"$B${R['tb_ni']}*(1+{gc})*(1-{gc}/$B${R['tb_roe']})" if roe_on
-                          else f"{base}*(1+{gc})+{dbt}*{gc}*{lev}")
+                    tf = self.terminal_fcfe_expr(gc)
                     f = (f"=IF({kr}<={gc},\"n/a\",(SUMPRODUCT(${cols[0]}${r_w}:${last}${r_w}/(1+{kr})^${cols[0]}${r_t}:"
                          f"${last}${r_t})+({tf})/({kr}-{gc})/(1+{kr})^${last}${r_t}{noa_term})"
                          f"/{shares_cell})")
@@ -932,10 +1173,44 @@ class Builder:
                 r += 1
             self.cover_switch_row[(sk, name)] = self.switch_label_row[short]
 
+    def case_inputs(self):
+        """v2.5.1 (outside review of the Stryker runs: a bear growth cut from 6% to 3% moved the bear value while the
+        saved scenarios still read "Current"). (figure at build, live Excel expression) over every switched driver's
+        bull, base and bear input cells: each row's sum, weighted by its place in the list, so an edit to any case
+        input changes it. ("0", "0") when there is no switched driver."""
+        built, terms, k = 0.0, [], 0
+        for sk, name, _ in self.switches:
+            ln = next((x for x in self.m[key_section(sk)]["lines"] if x.get("name") == name), None)
+            p = (ln or {}).get("param") or {}
+            for case in ("bull", "base", "bear"):
+                vals = p.get(case)
+                row = self.rows[sk].get((case, name))
+                if not isinstance(vals, list) or row is None:
+                    continue
+                k += 1
+                built += k * sum(v for v in vals if isinstance(v, (int, float)))
+                rng = f"'{TITLES[sk]}'!${L(self.fcols[0])}${row}:${L(self.fcols[-1])}${row}"
+                terms.append(f"{k}*SUM({rng})")
+        if not terms:
+            return "0", "0"
+        return repr(round(built, 12)), "(" + "+".join(terms) + ")"
+
+    def stale_test(self, live_value, built_value):
+        """Excel condition, TRUE when the saved scenario figures no longer match the workbook: the base value moved,
+        or any switched driver's bull, base or bear input was edited."""
+        built, live = self.case_inputs()
+        return (f"OR(ABS({live_value}-{built_value})>0.005,"
+                f"ABS({live}-{built})>0.0000001*(1+ABS({built})))")
+
     def write_cover(self):
         """The Cover in the layout of GD V4 and FedEx final: logo and banner, dashboard in D:E, switchboard in H:I."""
         c0, key = self.m["company"], "Cover"
         cv, dR, kR = self.m.get("cover", {}), self.rows["DCF"], self.rows["Ke"]
+        # v2.5.1: the declaration gives the indicated dividend when the run did not type it
+        decl = rules.declared_dividend(cv)
+        ind_val = cv.get("indicated_annual_dividend")
+        if not isinstance(ind_val, (int, float)) and decl:
+            ind_val = decl[0]
         ws, pal = self.ws[key], self.palette
         LC, VC, V = COVER_LABEL, COVER_VALUE, L(COVER_VALUE)
         self.cover_banner(c0)
@@ -952,12 +1227,12 @@ class Builder:
                 ("12-month Valuation Price", f"=DCF!B{dR['12-month target']}", "num2"),
                 ("Valuation Appreciation", None, "pct"),
                 ("12-mo Valuation Appreciation", None, "pct"),
-                ("Indicated Annual Dividend", cv.get("indicated_annual_dividend"), "num2"),
+                ("Indicated Annual Dividend", ind_val, "num2"),
                 ("Dividend Yield", cv.get("dividend_yield", 0), "pct2"),
                 ("Total Valuation Appreciation", None, "pct"),
                 ("Cost of Equity", f"=Ke!${L(KE_VALUE)}${kR['Ke']}", "pct2")]
         # v1.14 (Sravan, Dec 8 2026): the value is a range, from the historical 6.5% premium (the rows above) to
-        # today's implied premium (the rows below), and the rating reads both ends.
+        # today's implied premium (the rows below). v2.5 (Sravan): the rating reads the main line only.
         ranged = "tgt_today" in kR
         if ranged:
             kv = f"=Ke!${L(KE_VALUE)}$"
@@ -984,11 +1259,27 @@ class Builder:
         self.rows["Cover"]["Rating"] = R["Rating:"]
         if "Dividend Yield" in R:
             self.rows["Cover"]["Dividend Yield"] = R["Dividend Yield"]
-        if cv.get("indicated_annual_dividend") is not None:        # live: moves with the price
+        last_dps = (self.m.get("equity") or {}).get("last_dividend_per_share")
+        ind_given = isinstance(ind_val, (int, float))
+        dps_fallback = not ind_given and isinstance(last_dps, (int, float)) and last_dps > 0
+        if dps_fallback:
+            # v2.4 (Stryker live, Dec 14): a dividend payer showed a blank dividend and yield because the run typed
+            # neither. The last reported year's dividend per share on Changes in Equity now stands in, live.
+            self.put(key, R["Indicated Annual Dividend"], VC,
+                     f"='{TITLES['Eq']}'!{L(self.last_h)}{self.rows['Eq']['Dividend per share']}", fmt="num2")
+            ws.cell(R["Indicated Annual Dividend"], VC).alignment = Alignment(horizontal="right")
+            ws.cell(R["Indicated Annual Dividend"], VC).comment = Comment(
+                f"No declared run rate was given (cover.indicated_annual_dividend), so this is the last reported "
+                f"year's dividend per share from Changes in Equity ({self.hist[-1]}). Replace it with the latest "
+                f"quarterly dividend x 4 and cite it.", "model")
+        if ind_given or dps_fallback:        # live: moves with the price
             self.put(key, R["Dividend Yield"], VC,
                      f"={V}{R['Indicated Annual Dividend']}/{V}{R['Current Price']}", fmt="pct2")
-            if cv.get("dividend_source"):
-                ws.cell(R["Indicated Annual Dividend"], VC).comment = Comment(str(cv["dividend_source"]), "model")
+            if ind_given and (cv.get("dividend_source") or decl):
+                ws.cell(R["Indicated Annual Dividend"], VC).comment = Comment(
+                    str(cv.get("dividend_source") or f"{decl[1]:,.4g} a share x {decl[2]:g} a year, declared "
+                        f"{decl[3]} ({(cv.get('dividend_declaration') or {}).get('source', '')})"), "model")
+        self.cover_dividend = "given" if ind_given else "last reported" if dps_fallback else "none"
         self.put(key, R["Valuation Appreciation"], VC, f"={V}{R['Valuation Price']}/{V}{R['Current Price']}-1",
                  fmt="pct")
         self.put(key, R["12-mo Valuation Appreciation"], VC,
@@ -997,11 +1288,9 @@ class Builder:
                  f"={V}{R['12-mo Valuation Appreciation']}+{V}{R['Dividend Yield']}", fmt="pct")
         words = list(cv.get("rating_words") or RATING_WORDS)
         buy, sell = words[0], words[1]
-        mid = words[2] if len(words) > 2 else RANGE_WORD
         main_test = f"{V}{R['Total Valuation Appreciation']}>={V}{R['Cost of Equity']}"
         if ranged:
-            t12, tta, tke = (R["12-month Valuation Price (today's premium)"],
-                             R["Total Valuation Appreciation (today's premium)"], R["Cost of Equity (today's premium)"])
+            t12, tta = R["12-month Valuation Price (today's premium)"], R["Total Valuation Appreciation (today's premium)"]
             self.put(key, tta, VC, f"=IF(ISNUMBER({V}{t12}),{V}{t12}/{V}{R['Current Price']}-1+"
                                    f"{V}{R['Dividend Yield']},\"n/a\")", fmt="pct")
             lo, hi = f"{V}{R['12-month Valuation Price']}", f"{V}{t12}"
@@ -1010,34 +1299,62 @@ class Builder:
                      f"\"#,##0.00\"),TEXT({lo},\"#,##0.00\"))")
             ws.cell(R["Value range"], VC).alignment = Alignment(horizontal="right")
             ws.cell(R["At today's market premium"], LC).font = Font(bold=True)
-            # BUY: the stock clears its hurdle even at the 6.5% premium. DO NOT BUY: it fails even at today's
-            # premium. Between the two the price sits inside the value range.
-            self.put(key, R["Rating:"], VC,
-                     f"=IF(NOT(ISNUMBER({V}{tta})),IF({main_test},\"{buy}\",\"{sell}\"),"
-                     f"IF({V}{tta}>={V}{tke},IF({main_test},\"{buy}\",\"{mid}\"),"
-                     f"IF({main_test},\"{RANGE_WORD_MAIN}\",\"{sell}\")))", bold=True)
-        else:
-            self.put(key, R["Rating:"], VC, f"=IF({main_test},\"{buy}\",\"{sell}\")", bold=True)
+        # rule 0.6 (v2.5, Sravan): BUY only when the 12-month appreciation plus the dividend yield (Total Valuation
+        # Appreciation) reaches the cost of equity the model uses; the rows at today's premium are information
+        self.put(key, R["Rating:"], VC, f"=IF({main_test},\"{buy}\",\"{sell}\")", bold=True)
         rating = ws.cell(R["Rating:"], VC)
         rating.alignment = Alignment(horizontal="right")
         for r in R.values():
             if ws.cell(r, LC).value or ws.cell(r, VC).value is not None:
                 for c in (LC, VC):
                     ws.cell(r, c).border = house_style.Border(bottom=house_style.HAIR)
-        for lab in ("Valuation Price", "12-month Valuation Price", "Rating:"):
+        for lab in ("Valuation Price", "12-month Valuation Price"):
             ws.cell(R[lab], VC).fill = house_style.fill(pal.section)
+        # v2.4 (look review: Deere's DO NOT BUY sat on its brand green): the rating cell is coloured by the rating
+        # it shows, live: green for a buy, red for do not buy
+        rc_ = f"{V}{R['Rating:']}"
+        rating.fill = house_style.fill(RATING_FILL["none"])
+        from openpyxl.formatting.rule import FormulaRule
+        for word, tone in ((buy, "buy"), (sell, "sell")):
+            ws.conditional_formatting.add(rc_, FormulaRule(formula=[f'{rc_}="{word}"'], stopIfTrue=True,
+                                                           fill=house_style.fill(RATING_FILL[tone])))
         # rating rule and rationale under the dashboard
         rr = top + len(info) + 1
-        rule = (f"Rating rule: {buy} if total valuation appreciation >= cost of equity at both ends of the value "
-                f"range (6.5% premium and today's premium); {sell} if it falls short at both; {mid} when only "
-                f"today's premium clears it."
-                if ranged else
-                f"Rating rule: {buy} if total valuation appreciation >= cost of equity, otherwise {sell}.")
+        rule = (f"Rating rule: {buy} if total valuation appreciation (12-month appreciation plus dividend yield) "
+                f">= the cost of equity used, otherwise {sell}."
+                + (" The figures at today's market premium are shown for information; the rating does not read "
+                   "them." if ranged else ""))
         self.put(key, rr, LC, rule, font=Font(italic=True, color="595959"))
         house_style.bar(ws, rr + 2, LC, SW_COL, pal.primary)
         ws.cell(rr + 2, LC).value = "Investment Rationale"
-        ws.merge_cells(start_row=rr + 3, start_column=LC, end_row=rr + 6, end_column=SW_COL)
-        rat = ws.cell(rr + 3, LC, cv.get("rating_rationale", ""))
+        # v2.4 (outside review of the v2.3 runs: Union Pacific's rationale called a 286.60 price "near" a 205.59
+        # high): the first line says where the price sits, worked out from the cells above, so it moves with them;
+        # the run's own reasoning follows it unchanged
+        pr = f"{V}{R['Current Price']}"
+        t12 = f"{V}{R['12-month Valuation Price']}"
+        money = lambda x: f"TEXT({x},\"#,##0.00\")"                       # noqa: E731
+        if ranged:
+            th_key = "12-month Valuation Price (today's premium)"
+            th = f"{V}{R[th_key]}"
+            lo, hi = f"MIN({t12},{th})", f"MAX({t12},{th})"
+            rng = f"\" (\"&{money(lo)}&\" to \"&{money(hi)}&\")\""
+            where = (f"=IF(NOT(ISNUMBER({th})),\"\",\"Where the price sits: \"&{money(pr)}&IF({pr}>{hi},\" is \"&"
+                     f"TEXT({pr}/{hi}-1,\"0%\")&\" above the top of the 12-month value range\"&{rng},IF({pr}<{lo},"
+                     f"\" is \"&TEXT(1-{pr}/{lo},\"0%\")&\" below the bottom of the 12-month value range\"&{rng},"
+                     f"\" is inside the 12-month value range\"&{rng}))&\".\")")
+            single = (f"\"Where the price sits: \"&{money(pr)}&\" is \"&TEXT(ABS({pr}/{t12}-1),\"0%\")&IF({pr}>="
+                      f"{t12},\" above\",\" below\")&\" the 12-month valuation price (\"&{money(t12)}&\").\"")
+            where = f"=IF(ISNUMBER({th}),{where[1:]},{single})"
+        else:
+            where = (f"=\"Where the price sits: \"&{money(pr)}&\" is \"&TEXT(ABS({pr}/{t12}-1),\"0%\")&IF({pr}>="
+                     f"{t12},\" above\",\" below\")&\" the 12-month valuation price (\"&{money(t12)}&\").\"")
+        ws.merge_cells(start_row=rr + 3, start_column=LC, end_row=rr + 3, end_column=SW_COL)
+        self.put(key, rr + 3, LC, where, bold=True)
+        ws.cell(rr + 3, LC).alignment = Alignment(wrap_text=True, vertical="top")
+        ws.row_dimensions[rr + 3].height = 27
+        self.rows["Cover"]["Where the price sits"] = rr + 3
+        ws.merge_cells(start_row=rr + 4, start_column=LC, end_row=rr + 7, end_column=SW_COL)
+        rat = ws.cell(rr + 4, LC, cv.get("rating_rationale", ""))
         rat.alignment = Alignment(wrap_text=True, vertical="top")
         # switchboard
         house_style.bar(ws, top - 1, SW_LABEL, SW_COL, pal.primary)
@@ -1057,7 +1374,7 @@ class Builder:
             self.put(key, kr + 1 + i, SW_COL, n, font=BLACK)
             ws.cell(kr + 1 + i, SW_COL).alignment = Alignment(horizontal="center")
         # model checks, shown not blocking
-        fr = max(rr + 8, kr + 5)
+        fr = max(rr + 9, kr + 5)
         house_style.bar(ws, fr, LC, VC, pal.secondary_text)
         ws.cell(fr, LC).value = "Model Checks (shown, not blocking)"
         cf = self.rows["CF"]
@@ -1080,9 +1397,60 @@ class Builder:
         if pal.adjusted:
             note += " Primary colour darkened so white text reads."
         self.put(key, fr + 6, LC, note, font=Font(italic=True, color="7F7F7F", size=8))
+        self.cover_end = fr + 6                 # v2.3: the Start here guide starts below this row
         for col, w in (("A", 2), ("B", 2), ("C", 2), ("D", 30), ("E", 30), ("F", 3), ("G", 3), ("H", 30),
                        ("I", 9)):
             ws.column_dimensions[col].width = w
+
+    def write_guide(self):
+        """v2.3: the Start here guide below the Cover dashboard, and a link to it at the top right of the Cover.
+        Written after every other sheet, so a part on a shared sheet links to the row where it starts."""
+        key, ws, pal = "Cover", self.ws["Cover"], self.palette
+        LC, last = COVER_LABEL, SW_COL
+        layout = getattr(self, "risk_layout", {})
+        g0 = getattr(self, "cover_end", ws.max_row) + 3
+        house_style.bar(ws, g0, LC, last, pal.primary)
+        ws.cell(g0, LC).value = "Start here: what each sheet answers (click a name to go to it)"
+        r = g0 + 1
+        n_sheets = len(self.wb.worksheets)
+        self.put(key, r, LC, f"This workbook has {n_sheets} sheets. The Cover gives the answer and five sheets "
+                             f"carry the case; the rest is the backup, there to check any number.",
+                 font=Font(italic=True, color="595959"))
+        ws.merge_cells(start_row=r, start_column=LC, end_row=r, end_column=last)
+        for group, items in GUIDE:
+            rows = []
+            for k, text in items:
+                if k not in self.ws or self.ws[k].title not in self.wb.sheetnames:
+                    continue
+                page = layout.get(k)
+                below = k in STACKED
+                at = f"A{page.r0 + 1}" if below and page is not None else "A1"
+                name = f"{PART_BELOW[k]}, below" if below else self.ws[k].title
+                rows.append((name, f"'{self.ws[k].title}'!{at}", text, below))
+            if not rows:
+                continue
+            r += 2                                   # a blank row above each group
+            self.put(key, r, LC, group, bold=True)
+            for c in range(LC, last + 1):
+                ws.cell(r, c).border = house_style.Border(bottom=house_style.HAIR)
+            for name, target, text, below in rows:
+                r += 1
+                cell = self.put(key, r, LC, name, font=Font(color="0563C1"))
+                cell.font = Font(color="0563C1", underline="single")
+                cell.hyperlink = Hyperlink(ref=cell.coordinate, location=target, display=name)
+                self.put(key, r, LC + 1, text)
+                ws.merge_cells(start_row=r, start_column=LC + 1, end_row=r, end_column=last)
+                ws.cell(r, LC + 1).alignment = Alignment(wrap_text=True, vertical="top")
+                ws.cell(r, LC).alignment = Alignment(vertical="top", indent=2 if below else 0)
+                if len(text) > GUIDE_LINE:
+                    ws.row_dimensions[r].height = 13.5 * (1 + len(text) // GUIDE_LINE)
+        self.guide_rows = (g0, r)
+        top = ws.cell(7, SW_LABEL)                  # the way in: top right of the Cover, beside the ticker line
+        top.value = f"Start here: a guide to the {n_sheets} sheets (row {g0})"
+        top.font = Font(color="0563C1", underline="single", bold=True)
+        top.hyperlink = Hyperlink(ref=top.coordinate, location=f"'{ws.title}'!{L(LC)}{g0}", display=top.value)
+        if not GUIDE_PRINTS:
+            self.cover_print_rows = g0 - 2
 
     def cover_banner(self, c0):
         """Rows 1-9: the logo top left, the company name and exchange:ticker in the brand colour, a rule below."""
@@ -1091,7 +1459,7 @@ class Builder:
         img = house_style.logo_image(logo) if logo else None
         if img is not None:
             ws.add_image(img, "D2")
-        self.put(key, 6, COVER_LABEL, c0["name"].upper(), font=Font(bold=True, size=20, color=pal.primary))
+        self.put(key, 6, COVER_LABEL, c0["name"], font=Font(bold=True, size=20, color=pal.primary))   # v2.4: as named
         exch = f"{c0.get('exchange', '')}: {c0['ticker']}" if c0.get("exchange") else c0["ticker"]
         self.put(key, 7, COVER_LABEL, f"{exch}  |  FCFE valuation model", font=Font(size=11, color="595959"))
         for c in range(COVER_LABEL, SW_COL + 1):
@@ -1124,8 +1492,9 @@ class Builder:
             self.put("Cover", r, SW_LABEL, short)
             self.put("Cover", r, SW_COL, 2, fill=YELLOW)
         self.ws["Cover"].column_dimensions["H"].width = 32
-        for key in ("DCF", "Ke", "IS", "BS", "Eq", "CF", "RCF", "Sch", "Beta"):
-            if key in self.ws:
+        for key in ("Charts", "DCF", "Ke", "IS", "BS", "Eq", "CF", "RCF", "Sch", "Beta") + ANALYSIS_SHEETS \
+                + RISK_SHEETS:
+            if key in self.ws and self.ws[key] in self.wb.worksheets:
                 self.wb.remove(self.ws[key])
         self.write_sources()
         house_style.apply(self)
@@ -1200,6 +1569,13 @@ class Builder:
         self.base_dir = os.path.dirname(os.path.abspath(out))
         self.write_cover()
         self.write_sources()
+        charts.add(self)         # v1.23: grid shading, the Charts sheet and the Cover chart; no model number changes
+        risk.add(self)           # v2.1: the five risk sheets; they read the model and change no number in it
+        analysis.add(self)       # v2.2: Scenarios, Price Implied, Returns, Earnings Quality; report only as well
+        self.write_guide()       # v2.3: the Start here guide on the Cover, once every sheet exists
+        if self.unverified:      # v1.23: said here, not by reopening the saved file, which would drop the charts
+            self.put("Cover", 10, COVER_LABEL, UNVERIFIED_NOTE, font=RED_BOLD)
+            self.wb.calculation.fullCalcOnLoad = True
         house_style.apply(self)
         self.wb.save(out)
 

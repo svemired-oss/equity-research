@@ -28,7 +28,9 @@ import sys
 import yaml
 
 PER_SHARE = re.compile(r"PerShare|PerUnit", re.I)
-SHARES = re.compile(r"NumberOf.*Shares|SharesOutstanding|SharesIssued|WeightedAverage.*Shares|TreasuryStock\w*Shares$", re.I)
+# v1.20 (PG live): "Preferred Stock, Shares Authorized" (600 and 200) was read as money and summed into equity
+SHARES = re.compile(r"NumberOf.*Shares|SharesOutstanding|SharesIssued|SharesAuthorized|WeightedAverage.*Shares|"
+                    r"TreasuryStock\w*Shares$", re.I)
 REVENUE = ("us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "us-gaap:SalesRevenueNet",
            "us-gaap:RevenueFromContractWithCustomerIncludingAssessedTax", "us-gaap:RevenuesNetOfInterestExpense")
 NET_INCOME = ("us-gaap:NetIncomeLoss", "us-gaap:ProfitLoss", "us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic")
@@ -47,10 +49,14 @@ ROLES_BS = {"cash": ("us-gaap:CashAndCashEquivalentsAtCarryingValue",
             "apic": ("us-gaap:AdditionalPaidInCapital", "us-gaap:AdditionalPaidInCapitalCommonStock",
                      "us-gaap:CommonStocksIncludingAdditionalPaidInCapital")}
 TOL = 1.5
+FORECAST_YEARS = 7      # rule 0.16 (v2.5, Sravan: "Always 7 years")
 DEBT = re.compile(r"^us-gaap:(LongTermDebt|DebtCurrent|ShortTermBorrowings|CommercialPaper|LongTermDebtNoncurrent|"
                   r"LongTermDebtCurrent|DebtLongtermAndShorttermCombinedAmount|LongTermDebtAndCapitalLease|"
                   r"OtherLongTermDebt|NotesPayable|NotesAndLoansPayable|LoansPayable|OtherShortTermBorrowings|"
                   r"ShortTermBankLoansAndNotesPayable|SeniorNotes|ConvertibleNotesPayable|LinesOfCreditCurrent)")
+
+
+import rules as _rules_debt  # noqa: E402  (shared with the checker: what counts as a borrowing)
 
 
 def norm(label):
@@ -92,8 +98,142 @@ def scales(title):
     low = title.lower()
     usd = 0.001 if "$ in thousands" in low else 1000.0 if "$ in billions" in low else 1.0 if "$ in millions" in low \
         else 1e-6
-    shares = 0.001 if "shares in thousands" in low else 1.0 if "shares in millions" in low else 1e-6
+    shares = 0.001 if "shares in thousands" in low else 1.0 if "shares in millions" in low else \
+        1e-6 if "shares" in low else None
     return usd, shares
+
+
+def share_factor(v, usd, sh):
+    """v1.19 (MCD live): a page headed only '$ in Millions' gives its weighted-average shares in millions too
+    (713.4), and they were read as 713 single shares: every share count came out a million times too small and the
+    value per share at $218 million. When the page names no unit for shares, a figure under 100,000 is in the
+    page's own unit (no listed company has that few shares); a larger one is single shares."""
+    if sh is not None:
+        return sh
+    if v is None or abs(v) >= 1e5:
+        return 1e-6
+    return 0.001 if usd == 0.001 else 1.0
+
+
+def single_shares(v, ref=None, like=None, lo=0.5, hi=2.0):
+    """v1.23 (MCD live, December 13 2026): a share count from the XBRL facts, in single shares.
+
+    McDonald's tags its weighted average share counts in millions (716.4, unit "shares") while its cover count
+    (710,398,642) and its option exercises (1,700,000) are in single shares. The draft compared the cover count
+    with 716.4, found them "more than 15% apart", put 716.4 in its place and wrote a year-end count of 0.001
+    million. No one scale fits a company, so each figure is judged by itself:
+      - `ref` is the same count known in single shares from another reading (net income / earnings per share for
+        a weighted average, the cover for a year-end count): the scale (single shares, thousands or millions)
+        that brings the figure within `lo` to `hi` of it is used;
+      - otherwise a figure of 100,000 or more is single shares (no listed company has fewer);
+      - a smaller one takes `like`, the scale the company's weighted average needed;
+      - with nothing to go by, under 20,000 is millions (20 billion shares is more than any U.S. company has)
+        and the rest thousands. The same rule as a statement page headed only "$ in Millions" (v1.19)."""
+    if v is None:
+        return None
+    if ref:
+        for k in (1.0, 1e3, 1e6):
+            if lo <= abs(v) * k / abs(ref) <= hi:
+                return v * k
+    if abs(v) >= 1e5:
+        return v
+    if like:
+        return v * like
+    return v * (1e6 if abs(v) < 2e4 else 1e3)
+
+
+def implied_shares(facts, year, eps_concept="us-gaap:EarningsPerShareDiluted"):
+    """Net income / earnings per share for a year: the weighted average share count, in single shares."""
+    ni = facts.get("us-gaap:NetIncomeLoss", {}).get(str(year))
+    eps = facts.get(eps_concept, {}).get(str(year))
+    if ni and eps and ni.get("val") and eps.get("val"):
+        return abs(ni["val"] / eps["val"])
+    return None
+
+
+def year_end_shares(facts, last, cover, todo):
+    """The year-end share count and last year's diluted weighted average, both in single shares, and the scale
+    the weighted average was tagged in (1, 1,000 or 1,000,000). `cover` is the 10-K cover count in single shares."""
+    def fact(concept):
+        r = facts.get(concept, {}).get(str(last))
+        return r["val"] if r else None
+    shares = fact("us-gaap:CommonStockSharesOutstanding") or fact("dei:EntityCommonStockSharesOutstanding")
+    cov = (cover or {}).get("shares")
+    dil_raw = fact("us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding")
+    dil_w = single_shares(dil_raw, implied_shares(facts, last) or cov or (shares if shares and shares >= 1e5 else None))
+    scale = round(dil_w / dil_raw) if dil_raw else 1
+    shares = single_shares(shares, cov or dil_w, like=scale)
+    if shares and cov and abs(shares - cov) > 0.10 * cov:
+        # v1.13 (UPS): the tagged year-end figure was one share class (Class B 714M of 849M); the cover adds them
+        todo.append(f"equity: the tagged year-end share count {shares / 1e6:,.1f}M is more than 10% from the 10-K "
+                    f"cover total {cov / 1e6:,.1f}M (several share classes?); the cover total is used. Check it")
+        shares = cov
+    if shares is None and cover:
+        shares = cover["shares"]
+        todo.append(f"equity: year-end share count taken from the 10-K cover ({shares / 1e6:,.1f}M as of "
+                    f"{cover['as_of']}), not the fiscal year-end; check the balance-sheet note")
+    # v1.16 (UPS, NKE, XOM live): last line of defence. A count that is missing, or more than 15% from last year's
+    # diluted weighted average, is one share class or a mis-tag; the weighted average stands in and says so.
+    if dil_w and (not shares or abs(shares - dil_w) > 0.15 * dil_w):
+        todo.append(f"equity: the year-end share count ({'none found' if not shares else f'{shares / 1e6:,.1f}M'}) "
+                    f"does not fit last year's diluted weighted average {dil_w / 1e6:,.1f}M; the weighted average "
+                    f"is used. Check the count on the 10-K cover")
+        shares = dil_w
+    return shares, dil_w, scale
+
+
+RESTATED = re.compile(r"(revision of prior period|restatement|prior period).*adjustment|adjustment.*(revision|"
+                      r"restatement)", re.I)
+WORDS_OUT = {"net", "total", "and", "of", "the", "at", "cost"}
+
+
+def join_relabelled(lines, years):
+    """v1.19 (MCD live): when a company changes both the tag and the wording of a line ('Lease liability' with a
+    standard tag to 'Current lease liability' with its own), nothing ties the two and the draft showed two half-empty
+    lines, three checker failures a run. Two lines are one when they sit in the same section, cover different years
+    with the older line ending where the newer begins, one label's words contain the other's, and the balance carries
+    over (within half to double). The newer wording is kept."""
+    def toks(ln):
+        # v1.20 (PG live): 'Treasury stock (shares held: 2026 - 1,685.4; ...)' is 'Treasury Stock, Value' re-tagged;
+        # what a label says in brackets is not part of its name
+        return {w for w in norm_label(re.sub(r"\([^)]*\)", " ", ln["label"])).split() if w not in WORDS_OUT}
+    joined = 0
+    while True:
+        cands, sec = [], 0
+        section = {}
+        for ln in lines:
+            if ln["header"] and not ln.get("member"):
+                sec += 1
+            section[id(ln)] = sec
+        body = [ln for ln in lines if not ln["header"] and ln["values"]]
+        for a in body:
+            for b in body:
+                if a is b or a.get("member") != b.get("member"):
+                    continue
+                ya, yb = sorted(a["values"]), sorted(b["values"])
+                if not ya or not yb or yb[-1] >= ya[0] or opposite(a.get("concept"), b.get("concept")):
+                    continue            # b is the older line: all its years come before a's
+                if years.index(ya[0]) - years.index(yb[-1]) != 1:
+                    continue
+                ta, tb = toks(a), toks(b)
+                if not ta or not tb or not (ta <= tb or tb <= ta):
+                    continue
+                va, vb = a["values"][ya[0]], b["values"][yb[-1]]
+                if not va or not vb or (va > 0) != (vb > 0) or not 0.5 <= abs(va / vb) <= 2.0:
+                    continue
+                near = abs(section[id(a)] - section[id(b)]) == 0
+                cands.append((near, len(ta & tb) / len(ta | tb), -abs(lines.index(a) - lines.index(b)), id(a), a, b))
+        if not cands:
+            return joined
+        _, score, _, _, a, b = max(cands, key=lambda c: c[:4])
+        if score < 0.5:
+            return joined
+        for y, v in b["values"].items():
+            a["values"][y] = v
+            a["sources"][y] = b["sources"].get(y)
+        a.setdefault("was", []).append(b["label"])
+        lines.remove(b)
+        joined += 1
 
 
 # ---------------------------------------------------------------- merge one statement across 10-Ks
@@ -122,6 +262,26 @@ def merge(kind, statements, fy_by_end, years, src_of_filing, canon=None):
             have = {r["concept"] for r in rows}
             rows = [dict(r, concept=canon[r["concept"]]) if r["concept"] in canon and canon[r["concept"]] not in have
                     else r for r in rows]
+        # v1.19 (MCD live): the FY2023 balance sheet tags its three lease lines with a 'Revision of Prior Period,
+        # Adjustment' member, so they print after the statement and were lost: 2022 had no lease asset or liability
+        # and nothing added up. A line that exists ONLY under such a member is the line itself (the whole balance
+        # is the adjustment) and is read as part of the face; one the face already shows stays a breakdown.
+        face = {(x["concept"] or norm_label(x["label"])) for x in rows if not x["member"] and not x["header"]
+                and any(v is not None for v in x["values"])}
+        face |= {norm_label(x["label"]) for x in rows if not x["member"] and not x["header"]
+                 and any(v is not None for v in x["values"])}
+        fixed = []
+        for x in rows:
+            if x["member"] and RESTATED.search(str(x["member"])):
+                if x["header"] or x["concept"] in face or norm_label(x["label"]) in face:
+                    if x["header"]:
+                        continue          # the member's own section captions
+                else:
+                    x = dict(x, member=None)
+            elif x.get("axis") and RESTATED.search(x["label"]):
+                continue
+            fixed.append(x)
+        rows = fixed
         # concept+member pairs that occur once in this page can match on concept alone
         counts, labels = {}, {}
         for r in rows:
@@ -154,12 +314,27 @@ def merge(kind, statements, fy_by_end, years, src_of_filing, canon=None):
             prev_line = line
             if r["header"]:
                 continue
-            factor = 1.0 if (r["concept"] and PER_SHARE.search(r["concept"])) else \
-                sh if (r["concept"] and SHARES.search(r["concept"])) else usd
+            per_sh = bool(r["concept"] and PER_SHARE.search(r["concept"]))
+            is_sh = bool(r["concept"] and SHARES.search(r["concept"])) and not per_sh
+            # v1.20 (PG live): P&G's FY2023 balance sheet prints accumulated other comprehensive loss as a positive
+            # figure (12,220) and every later filing as a negative one, so 2022 arrived with the wrong sign and
+            # equity did not add up. When an older page shows a year the newer filing owns with the same size and
+            # the opposite sign, that page shows the line reversed: its figures are turned to the newer sign.
+            sign, same, flipped = 1.0, 0, 0
+            if not per_sh and not is_sh and kind == "BS":
+                for y, v in zip(col_year, r["values"]):
+                    if y in line["values"] and v is not None and owner.get(y) != fname and abs(v * usd) > 0.5:
+                        same += abs(line["values"][y] - v * usd) <= 0.5
+                        flipped += abs(line["values"][y] + v * usd) <= 0.5
+                if flipped and not same:
+                    sign = -1.0
+                    line.setdefault("notes", []).append(
+                        f"'{line['label']}': {fname} shows this line with the opposite sign; its earlier years are "
+                        f"turned to the sign of the later filings")
             for y, v in zip(col_year, r["values"]):
                 if y is None or y not in years or v is None:
                     continue
-                val = round(v * factor, 6)
+                val = round(sign * v * (1.0 if per_sh else share_factor(v, usd, sh) if is_sh else usd), 6)
                 if owner.get(y) != fname:
                     if y in line["values"] and abs(line["values"][y] - val) > 0.5:
                         line["restated"][y] = f"{fname} showed {val:,.2f}"
@@ -168,6 +343,9 @@ def merge(kind, statements, fy_by_end, years, src_of_filing, canon=None):
                     continue
                 line["values"][y] = val
                 line["sources"][y] = src_of_filing[fname]
+    join_relabelled(lines, years)
+    # a row that carries no figure in any year (a share count printed blank) is not a line
+    lines[:] = [ln for ln in lines if ln["header"] or ln["values"] or ln["axis"]]
     return lines
 
 
@@ -180,14 +358,26 @@ def fold_members(lines, years):
     segment) render in member sections after the statement. Put each where it belongs on the face: under the empty
     line of the same name, or at the end of the section it was shown under; drop it when the face already shows
     the same line with values (it is a breakdown). Share counts and per-share values are dropped (not balances)."""
-    lines[:] = [ln for ln in lines if not SHARE_ROW.search(ln["label"].strip())]
+    # v1.20 (PG live): share counts and par values tagged as such (whatever the label says) are not balances either
+    lines[:] = [ln for ln in lines if not SHARE_ROW.search(ln["label"].strip())
+                and not (ln["concept"] and not ln["header"] and not ln["axis"]
+                         and (SHARES.search(ln["concept"]) or PER_SHARE.search(ln["concept"])))]
     body = [ln for ln in lines if not ln["member"] and not ln["axis"]]
-    moved = []
+    moved, carried = [], []
     for ln in [x for x in lines if x["member"] and not x["header"] and not x["axis"]]:
         lab = norm(ln["label"])
         twin = [b for b in body if norm(b["label"]) == lab]
-        if any(not b["header"] for b in twin):
-            lines.remove(ln)                    # a breakdown of a line the face already shows
+        live = [b for b in twin if not b["header"]]
+        if any(set(b["values"]) & set(ln["values"]) for b in live):
+            lines.remove(ln)                    # a breakdown of a line the face shows in the same years
+            continue
+        if live:
+            # v1.23 (DE live, December 13 2026): the face shows a line of this name, but only in other years.
+            # Deere's 2021 10-K has "Financing receivables - net" and "Financing receivables securitized - net"
+            # on the face; from 2023 both are one company tag split by member (Unrestricted, Securitized) and
+            # the face has neither. Dropping the member rows as "a breakdown" left both lines empty from 2022
+            # and the balance sheet 51 billion short. They are the same lines carried on: joined below.
+            carried.append(ln)
             continue
         if twin:
             anchor = twin[0]
@@ -207,6 +397,52 @@ def fold_members(lines, years):
             anchor, at = hdr, j
         lines.remove(ln)
         at = min(at, len(lines))
+        ln["_under"] = anchor
+        lines.insert(at, ln)
+        moved.append(ln)
+    # v1.23 (DE live): a member row whose line the face shows only in other years continues a face line. Which
+    # one is read from the words: the face label that best matches the row's label and its member's name
+    # ("Financing receivables - net" under "Securitized" is "Financing receivables securitized - net"), has no
+    # value in the row's years, and carries the balance over (half to double) where the years meet. The face line
+    # keeps its name and takes the row's years. A row that fits no face line stays as a line of its own, after
+    # the line of its name, so no balance the filing reports is left out.
+    def words(text):
+        return {w for w in norm_label(re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text or "")).split() if w not in WORDS_OUT}
+
+    def carries(old, new):
+        yo, yn = sorted(old["values"]), sorted(new["values"])
+        if not yo or not yn:
+            return True
+        a, b = (old["values"][yo[-1]], new["values"][yn[0]]) if yo[-1] < yn[0] else \
+            (new["values"][yn[-1]], old["values"][yo[0]])
+        return bool(a) and bool(b) and (a > 0) == (b > 0) and 0.5 <= abs(b / a) <= 2.0
+
+    pairs = []
+    for ln in carried:
+        mine, want = words(ln["label"]), words(ln["label"]) | words(ln["member"])
+        for b in body:
+            tb = words(b["label"])
+            if b["header"] or not mine or not mine <= tb or set(b["values"]) & set(ln["values"]) \
+                    or opposite(b.get("concept"), ln.get("concept")) or not carries(b, ln):
+                continue
+            pairs.append((len(want & tb) / len(want | tb), -abs(lines.index(b) - lines.index(ln)), id(b), ln, b))
+    placed = set()
+    for _, _, _, ln, b in sorted(pairs, key=lambda p_: p_[:3], reverse=True):
+        if id(ln) in placed or set(b["values"]) & set(ln["values"]):
+            continue
+        b["values"].update(ln["values"])
+        b["sources"].update(ln["sources"])
+        b.setdefault("was", []).append(f"{ln['label']} ({ln['member']})")
+        lines.remove(ln)
+        placed.add(id(ln))
+    for ln in carried:
+        if id(ln) in placed:
+            continue
+        anchor = next(b for b in body if not b["header"] and norm(b["label"]) == norm(ln["label"]))
+        lines.remove(ln)
+        at = lines.index(anchor) + 1
+        while at < len(lines) and lines[at] in moved and lines[at].get("_under") is anchor:
+            at += 1
         ln["_under"] = anchor
         lines.insert(at, ln)
         moved.append(ln)
@@ -258,6 +494,22 @@ def find_totals(lines, years, force=False):
                         ok = False
                         break
                 if ok and any(abs(ln["values"][y]) > TOL for y in have):
+                    found = kids
+                    break
+        if not found and money and len(have) >= 3 and re.match(r"total\b", ln["label"].strip(), re.I):
+            # v1.20 (PG live): P&G's 2024 current assets print 2 below the sum of their four lines (the filing's own
+            # rounding). The exact test failed for that one year, and the fallback then summed only the lines after
+            # the "Inventories" caption, leaving cash and receivables out. A total that foots exactly in most years
+            # and inside the history-tie tolerance in the rest is the sum of those lines.
+            for k in range(len(open_items), 1, -1):
+                kids = open_items[-k:]
+                if not all(any(y in c["values"] for c in kids) for y in have):
+                    continue
+                miss = [abs(sum(c["values"].get(y, 0) for c in kids) - ln["values"][y]) for y in have]
+                near = [m_ <= 2.0 + 0.0001 * abs(ln["values"][y]) for m_, y in zip(miss, have)]
+                exact = sum(m_ <= TOL for m_ in miss)
+                if all(near) and exact >= 2 and exact >= len(have) - 1 \
+                        and any(abs(ln["values"][y]) > TOL for y in have):
                     found = kids
                     break
         if not found and money and len(have) >= 2 and len(open_items) >= 2:
@@ -459,7 +711,11 @@ def emit(lines, years, facts, kind_of=None):
             d["format"] = "num1"
         if kind_of and "history" in d:
             d["kind"] = kind_of(ln)
-            if DEBT.search(ln["concept"] or "") and d["kind"] == "liability":
+            # v1.21 (outside review, Deere): the list of us-gaap debt tags missed Deere's securitization
+            # borrowings (us-gaap:SecuredDebt) and its long-term borrowings (a tag of its own), 50 billion of 64.
+            # A liability line is debt when its concept in any namespace, or its label, says it is borrowed money.
+            if (DEBT.search(ln["concept"] or "") or _rules_debt.is_borrowing(ln["concept"], ln["label"])) \
+                    and d["kind"] == "liability":
                 d["debt"] = True          # the terminal bridge and the debt tie-out read these
         if ln["restated"]:
             d["note"] = "restated: " + "; ".join(f"{y} {t}" for y, t in ln["restated"].items())
@@ -473,6 +729,232 @@ def first_with(lines, concepts, member=None):
             if ln["concept"] == c and ln["member"] == member and not ln["header"]:
                 return ln
     return None
+
+
+# ---------------------------------------------------------------- payouts on the reported cash flow (v1.21)
+DIV_PAID_CONCEPTS = ("us-gaap:PaymentsOfDividends", "us-gaap:PaymentsOfDividendsCommonStock",
+                     "us-gaap:PaymentsOfOrdinaryDividends")
+BUYBACK_CONCEPTS = ("us-gaap:PaymentsForRepurchaseOfCommonStock", "us-gaap:PaymentsForRepurchaseOfEquity")
+SBC_CONCEPTS = ("us-gaap:ShareBasedCompensation", "us-gaap:AllocatedShareBasedCompensationExpense")
+PROCEEDS_CONCEPTS = ("us-gaap:ProceedsFromStockOptionsExercised", "us-gaap:ProceedsFromStockPlans",
+                     "us-gaap:ProceedsFromIssuanceOfSharesUnderIncentiveAndShareBasedCompensationPlansIncluding"
+                     "StockOptions", "us-gaap:ProceedsFromIssuanceOfCommonStock",
+                     "us-gaap:ProceedsFromSaleOfTreasuryStock", "us-gaap:ProceedsFromIssuanceOrSaleOfEquity")
+_OTHER_OWNERS = re.compile(r"noncontrolling|non-controlling|minority|preferred|preference|MinorityInterest|"
+                           r"PreferredStock|subsidiar|partners|redeemable", re.I)
+_DIV_LABEL = re.compile(r"\bdividends?\b", re.I)
+_NOT_PAID = re.compile(r"received|declared,? but|not yet paid|payable|accrued|equivalents? accru", re.I)
+_BUY_LABEL = re.compile(
+    r"(repurchases?|purchases?|buy-?backs?|reacqui\w+) of (the company's |company |its |our )?"
+    r"(common |ordinary |class [a-c] |treasury |capital |own )*(stock|shares)|"
+    r"(common |ordinary |treasury )?(stock|shares) (repurchased|purchased|reacquired|bought back)|"
+    r"(share|stock) (repurchases?|buy-?backs?)|treasury (stock|shares) (purchases?|purchased|acquired)|"
+    r"purchases? of stock for treasury|payments? to (purchase|repurchase|acquire) (common |treasury )?(stock|shares)",
+    re.I)
+_NOT_BUY = re.compile(r"\btax|withh|excise|preferred|noncontrolling|minority|warrants?|notes|debt|employee|"
+                      r"proceeds|issuance|settlement of (equity )?awards", re.I)
+_SBC_LABEL = re.compile(r"(stock|share|equity)[- ]based (compensation|payments?)|stock compensation|"
+                        r"share-based awards", re.I)
+_PROCEEDS_LABEL = re.compile(
+    r"proceeds from [^|]{0,40}(exercise|stock options?|employee stock|stock plans?|share-based|stock-based|"
+    r"issuance of (common )?(stock|shares)|treasury (stock|shares))|(common )?stock issued|"
+    r"issuances? of (common )?(stock|shares)|re-?issuance of treasury", re.I)
+_NOT_PROCEEDS = re.compile(r"debt|notes|preferred|noncontrolling|minority|initial public offering|\bIPO\b|"
+                           r"subsidiar|borrowings?", re.I)
+
+
+def payout_lines(cf_lines):
+    """The lines of the reported cash flow statement that separate the company's cash flow from what it paid its
+    shareholders: {dividends, buybacks, other_owners, unused, stock_comp, proceeds}. Tags first; then, inside the
+    financing section, labels. Nothing is guessed: a line that looks like a payout and fits neither list is
+    returned as `unused` for the run to reconcile."""
+    out = {"dividends": [], "buybacks": [], "other_owners": [], "unused": [], "stock_comp": None, "proceeds": []}
+    section = ""
+    for d in cf_lines:
+        name, concept = str(d.get("label") or d.get("name") or ""), d.get("concept") or ""
+        if d.get("header"):
+            m_ = re.search(r"operating|investing|financing|supplement|non-?cash|cash paid", name, re.I)
+            if m_:
+                section = m_.group(0).lower()
+            continue
+        if re.search(r"net cash[^|]{0,40}financing", name, re.I) or "sum" in d or "formula" in d:
+            if re.search(r"financing", name, re.I):
+                section = "after financing"
+            continue
+        if "history" not in d:
+            continue
+        fin = section == "financing"
+        if concept in SBC_CONCEPTS or (section == "operating" and _SBC_LABEL.search(name)):
+            out["stock_comp"] = out["stock_comp"] or d
+            continue
+        other = bool(_OTHER_OWNERS.search(name) or _OTHER_OWNERS.search(concept.split(":")[-1]))
+        looks_div = bool(_DIV_LABEL.search(name)) and not _NOT_PAID.search(name)
+        looks_buy = bool(_BUY_LABEL.search(name)) and not _NOT_BUY.search(name)
+        if concept in DIV_PAID_CONCEPTS or (fin and looks_div and not other):
+            out["dividends"].append(d)
+        elif concept in BUYBACK_CONCEPTS or (fin and looks_buy and not other):
+            out["buybacks"].append(d)
+        elif (fin or concept.startswith("us-gaap:PaymentsOfDividends")) and other and (looks_div or "Dividends" in concept):
+            out["other_owners"].append(d)
+        elif concept in PROCEEDS_CONCEPTS or (fin and _PROCEEDS_LABEL.search(name) and not _NOT_PROCEEDS.search(name)):
+            out["proceeds"].append(d)
+        elif fin and (looks_div or (_BUY_LABEL.search(name) and not re.search(r"\btax|withh|excise|proceeds|issuance",
+                                                                               name, re.I))):
+            out["unused"].append(d)
+    return out
+
+
+# ---------------------------------------------------------------- debt bridge (v1.21)
+def page_debt(page):
+    """The borrowing lines on one balance-sheet page, newest column, in millions: [{line, concept, member, value}].
+    Liabilities only (rows after total assets). A line shown both as a total and by member counts once; a
+    'Total debt' row that repeats the lines above it is left out."""
+    if not page:
+        return []
+    rows, usd = page.get("rows") or [], page.get("scale_to_millions", 1.0)
+    i_ta = next((i for i, r in enumerate(rows) if r.get("concept") == "us-gaap:Assets" and not r.get("member")), -1)
+    i_tle = next((i for i, r in enumerate(rows) if r.get("concept") == "us-gaap:LiabilitiesAndStockholdersEquity"
+                  and not r.get("member")), len(rows))
+    asset_side = {r.get("concept") for r in rows[:i_ta + 1] if r.get("concept")}
+    cand = []
+    for i, r in enumerate(rows):
+        if i <= i_ta or i == i_tle:
+            continue
+        # Caterpillar's page lists the rows of each business (Financial Products, Machinery) after the statement:
+        # they count when the concept is not one of the asset side's
+        if i > i_tle and (not r.get("member") or r.get("concept") in asset_side):
+            continue
+        if r.get("header") or not r.get("values") or r["values"][0] is None:
+            continue
+        if SHARES.search(r.get("concept") or "") or PER_SHARE.search(r.get("concept") or ""):
+            continue
+        if _rules_debt.is_borrowing(r.get("concept"), r.get("label")) or DEBT.search(r.get("concept") or ""):
+            cand.append({"line": re.sub(r"\s+", " ", str(r.get("label") or "")).strip(), "concept": r.get("concept"),
+                         "member": r.get("member"), "value": round(r["values"][0] * usd, 3)})
+    out = []
+    by_concept = {}
+    for x in cand:
+        by_concept.setdefault(x["concept"], []).append(x)
+    for x in cand:
+        same = by_concept[x["concept"]]
+        tot = [y for y in same if not y["member"]]
+        mem = [y for y in same if y["member"]]
+        if x["concept"] and tot and mem and not x["member"] \
+                and abs(sum(y["value"] for y in mem) - x["value"]) <= max(1.5, 0.002 * abs(x["value"])):
+            continue                         # the total of its own member rows
+        if out and len(out) >= 2 and re.match(r"\s*total\b", x["line"], re.I):
+            run = 0.0
+            for y in reversed(out):
+                run += y["value"]
+                if abs(run - x["value"]) <= max(1.5, 0.002 * abs(x["value"])):
+                    break
+            else:
+                run = None
+            if run is not None:
+                continue                     # a subtotal of the lines above it
+        if x["member"]:
+            x = dict(x, line=f"{x['member']}: {x['line']}")
+        out.append(x)
+    return out
+
+
+def debt_bridge(st, bs_lines, cs, src_of_filing, years):
+    """v1.21 (outside review of v1.18). The debt behind the company's debt-to-equity ratio came from a list of XBRL
+    tags and was never set against the balance sheet. Adobe tags its long-term debt line us-gaap:LongTermDebt and
+    its current debt us-gaap:DebtCurrent, so the ratio used 4,766 of 6,363 million (5.62% in place of 7.51%).
+    The figure is now reconciled to the borrowing lines of the newest balance sheet in the pull, line by line.
+    Returns (fields for cost_of_equity.company_capital_structure, to-do notes)."""
+    todo = []
+    with_bs = [(k, v) for k, v in st.items() if (v.get("statements") or {}).get("BS")]
+    if not with_bs:
+        return {}, todo
+    fname, f = max(with_bs, key=lambda kv: kv[1]["period_end"])
+    rows = page_debt(f["statements"]["BS"])
+    as_of, src = f["period_end"], src_of_filing.get(fname, "")
+    tagged, mcap = cs.get("debt_musd"), cs.get("market_cap_musd")
+    total = round(sum(x["value"] for x in rows), 3)
+    tie = lambda a, b: abs(a - b) <= max(1.0, _rules_debt.DEBT_TIE * max(abs(a), abs(b)))   # noqa: E731
+    lines_txt = " + ".join(f"{x['line']} {x['value']:,.0f}" for x in rows)
+    parts_txt = "; ".join(cs.get("debt_parts") or []) or "no standard debt tag"
+    out = {"debt_as_of": as_of, "debt_tagged_musd": tagged, "market_cap_musd": mcap,
+           "debt_lines": [{"line": x["line"], "value": x["value"],
+                           **({"arm": "finance arm"} if _rules_debt.finance_arm_line(x["concept"], x["line"]) else {})}
+                          for x in rows]}
+    if not rows:
+        out.update(debt_musd=tagged, debt_basis="tagged facts")
+        out["debt_note"] = (f"debt {tagged:,.0f} from tagged facts ({parts_txt}); the {as_of} balance sheet shows no "
+                            f"line named as a borrowing" if tagged else
+                            f"no borrowing line on the {as_of} balance sheet and no tagged debt")
+        if tagged and tagged > 1:
+            todo.append(f"debt: the tagged facts give {tagged:,.0f} of debt ({parts_txt}) but the {as_of} balance "
+                        f"sheet has no line named as a borrowing: find the line that holds it and flag it "
+                        f"`debt: true`")
+    elif tagged is None:
+        out.update(debt_musd=total, debt_basis="balance sheet")
+        out["debt_note"] = f"debt {total:,.0f} = {lines_txt} on the {as_of} balance sheet ({src}); no standard debt tag"
+    elif tie(total, tagged):
+        out.update(debt_musd=tagged, debt_basis="tagged facts, tied to the balance sheet")
+        out["debt_note"] = (f"debt {tagged:,.0f} ({parts_txt}) ties to the {as_of} balance sheet: {lines_txt} "
+                            f"= {total:,.0f} ({src})")
+    elif total > tagged:
+        out.update(debt_musd=total, debt_basis="balance sheet")
+        out["debt_note"] = (f"debt {total:,.0f} = {lines_txt} on the {as_of} balance sheet ({src}); the tagged facts "
+                            f"gave {tagged:,.0f} ({parts_txt}), which leaves out {total - tagged:,.0f} of those lines")
+    else:
+        out.update(debt_musd=tagged, debt_basis="tagged facts, above the balance-sheet lines")
+        out["debt_note"] = (f"debt {tagged:,.0f} from tagged facts ({parts_txt}); the {as_of} balance sheet's "
+                            f"borrowing lines give {total:,.0f} ({lines_txt}; {src})")
+        todo.append(f"debt: the tagged figure {tagged:,.0f} ({parts_txt}) is {tagged - total:,.0f} above the "
+                    f"borrowing lines of the {as_of} balance sheet ({lines_txt} = {total:,.0f}). The tagged figure "
+                    f"is kept. Check the debt note (leases inside the tag, or a borrowing line with another name) "
+                    f"and set cost_of_equity.company_capital_structure to the figure you can tie, with the reason")
+    if out.get("debt_musd") is not None and mcap:
+        out["debt_to_equity"] = round(out["debt_musd"] / mcap, 4)
+    # the same reader on the last 10-K page against the model's own debt lines: they must be the same lines
+    try:
+        last_k = max(((k, v) for k, v in with_bs if k.startswith("10-K")), key=lambda kv: kv[1]["period_end"])
+        k_tot = sum(x["value"] for x in page_debt(last_k[1]["statements"]["BS"]))
+        m_tot = sum((d["history"][-1] or 0) for d in bs_lines if d.get("debt") and d.get("history")
+                    and d.get("role") != "credit_line")
+        if not tie(k_tot, m_tot):
+            todo.append(f"debt: the model's debt lines total {m_tot:,.0f} at the {years[-1]} year end but the "
+                        f"10-K balance sheet's borrowing lines total {k_tot:,.0f}; a borrowing line is missing its "
+                        f"`debt: true` flag or sits inside another line")
+    except (ValueError, KeyError, TypeError, IndexError):
+        pass
+    # a finance arm: lending to customers is a tenth or more of total assets, or a borrowing line names the arm
+    try:
+        ta_last = next(((d.get("reported") or d.get("history") or [0])[-1] or 0 for d in bs_lines
+                        if d.get("concept") == "us-gaap:Assets"), 0)
+        fin = [d for d in bs_lines if d.get("kind") == "asset" and d.get("history")
+               and _rules_debt.financing_receivable(d.get("concept"), d.get("label") or d["name"])]
+        fin_tot = sum((d["history"][-1] or 0) for d in fin)
+        arm = [x for x in out["debt_lines"] if x.get("arm")]
+        if (ta_last and fin_tot >= _rules_debt.CAPTIVE_SHARE * ta_last) or arm:
+            out["finance_arm"] = True
+            out["debt_basis_reason"] = ""
+            todo.append(
+                f"debt (finance arm): the balance sheet carries {fin_tot:,.0f} of lending to customers "
+                f"({', '.join(d['name'] for d in fin[:3]) or 'see the borrowing lines'}) and {total:,.0f} of "
+                f"borrowings ({lines_txt}). The statements are consolidated, so the draft keeps every borrowing "
+                f"line as debt: interest expense covers all of them, each line's change reaches cash flow once, "
+                f"and the debt-to-equity ratio for the comparable beta uses the consolidated total, as the peers' "
+                f"tagged figures do. State the basis in cost_of_equity.company_capital_structure.debt_basis_reason "
+                f"with a source id. If you leave the finance arm's borrowings out of the ratio, name the lines and "
+                f"the note that splits them (the 10-K's consolidating data), do the same for each peer that has a "
+                f"finance arm, and leave the interest and cash-flow lines consolidated. Two things to keep "
+                f"consistent: (1) the arm borrows to lend, so forecast its borrowings and the lending they fund on "
+                f"one basis (both held, or borrowings as a share of the lending); the draft starts both held flat "
+                f"(every debt line, the lending to customers and equipment leased to them), so when you grow one, "
+                f"grow the other the same way: a gap between the two lands in owners' cash "
+                f"flow (the checker shows it; reason key dcf.finance_arm_funding_reason). (2) If you build pretax "
+                f"income from segment profit, the arm's segment profit is already after its own interest: do not "
+                f"take that interest off a second time")
+    except (TypeError, IndexError, KeyError):
+        pass
+    return out, todo
+
+
 
 
 # ---------------------------------------------------------------- main
@@ -496,14 +978,19 @@ def main(argv=None):
                          ". Run pull_data.py again with this skill version; do not edit the scripts.")
     last = years[-1]
     todo = []
-    # forecast horizon (rule 0.16): add years until the last fiscal year ends 4.5+ years after the valuation date
+    # forecast horizon (rule 0.16): seven forecast years for every company (v2.5, Sravan, Dec 15: "Always 7
+    # years"; before, five, or six when the valuation date fell late in a fiscal year). The checker still asks for
+    # 4.5 years after the valuation date, which seven years always give.
     last_end = dt.date.fromisoformat(max(fy_by_end))
     # the valuation date: today for live data; a demo pack's price date, so the price and the discounting match
     demo_date = pull.get("price_date") if pull.get("demo_pack") else None
     today = dt.date.fromisoformat(demo_date) if demo_date else dt.date.today()
-    nf = 5
-    while (last_end.replace(year=last_end.year + nf) - today).days < 4.5 * 365:
-        nf += 1
+    # v1.21 (outside review of v1.18): the forecast year ends are worked out here, from the company's reported year
+    # ends, and carried in the model; the DCF sheet used to rebuild them from the year label and dated Home Depot's
+    # and Johnson & Johnson's forecast years a year early (see rules.project_period_ends)
+    import rules as _rules_pe
+    nf = FORECAST_YEARS
+    period_ends, period_basis = _rules_pe.project_period_ends(list(fy_by_end), nf)
 
     # sources: one id per filing and data set
     sources, src_of_filing = [], {}
@@ -523,8 +1010,13 @@ def main(argv=None):
                          pull["pulled"][:10], pull["facts_url"])
     rf = market["risk_free"]
     if rf.get("value") is not None:
-        s_rf = add_source(f"FRED DGS10, 10-year Treasury constant maturity, {rf['value']:.2%} on {rf['date']}",
-                          rf["date"], rf["url"])
+        if rf.get("source") and rf["source"] != "FRED":       # v1.21: FRED failed and the fallback answered
+            s_rf = add_source(f"{rf['source']}, {rf.get('series', '10-year Treasury yield')}, {rf['value']:.2%} on "
+                              f"{rf['date']} (FRED DGS10 did not answer; this is the series FRED republishes)",
+                              rf["date"], rf["url"])
+        else:
+            s_rf = add_source(f"FRED DGS10, 10-year Treasury constant maturity, {rf['value']:.2%} on {rf['date']}",
+                              rf["date"], rf["url"])
     else:
         s_rf = ""
         todo.append("Ke: no risk-free rate in the pull; cite the 10-year Treasury yield (FRED DGS10) and its date")
@@ -602,6 +1094,35 @@ def main(argv=None):
     for d in bs_lines:
         if "history" in d and invest.search(d.get("concept") or "") and d.get("kind") == "asset":
             d["cf_section"] = "investing"          # Claude adds cf_split for depreciation and capex
+    # v1.20 (DE live: depreciation in the model was total D&A, which includes the equipment Deere leases to
+    # customers; JNJ live: amortization of acquired intangibles counted as depreciation, cash flow four times its
+    # history). The cash-flow statement's depreciation line covers every depreciating asset. When the balance sheet
+    # carries leased-out equipment or intangibles worth a fifth or more of property, the to-do says so.
+    try:
+        da = next((d for d in cf_lines if "history" in d and re.search(r"depreciation", d["name"], re.I)
+                   and not re.search(r"deferred|tax", d["name"], re.I)), None)
+        ppe_d = next((d for d in bs_lines if "history" in d and re.search(
+            r"^us-gaap:PropertyPlantAndEquipment(Net|AndFinanceLease)", d.get("concept") or "")
+            or ("history" in d and re.match(r"(net )?property", d["name"], re.I) and d.get("kind") == "asset")), None)
+        _lastv = lambda d: next((v for v in reversed(d["history"]) if isinstance(v, (int, float))), 0)   # noqa: E731
+        other = [d for d in bs_lines if "history" in d and d.get("kind") == "asset" and d is not ppe_d
+                 and (re.search(r"SubjectToOrAvailableForOperatingLease|IntangibleAssetsNet|FiniteLivedIntangible",
+                                d.get("concept") or "")
+                      or re.search(r"on operating leases|intangible", d["name"], re.I))
+                 and not re.search(r"goodwill|right.of.use", d["name"], re.I)]
+        if da and ppe_d and _lastv(ppe_d) > 0:
+            big = [d for d in other if _lastv(d) >= 0.2 * _lastv(ppe_d)]
+            if big:
+                todo.append(
+                    f"depreciation: the cash-flow line '{da['name']}' ({_lastv(da):,.0f} in {years[-1]}) covers more "
+                    f"than property: the balance sheet also carries "
+                    + ", ".join(f"'{d['name']}' {_lastv(d):,.0f}" for d in big[:3])
+                    + f" beside '{ppe_d['name']}' {_lastv(ppe_d):,.0f}. Take property depreciation alone from the "
+                      f"property note for the PP&E schedule, and give each of the other assets its own "
+                      f"depreciation or amortization line (cf_split), so the PP&E balance is not written down "
+                      f"by charges that belong to other assets")
+    except (KeyError, TypeError, StopIteration):
+        pass
     for d in cf_lines:
         sec = {"us-gaap:NetCashProvidedByUsedInOperatingActivities": "operating",
                "us-gaap:NetCashProvidedByUsedInInvestingActivities": "investing",
@@ -675,12 +1196,38 @@ def main(argv=None):
         if any(d.get("role") == role for d in is_lines):
             continue
         rec = facts.get(concept, {})
-        vals = [round(rec[str(y)]["val"] / 1e6, 3) if str(y) in rec else None for y in years]
+        eps_c = "us-gaap:EarningsPerShareBasic" if role == "shares_basic" else "us-gaap:EarningsPerShareDiluted"
+
+        def millions(r_, y):         # v1.23 (MCD live): a count tagged in millions or thousands is scaled first
+            return round(single_shares(r_[str(y)]["val"], implied_shares(facts, y, eps_c)) / 1e6, 3)
+        vals = [millions(rec, y) if str(y) in rec else None for y in years]
+        one_count = ""
+        if sum(v is not None for v in vals) < 3:
+            # v1.20 (XOM live): Exxon reports one weighted share count and one earnings-per-share figure (it has no
+            # dilution), so there was no diluted share line and each run added one by hand. A company that tags a
+            # single basic-and-diluted count, or whose basic and diluted earnings per share are the same figure in
+            # every year, has one count: both lines take it.
+            rec2 = facts.get("us-gaap:WeightedAverageNumberOfShareOutstandingBasicAndDiluted", {})
+            vals2 = [millions(rec2, y) if str(y) in rec2 else None for y in years]
+            if sum(v is not None for v in vals2) >= 3:
+                vals, one_count = vals2, " (the company reports one count, basic and diluted)"
+            elif role == "shares_diluted":
+                b_ = next((d for d in is_lines if d.get("role") == "shares_basic" and d.get("history")), None)
+                eb = next((d for d in is_lines if d.get("concept") == "us-gaap:EarningsPerShareBasic"), None)
+                ed = next((d for d in is_lines if d.get("concept") == "us-gaap:EarningsPerShareDiluted"), None)
+                eh = [(x, y_) for x, y_ in zip((eb or {}).get("history") or [], (ed or {}).get("history") or [])
+                      if x is not None and y_ is not None]
+                if b_ and sum(v is not None for v in b_["history"]) >= 3 \
+                        and ((eb and ed and len(eh) >= 2 and all(abs(x - y_) < 0.005 for x, y_ in eh))
+                             or (not (eb and ed) and (eb or ed))):
+                    vals = list(b_["history"])
+                    one_count = (" (no diluted count is reported and basic and diluted earnings per share are "
+                                 "the same figure: the basic count is used)")
         if sum(v is not None for v in vals) >= 3:
             is_lines.insert(at, {"name": label.split(" (")[0].replace("Weighted average shares, ", "").capitalize()
                                  + " shares", "label": label, "role": role, "format": "num1", "history": vals,
                                  "history_source": s_facts, "reported": vals, "reported_source": s_facts,
-                                 "concept": concept})
+                                 "concept": concept, **({"note": one_count.strip(" ()")} if one_count else {})})
             at += 1
             todo[:] = [t for t in todo if role not in t]
     basic = next((d for d in is_lines if d.get("role") == "shares_basic"), None)
@@ -761,12 +1308,18 @@ def main(argv=None):
         ni_cf["forecast"] = f"{{IS:{ni_is['name']}}}"
     elif ni_cf_row:
         todo.append("reported cash flow: its net income line has no counterpart on the income statement")
-    div = next((cfd[c] for c in ("us-gaap:PaymentsOfDividends", "us-gaap:PaymentsOfDividendsCommonStock") if c in cfd),
-               None)
-    buy = cfd.get("us-gaap:PaymentsForRepurchaseOfCommonStock")
-    if div:
+    # v1.21 (outside review of v1.18, Johnson & Johnson). The dividend line was looked up by two tags and the
+    # buyback line by one. J&J tags "Dividends to shareholders" us-gaap:PaymentsOfOrdinaryDividends, so 12.4 billion
+    # a year stayed inside its reported FCFE (three-year average 6.3 billion in place of 18.3) and the first
+    # forecast year looked like 3.6 times history. Payout lines are now found by tag or, in the financing section,
+    # by label; a line that looks like a payout and is not used is named for reconciliation; a company with no
+    # payout line is confirmed against the facts before it is called a non-payer.
+    pay = payout_lines(cf_lines)
+    divs, buys = pay["dividends"], pay["buybacks"]
+    div, buy = (divs[0] if divs else None), (buys[0] if buys else None)
+    if div and len(divs) == 1:
         div["forecast"] = "-{Eq:Dividends}"
-    if buy:
+    if buy and len(buys) == 1:
         buy["forecast"] = "{CF:Repurchases}"
     change = next((cfd[c] for c in cfd if "PeriodIncreaseDecrease" in c), None)
     cash_rows = [ln for ln in CF if ln["concept"] and re.search(r"^us-gaap:Cash(CashEquivalents|AndCashEquivalents)"
@@ -785,19 +1338,74 @@ def main(argv=None):
         end.update(forecast="{CF:Closing cash}", step_check=False)
         if bs_cash:
             end["ties_to"] = f"BS:{bs_cash['name']}"
+    confirmed = []
     if change:
-        # a company that pays no dividend (or buys back no stock) has no such line: FCFE is then the net change
-        # in cash before whichever payouts it does report
-        payouts = [x for x in (div, buy) if x]
-        cf_lines.append({"name": "FCFE", "label": "FCFE: net change in cash before dividends and buybacks "
-                                                  "(the Derived Cash Flow definition)", "bold": True, "role": "fcfe",
-                         "blank_before": True,
-                         "formula": f"{{{change['name']}}}" + "".join(f" - {{{x['name']}}}" for x in payouts),
-                         "forecast": "{CF:FCFE}", "step_check": False})
-        missing = [n for n, x in (("dividends", div), ("buybacks", buy)) if not x]
-        if missing:
-            todo.append(f"reported cash flow: no {' or '.join(missing)} line; FCFE is the net change in cash before "
-                        f"the payouts reported. Confirm the company paid no {' or '.join(missing)}")
+        def _paid_as_negative(x):            # payments are printed as negatives on nearly every statement
+            return sum(v for v in (x.get("history") or []) if isinstance(v, (int, float))) <= 0
+        terms = "".join(f" {'-' if _paid_as_negative(x) else '+'} {{{x['name']}}}" for x in divs + buys)
+        sbc, proceeds = pay["stock_comp"], pay["proceeds"]
+        bridge = [x for x in ([sbc] if sbc else []) + proceeds]
+        fcfe = {"name": "FCFE", "label": "FCFE as reported: net change in cash before dividends and buybacks",
+                "bold": True, "role": "fcfe", "blank_before": True, "formula": f"{{{change['name']}}}" + terms,
+                "forecast": "{CF:FCFE}" + (" + {Eq:Stock compensation}" if sbc else "")
+                            + (" + {Eq:Option exercise proceeds}" if proceeds else ""),
+                "step_check": False}
+        cf_lines.append(fcfe)
+        if bridge:
+            # the forecast's FCFE is after stock compensation and before cash from option exercises (rule 0.15b);
+            # the reported figure above is before both, so the two are bridged line by line
+            parts = []
+            if sbc:
+                cf_lines.append({"name": "Less stock compensation",
+                                 "label": "Less: stock compensation (a cost to today's owners, rule 0.15b)",
+                                 "formula": f"-{{{sbc['name']}}}", "forecast": "-{Eq:Stock compensation}",
+                                 "step_check": False})
+                parts.append("Less stock compensation")
+            if proceeds:
+                cf_lines.append({"name": "Less cash from stock plans",
+                                 "label": "Less: cash from option exercises and stock plans (cash from new "
+                                          "shareholders)",
+                                 "formula": "".join(f"-{{{x['name']}}}" if i == 0 else f" - {{{x['name']}}}"
+                                                    for i, x in enumerate(proceeds)),
+                                 "forecast": "-{Eq:Option exercise proceeds}", "step_check": False})
+                parts.append("Less cash from stock plans")
+            cf_lines.append({"name": "FCFE on the forecast's definition",
+                             "label": "FCFE on the forecast's definition (the Derived Cash Flow's FCFE)",
+                             "bold": True, "role": "fcfe_comparable",
+                             "formula": "{FCFE}" + "".join(f" + {{{n}}}" for n in parts),
+                             "forecast": "{CF:FCFE}", "step_check": False})
+        # payouts: found, confirmed absent, or to reconcile
+        yrs3 = years[-3:]
+
+        def _facts_total(concepts):
+            return sum(abs(facts.get(c, {}).get(str(y), {}).get("val") or 0) for c in concepts for y in yrs3) / 1e6
+        f_div = _facts_total(DIV_PAID_CONCEPTS)
+        f_buy = _facts_total(BUYBACK_CONCEPTS)
+        for what, found, in_facts in (("dividend", divs, f_div), ("buyback", buys, f_buy)):
+            if found:
+                confirmed.append(f"reported cash flow: {what} line " + ", ".join(f"'{x['name']}'" for x in found)
+                                 + " is taken out of reported FCFE")
+            elif in_facts > 0:
+                todo.append(f"reported cash flow: the tagged facts show {in_facts:,.0f} of {what}s paid over "
+                            f"{yrs3[0]}-{yrs3[-1]} but no {what} line was found on the cash flow statement. Find the "
+                            f"line and put it in the FCFE line's formula (reported FCFE is before {what}s), or the "
+                            f"history is understated")
+            else:
+                confirmed.append(f"reported cash flow: no {what} line on the statement and none in the tagged facts "
+                                 f"for {yrs3[0]}-{yrs3[-1]}: confirmed, the company "
+                                 + ("paid no dividend" if what == "dividend" else "bought back no stock"))
+        for x in pay["unused"]:
+            todo.append(f"reported cash flow: '{x['name']}' looks like a payout to shareholders and is not used in "
+                        f"reported FCFE ({', '.join(f'{v:,.0f}' for v in (x.get('history') or [])[-3:] if isinstance(v, (int, float)))}). "
+                        f"Reconcile it: add it to the FCFE line's formula if it is a dividend or a buyback of "
+                        f"common stock, or leave it and say what it is")
+        for x in pay["other_owners"]:
+            confirmed.append(f"reported cash flow: '{x['name']}' is paid to other owners (noncontrolling or "
+                             f"preferred holders), so it stays inside reported FCFE as a use of cash")
+        if not sbc and _facts_total(("us-gaap:ShareBasedCompensation",)) > 0:
+            todo.append("reported cash flow: no stock compensation line was found on the statement, so reported "
+                        "FCFE is before stock compensation and the forecast after it: add the bridge line by hand "
+                        "or compare the two with that in mind")
     else:
         todo.append("reported cash flow: net change in cash not found; FCFE line not added")
     if end and bs_cash:
@@ -812,28 +1420,23 @@ def main(argv=None):
     def fact(concept, year=last):
         r = facts.get(concept, {}).get(str(year))
         return r["val"] if r else None
-    shares = fact("us-gaap:CommonStockSharesOutstanding") or fact("dei:EntityCommonStockSharesOutstanding")
-    cov = (pull.get("cover_shares") or {}).get("shares")
-    if shares and cov and abs(shares - cov) > 0.10 * cov:
-        # v1.13 (UPS): the tagged year-end figure was one share class (Class B 714M of 849M); the cover adds them
-        todo.append(f"equity: the tagged year-end share count {shares / 1e6:,.1f}M is more than 10% from the 10-K "
-                    f"cover total {cov / 1e6:,.1f}M (several share classes?); the cover total is used. Check it")
-        shares = cov
-    if shares is None and pull.get("cover_shares"):
-        shares = pull["cover_shares"]["shares"]
-        todo.append(f"equity: year-end share count taken from the 10-K cover ({shares / 1e6:,.1f}M as of "
-                    f"{pull['cover_shares']['as_of']}), not the fiscal year-end; check the balance-sheet note")
-    # v1.16 (UPS, NKE, XOM live): last line of defence. A count that is missing, or more than 15% from last year's
-    # diluted weighted average, is one share class or a mis-tag; the weighted average stands in and says so.
-    dil_w = fact("us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding")
-    if dil_w and (not shares or abs(shares - dil_w) > 0.15 * dil_w):
-        todo.append(f"equity: the year-end share count ({'none found' if not shares else f'{shares / 1e6:,.1f}M'}) "
-                    f"does not fit last year's diluted weighted average {dil_w / 1e6:,.1f}M; the weighted average "
-                    f"is used. Check the count on the 10-K cover")
-        shares = dil_w
+    # v1.23 (MCD live): every share count from the facts is brought to single shares first (single_shares above)
+    shares, dil_w, share_scale = year_end_shares(facts, last, pull.get("cover_shares"), todo)
     bought_usd = fact("us-gaap:PaymentsForRepurchaseOfCommonStock")
     bought_sh = fact("us-gaap:TreasuryStockSharesAcquired") or fact("us-gaap:StockRepurchasedDuringPeriodShares")
+    bought_sh = single_shares(bought_sh, (abs(bought_usd) / me["last_close"]) if bought_usd and me.get("last_close")
+                              else None, like=share_scale, lo=0.2, hi=5.0)
     dps = fact("us-gaap:CommonStockDividendsPerShareDeclared") or fact("us-gaap:CommonStockDividendsPerShareCashPaid")
+    if dps is None:
+        # v2.4 (Stryker live, Dec 14: no per-share dividend tag, so the draft said 0 and the Cover showed no dividend):
+        # dividends paid over the year's average basic shares, as a starting point the run confirms
+        paid = fact("us-gaap:PaymentsOfDividends") or fact("us-gaap:PaymentsOfDividendsCommonStock")
+        basic = single_shares(fact("us-gaap:WeightedAverageNumberOfSharesOutstandingBasic"), dil_w, like=share_scale)
+        if paid and basic and paid > 0 and basic > 0:
+            dps = round(abs(paid) / basic, 2)
+            todo.append(f"equity: dividend per share is not tagged; {dps:,.2f} = dividends paid {abs(paid) / 1e6:,.0f}M "
+                        f"/ average basic shares {basic / 1e6:,.1f}M ({last}). Confirm it from the 10-K and give the "
+                        f"newest dividend declaration under cover.dividend_declaration")
     buy_px = round(bought_usd / bought_sh, 2) if bought_usd and bought_sh else None
     for what, v in (("year-end share count", shares), ("dividend per share", dps), ("average buyback price", buy_px)):
         if v is None:
@@ -854,10 +1457,10 @@ def main(argv=None):
     # draft defaults for the equity inputs, from the last three years of reported cash flows (speed: AMZN run 5
     # blocked once on empty equity inputs). Each is held flat and says so; Claude replaces the ones that matter.
     if not (a.smoke or a.no_defaults):
-        def hist(concepts, scale=1e-6):
+        def hist(concepts, scale=1e-6, conv=None):
             for c in concepts:
                 vals = [fact(c, y) for y in years[-3:]]
-                vals = [v * scale for v in vals if v is not None]
+                vals = [(conv(v) if conv else v) * scale for v in vals if v is not None]
                 if vals:
                     return vals, c.split(":")[1]
             return [], None
@@ -881,7 +1484,8 @@ def main(argv=None):
                 v, reason = 0.0, f"0: no {what} reported in the XBRL facts {dd}"
             equity[field] = {"base": [v] * nf, "reason": reason, "source": s_facts}
         sh, c = hist(("us-gaap:StockIssuedDuringPeriodSharesShareBasedCompensation",
-                      "us-gaap:StockIssuedDuringPeriodSharesStockOptionsExercised"))
+                      "us-gaap:StockIssuedDuringPeriodSharesStockOptionsExercised"),
+                     conv=lambda v: single_shares(v, like=share_scale))      # v1.23: in the company's own unit
         v = round(sum(sh) / len(sh), 3) if sh else 0.0
         equity["shares_issued"] = {"base": [v] * nf, "source": s_facts,
                                    "reason": (f"{v:,.2f}M: {len(sh)}-year average of shares issued for equity awards "
@@ -900,7 +1504,26 @@ def main(argv=None):
                                      "reason": f"{gr:.1%}: dividend per share growth over the last {max(len(dps_h) - 1, 0)} "
                                                f"years {dd}"}
     cs_me = me.get("capital_structure", {})
-    if dil_w and (not cs_me.get("shares_m") or abs(cs_me["shares_m"] * 1e6 - dil_w) > 0.15 * dil_w):
+    # v2.5.2 (Salesforce live, Dec 15 2026): the cover count (796M) was set aside for last year's diluted average
+    # (956M) because it sat 17% lower; the gap was the 25 billion buyback already completed (144M shares this year,
+    # 10-Q). Shares already repurchased this year come off the comparison, so a completed buyback stays counted.
+    bought = 0.0
+    try:
+        import skeleton as _sk
+        _qn, _q = _sk.latest_10q(st, max(fy_by_end))
+        if _q:
+            bought = _sk.shares_repurchased_ytd(_q["statements"].get("EQ"), str(max(fy_by_end)),
+                                                _q["period_end"]) or 0.0
+    except Exception:                       # noqa: BLE001
+        bought = 0.0
+    expect = dil_w - bought * 1e6 if dil_w else dil_w
+    if expect is not None and expect <= 0:
+        expect = dil_w
+    if bought and dil_w and cs_me.get("shares_m") and abs(cs_me["shares_m"] * 1e6 - expect) <= 0.15 * expect \
+            and abs(cs_me["shares_m"] * 1e6 - dil_w) > 0.15 * dil_w:
+        cs_me = dict(cs_me, shares_source=f"{cs_me.get('shares_source', 'cover page')}; {bought:,.1f}M shares "
+                                          f"already repurchased this year (10-Q) explain the drop from last year")
+    if dil_w and (not cs_me.get("shares_m") or abs(cs_me["shares_m"] * 1e6 - expect) > 0.15 * expect):
         was = cs_me.get("shares_m")
         cs_me = dict(cs_me, shares_m=dil_w / 1e6,
                      shares_source=f"last year's diluted weighted average (XBRL facts); the cover figure "
@@ -937,13 +1560,30 @@ def main(argv=None):
                          "series": {t: [by_month[t][k[:7]] for k in keys] for t in tick}}
     if beta_data is None:
         todo.append("Ke: no month-end prices for a Beta Data sheet; betas stay typed")
+    ccs = {"debt_to_equity": cs.get("debt_to_equity"), "tax_rate": cs.get("tax_rate"), "source": f"{s_px}, {s_peer}"}
+    try:
+        bridge, bridge_todo = debt_bridge(st, bs_lines, cs, src_of_filing, years)
+        if bridge:
+            used_bs = str(bridge.get("debt_basis", "")).startswith("balance sheet") \
+                or "tied to the balance sheet" in str(bridge.get("debt_basis", ""))
+            nb = next((v for k, v in sorted(src_of_filing.items(),
+                                            key=lambda kv: st[kv[0]]["period_end"], reverse=True)
+                       if (st[k].get("statements") or {}).get("BS")), "")
+            if bridge.get("debt_to_equity") is None:
+                bridge.pop("debt_to_equity", None)
+            ccs.update(bridge)
+            if used_bs and nb and nb not in _rules_debt.source_ids(ccs["source"]):
+                ccs["source"] += f", {nb}"
+            todo.extend(bridge_todo)
+    except Exception as err:               # noqa: BLE001 - a bridge that cannot be built is said, never guessed
+        todo.append(f"debt: the debt behind the debt-to-equity ratio could not be set against the balance sheet "
+                    f"({type(err).__name__}); check it against the newest balance sheet by hand")
     ke = {"sp500": {"forward_pe": None, "eps_growth": None, "source": ""},
           "risk_free_rate": market["risk_free"]["value"], "risk_free_source": s_rf,
           "current_price": me.get("last_close"), "price_source": s_px,
           "forward_beta": {"available": False, "reason": ""},
           "comparable_peers": peer_rows,
-          "company_capital_structure": {"debt_to_equity": cs.get("debt_to_equity"), "tax_rate": cs.get("tax_rate"),
-                                        "source": f"{s_px}, {s_peer}"},
+          "company_capital_structure": ccs,
           "historical_beta": {"value": (me.get("beta_60m") or {}).get("beta"), "source": s_px},
           "erp": 0.065, "erp_source": s_dam,
           "weights": "auto", "weights_reason": ""}
@@ -1036,7 +1676,10 @@ def main(argv=None):
     g_anchor, g_how = _rules2.terminal_growth_anchor((_rev or {}).get("history") or [])
     fye = pull["fiscal_year_end"] or "12-31"
     model = {
-        "company": {"name": pull["name"], "ticker": pull["ticker"], "exchange": (pull.get("exchanges") or [""])[0],
+        # v2.4 (look review, Sravan "apply"): the name a reader knows (Stryker, McDonald's), from the 10-K cover's
+        # registrant name or the SEC's (pull.json keeps the SEC's own)
+        "company": {"name": _rules_debt.display_name(pull.get("registrant_name"), pull["name"]),
+                    "ticker": pull["ticker"], "exchange": (pull.get("exchanges") or [""])[0],
                     "sector": sector_of(pull.get("sic")), "industry": pull.get("sic_description") or "",
                     "fiscal_year_end": fye,
                     "units": "USD millions", "valuation_date": today.isoformat(),
@@ -1045,7 +1688,10 @@ def main(argv=None):
                                               f"draft date: prices pulled on {today.isoformat()}; fixed so a "
                                               f"resumed run keeps the same date"),
                     "history_years": years,
-                    "forecast_years": [f"{last + i}E" for i in range(1, nf + 1)]},
+                    "forecast_years": [f"{last + i}E" for i in range(1, nf + 1)],
+                    "last_actual_period_end": max(fy_by_end),
+                    "forecast_period_ends": period_ends,
+                    "forecast_period_ends_basis": period_basis},
         "brand": brand,
         "sources": sources, "review_mode": a.review,
         **({"stop_1_approved": False, "stop_2_approved": False} if a.review else {}),
@@ -1082,6 +1728,23 @@ def main(argv=None):
             skel = skeleton.apply(model, st, notes, fy_by_end, src_of_filing)
         except Exception as err:              # the skeleton is a speed-up; a draft without it is still a draft
             skel = [f"skeleton: skipped ({type(err).__name__}: {err}); build revenue and year 1 by hand"]
+        try:                                  # v2.3: report only (earnings quality scan)
+            pd_ = skeleton.property_depreciation(model, facts, years, s_facts)
+            if pd_:
+                skel.append(pd_)
+        except Exception:                     # noqa: BLE001
+            pass
+        try:                                  # v2.5.1: intangibles run off on the Schedules sheet (GD pattern)
+            it_ = skeleton.intangibles_schedule(model, facts, years, s_facts)
+            if it_:
+                skel.append(it_)
+        except Exception as err:              # noqa: BLE001
+            skel.append(f"intangibles: no schedule drafted ({type(err).__name__}: {err}); build it by hand")
+        # lines the schedules now drive are no longer on a draft default
+        sch_driven = {f"{w}: {d['name']}" for w, sec in (("income statement", "income_statement"),
+                                                          ("balance sheet", "balance_sheet"))
+                      for d in model[sec]["lines"] if "{Sch:" in str(d.get("forecast", ""))}
+        defaulted = [x for x in defaulted if x not in sch_driven]
     stakes = []
     if not a.smoke:
         try:
@@ -1097,14 +1760,19 @@ def main(argv=None):
         import rules as _r16
         mcap = (cs_me.get("market_cap_musd") or (cs_me.get("shares_m") or 0) * (me.get("last_close") or 0))
         model["dcf"]["stake_candidates"] = [dict(x, source=src_of_filing.get(x["filing"], "")) for x in stakes]
-        big = [x for x in stakes if mcap and abs(x["value_musd"]) >= _r16.MATERIAL_STAKE * mcap][:3]
+        # v1.21 (review): the candidates below 2% are judged together, as the three tests judge listed stakes;
+        # when they add up to 2% or more each takes a call. Repeated disclosures of one stake are counted once.
+        call_, how_ = _r16.stakes_to_call(stakes, mcap)
+        own_ = [x for x in call_ if abs(x["value_musd"]) >= _r16.MATERIAL_STAKE * mcap][:3]
+        big = own_ + [x for x in call_ if abs(x["value_musd"]) < _r16.MATERIAL_STAKE * mcap]
         if big and not model["dcf"].get("non_operating_assets"):
             model["dcf"]["non_operating_assets"] = [
                 {"name": x["name"], "value_musd": x["value_musd"], "basis": "filing", "include": None,
                  "earnings_in_forecast": None, "reason": "", "source": src_of_filing.get(x["filing"], ""),
                  "quote": x["quote"]} for x in big]
             todo.append("stakes (v1.16): " + "; ".join(f"{x['name']} {x['value_musd']:,.0f}" for x in big)
-                        + " found in the newest filing and at least 2% of the market value. Each is listed under "
+                        + " found in the newest filing and at least 2% of the market value"
+                        + (f" (alone or together: {how_})" if how_ else "") + ". Each is listed under "
                         "dcf.non_operating_assets, shown and not added. Answer `earnings_in_forecast`, set `include` "
                         "as the three tests say (or give `override_reason`), write the reason; delete an entry only "
                         "when it repeats another (a total and its parts), and say so in `dcf.stakes_reason`")
@@ -1164,6 +1832,19 @@ def main(argv=None):
         with open(os.path.join(rd, "model.draft.yaml"), "w", encoding="utf-8") as fh:
             fh.write("# The draft. Do not edit: write your calls in decisions.yaml and run scripts/compile_model.py\n")
             yaml.safe_dump(model, fh, sort_keys=False, width=140, allow_unicode=True)
+        # v1.21: the figures read from the filings, apart from the model and read-only. The compiler and the
+        # checker compare the model with this file, so a figure retyped in passing no longer goes unseen.
+        try:
+            import json as _json
+            import stat as _stat
+            ex_p = os.path.join(rd, _rules_debt.EXTRACT_FILE)
+            if os.path.exists(ex_p):
+                os.chmod(ex_p, _stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IRGRP | _stat.S_IROTH)
+            with open(ex_p, "w", encoding="utf-8", newline="\n") as fh:
+                _json.dump(_rules_debt.filing_extract(model), fh, indent=1)
+            os.chmod(ex_p, _stat.S_IRUSR | _stat.S_IRGRP | _stat.S_IROTH)
+        except OSError as err:
+            print(f"note: could not write {_rules_debt.EXTRACT_FILE} ({err}); the compiler compares with the draft")
         dpath = os.path.join(rd, "decisions.yaml")
         if os.path.exists(dpath):
             print(f"kept the existing {dpath} (your calls); delete it to start from the template")
@@ -1173,9 +1854,16 @@ def main(argv=None):
     rep = os.path.splitext(a.out)[0] + ".draft.md"
     # rule 0.17a: the draft never has it, and the checker blocks a model without it
     if not any("{Rev:Operating income}" in str(d.get("forecast", "")) for d in is_lines):
-        todo.insert(0, "revenue: add operating income by segment (a margin per segment the 10-K reports profit for, or "
-                       "one total margin), sum it to `Operating income`, and balance one income statement cost line to "
-                       "`{Rev:Operating income}` (SKILL.md step 3)")
+        if any(d.get("name") == "Operating income" for d in (model.get("revenue") or {}).get("lines") or []):
+            # v2.4: segment profit drafted from the note for a company with no operating income line
+            todo.insert(0, "revenue: segment operating income is drafted from the 10-K segment note, but the income "
+                           "statement has no operating income line to tie it to. Add corporate items from the note's "
+                           "reconciliation to pretax income as their own line(s) in `Operating income`, and balance one "
+                           "income statement cost line to `{Rev:Operating income}` (SKILL.md step 3)")
+        else:
+            todo.insert(0, "revenue: add operating income by segment (a margin per segment the 10-K reports profit "
+                           "for, or one total margin), sum it to `Operating income`, and balance one income statement "
+                           "cost line to `{Rev:Operating income}` (SKILL.md step 3)")
     with open(rep, "w", encoding="utf-8") as fh:
         import runlog
         fh.write(f"# Draft notes: {pull['name']} ({pull['ticker']}), skill version {runlog.VERSION}\n\n")
@@ -1185,6 +1873,7 @@ def main(argv=None):
                  f"{sum('sum' in d for d in is_lines + bs_lines + cf_lines)}\n")
         fh.write(f"- Lines needing a forecast call: {len(need_fc)}\n")
         fh.write("".join(f"- {x}\n" for x in skel))
+        fh.write("".join(f"- {x}\n" for x in confirmed))
         if stakes:
             fh.write("\n## Stakes and investments found in the newest filing (v1.13)\n\n"
                      "Use these figures and quotes when a stake goes into `dcf.non_operating_assets` (`basis: "
@@ -1251,6 +1940,29 @@ def _avg_ratio(num_hist, den_hist, n=3):
     pairs = [(a, b) for a, b in zip(num_hist, den_hist) if isinstance(a, (int, float)) and isinstance(b, (int, float))
              and b][-n:]
     return round(sum(a / b for a, b in pairs) / len(pairs), 4) if pairs else 0.0
+
+
+def member_share(d, is_lines, nf):
+    """v2.5.2 (Delta live, Dec 15 2026: passenger, cargo and other revenue came to 88.67 billion in year 1 against
+    total revenue of 73.13 billion). A line that splits a reported total by member (passenger, cargo, other) is a
+    share of that total, so the parts add up in every forecast year: last year's share, held (draft default)."""
+    face = next((x for x in is_lines if x.get("concept") == d.get("concept") and not x.get("member")
+                 and not x.get("header") and (x.get("history") or x.get("reported"))), None)
+    if not face:
+        return False
+    tot = _last(face.get("history") or face.get("reported"))
+    v = _last(d["history"])
+    if not tot or not isinstance(v, (int, float)):
+        return False
+    sh = round(v / tot, 4)
+    d["forecast"] = f"{{{face['name']}}} * {{param}}"
+    d["param"] = {"label": f"Share of {face.get('label') or face['name']}".replace("Share of Total", "Share of total"),
+                  "format": "pct",
+                  "history": f"{{{d['name']}}} / {{{face['name']}}}", "base": [sh] * nf,
+                  "reason": f"{sh:.1%}: last year's share of {face['name']}, held, so the parts add up to the total "
+                            f"every year (draft default; replace if it matters)",
+                  "source": d.get("history_source", "")}
+    return True
 
 
 def _last(hist):
@@ -1333,11 +2045,40 @@ def draft_defaults(model):
                           "source": d.get("history_source", "")}
             done.append(f"income statement: {d['name']} (stale, zero)")
             continue
+        # v1.21 (outside review, Deere): an income statement with no operating income line gave every line below
+        # it the "% of revenue" default, the per-share lines included: dividends declared per share came out as
+        # 4.77 in the first forecast year beside 6.48 on Changes in Equity. A per-share figure is never a share of
+        # sales. A dividend per share is the equity schedule's figure (one driver for both sheets); any other
+        # per-share line is held at its last reported amount.
+        if d.get("format") == "num2" or PER_SHARE.search(d.get("concept") or "") \
+                or re.search(r"per (common |ordinary |diluted |basic )?share|\(in dollars per share\)|\(usd per share\)",
+                             d["name"], re.I):
+            if re.search(r"dividend", d["name"] + " " + (d.get("concept") or ""), re.I):
+                paid = re.search(r"\bpaid\b|CashPaid", d["name"] + " " + (d.get("concept") or ""), re.I)
+                d["forecast"] = "{Eq:Dividend per share}"
+                h = [v for v in d["history"] if isinstance(v, (int, float))]
+                d["reason"] = ("the dividend per share on Changes in Equity, so the two sheets show one figure"
+                               + (f"; the filing's paid figure trails the declared one by a quarter (last "
+                                  f"reported {h[-1]:,.2f} paid), and the model pays what it declares within "
+                                  f"the year" if paid and h else "") + " (draft default)")
+                d["source"] = d.get("history_source", "")
+                done.append(f"income statement: {d['name']} (linked to the equity schedule)")
+            else:
+                v = round(_last(d["history"]), 4)
+                d["forecast"] = "{param}"
+                d["param"] = {"label": "Amount per share", "format": "num2", "base": [v] * nf,
+                              "reason": f"{v:,.2f}: a per-share figure, held at the last reported amount (draft "
+                                        f"default; replace if it matters)", "source": d.get("history_source", "")}
+                done.append(f"income statement: {d['name']} (per share, held)")
+            continue
         # v1.13: a pretax line that is a sum has `reported`, not `history`; tax was then held as a flat amount
         if d.get("role") == "tax" and pre and (pre.get("history") or pre.get("reported")):
             ratio(d, pre, "Effective tax rate", f"{{{pre['name']}}}", "the effective tax rate")
         elif not seen_oi:
             ratio(d, rev, "% of revenue", f"{{{rev['name']}}}", f"{d['name'].lower()} / revenue")
+        elif d.get("member") and member_share(d, is_lines, nf):
+            done.append(f"income statement: {d['name']} (share of its total)")
+            continue
         else:
             v = round(_last(d["history"]), 3)
             d["forecast"] = "{param}"
@@ -1354,6 +2095,13 @@ def draft_defaults(model):
                                                   f"default; replace if it matters)",
                             source=dil.get("history_source", ""))
         done.append(f"income statement: {dil['name']}")
+    # v1.22 (Sravan, Dec 13 2026: "Hold both flat to start"). A finance arm borrows to lend. The draft held every
+    # borrowing line flat and grew the lending with sales (the receivables default), so the two started on different
+    # bases and the gap landed in owners' cash flow; on Deere's published model the same mismatch, the other way
+    # round, moved the value by 9.5%. With a finance arm flagged, the lines the arm funds with borrowings (lending
+    # to customers, equipment leased out to them) start held flat as the borrowings do. A starting point only: the
+    # run changes either side with a reason, and the checker still compares the two.
+    arm = bool(((model.get("cost_of_equity") or {}).get("company_capital_structure") or {}).get("finance_arm"))
     for d in bs_lines:
         name = d["name"].lower()
         if not needs(d) or "property" in name or "pp&e" in name:     # PP&E needs its schedule (capex, depreciation)
@@ -1364,6 +2112,14 @@ def draft_defaults(model):
             d["reason"] = (f"0: not reported after {yr}; the latest 10-K no longer shows this line, so it stays "
                            f"empty (draft default; replace if it matters)")
             done.append(f"balance sheet: {d['name']} (stale, zero)")
+            continue
+        if arm and d.get("kind") == "asset" and not d.get("role") \
+                and _rules_debt.finance_arm_lending(d.get("concept"), d.get("label") or d["name"]):
+            d["forecast"] = "{prev}"
+            d["reason"] = ("held flat at the last reported value, as the borrowings that fund it are: the finance "
+                           "arm borrows to lend, so the two start on one basis (draft default; if you grow this "
+                           "line, grow the arm's borrowings on the same basis and give the reason)")
+            done.append(f"balance sheet: {d['name']} (finance arm: held, like the borrowings)")
             continue
         if d.get("debt") or d.get("kind") == "equity" or any(w in name for w in FLAT_WORDS):
             d["forecast"] = "{prev}"
@@ -1463,6 +2219,10 @@ def decisions_template(model):
                               {"who": "", "value": None, "kind": "ke", "asof": "", "source": ""}]},
             "cover.rating_rationale": model["cover"].get("rating_rationale", ""),
             "brand": model.get("brand")}
+    if (model.get("equity") or {}).get("last_dividend_per_share"):
+        # v2.5.1: a payer's Cover dividend is the newest declaration, from the company's own release
+        sets["cover.dividend_declaration"] = {"per_payment": None, "payments_per_year": None, "declared": "",
+                                              "source": ""}
     head = ("# decisions.yaml: your calls, applied to model.draft.yaml by scripts/compile_model.py (see its header for\n"
             "# the format). Every value below is the draft's; replace it and its reason (start with the number, then\n"
             "# why; cite source ids). Add new sources under `sources:`, structure changes under `lines:`.\n"
@@ -1478,6 +2238,11 @@ def decisions_template(model):
             "#   - Put every reason, title and quote in double quotes (a bare `36% in 2026: ...` is not valid YAML).\n"
             "#   - Volume x price on a draft line: under params give only `forecast: \"{Units line} * {Price line}\"`\n"
             "#     (no base); the line keeps its reported history. Never retype history the draft already has.\n"
+            "#   - A figure the draft read from the filings that is WRONG is corrected under `corrections:` only:\n"
+            "#     `- {line: \"BS:<line>\", year: 2025, value: 123, reason: \"...\", source: S1}` (v1.21). Retyping\n"
+            "#     it under lines:, params: or set: stops the compile.\n"
+            "#   - Write each key once (one `set:` block, one `reason:` per entry) and spell fields as they are\n"
+            "#     below: a key written twice or a field that does not exist stops the compile and names the fix.\n"
             "#   - For a cost, capex or tax line the bull value is the LOWER one. `switch: null` removes a draft switch.\n"
             "#   - Empty slots ('' or null) under set: are ignored until filled; the compile lists them as STILL TO FILL.\n"
             "#   - lead and lead_tests are answered from the filings (see lead_tests_basis). Keep them; to answer\n"
@@ -1529,8 +2294,11 @@ def decisions_template(model):
     body = yaml.dump({"sources": [], "params": params, "lines": [], "remove": [], "set": sets}, Dumper=Flow,
                      sort_keys=False, width=120, allow_unicode=True)
     for f, v in model.get("equity", {}).items():
-        if isinstance(v, dict) and "draft default" in str(v.get("reason", "")):
+        if isinstance(v, dict) and "draft default" in str(v.get("reason", "")) and isinstance(v.get("base"), list):
             minor.append(f"#   set equity.{f}: {v['base'][0]:,.4g} a year. {str(v.get('reason', ''))[:70]}")
+        elif isinstance(v, dict) and f == "repurchased_to_date":       # v2.5.2: a completed buyback, as reported
+            minor.append(f"#   set equity.{f}: {v.get('value', 0):,.0f} paid for {v.get('shares', 0):,.1f}M shares "
+                         f"to {v.get('period_end', '?')} (10-Q); year 1 retires them as reported")
     tail = ("\n# Minor lines on a draft default (keep them, or add an entry under params to change one):\n"
             + "\n".join(minor) + "\n") if minor else ""
     return head + body + tail

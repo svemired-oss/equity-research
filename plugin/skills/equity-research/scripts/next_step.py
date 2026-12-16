@@ -108,7 +108,16 @@ def main(argv):
     has_switches = "switch:" in yaml.safe_dump(m)
     scen_done = "All bull / all bear value" in facts or (status.startswith("UNVERIFIED") and has_switches)
     if not scen_done:
-        print("\n".join(say) + f"\nNEXT: step 5, scenario switches (rule 0.10), then:\n"
+        import glob
+        risk_files = sorted(glob.glob(os.path.join(data, "risk_10-K_*.md")))
+        risk = ""                                  # v2.1: the risk profile is written before the full check
+        if risk_files and not m.get("risk"):
+            risk = (f" and the risk profile (the `risk:` block of {dec if uses_dec else model}, from "
+                    f"{risk_files[-1]}; SKILL.md step 5)")
+        if has_switches and not m.get("scenarios"):          # v2.2: so are the probabilities of the three cases
+            risk += (f" and the scenario probabilities (the `scenarios:` block of {dec if uses_dec else model}; "
+                     f"SKILL.md step 5)")
+        print("\n".join(say) + f"\nNEXT: step 5, scenario switches (rule 0.10){risk}, then:\n"
               + (f"  {s}/compile_model.py {rd} --full" if uses_dec else f"  {s}/verify_model.py {model} \"{xlsx}\"")
               + "\n  (on NOT DONE, run it again; finished runs are kept)")
         return 0
